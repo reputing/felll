@@ -78,6 +78,11 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
   const [idle, setIdle] = useState(false);
   const [hover, setHover] = useState<{ x: number; t: number } | null>(null);
   const [nextIn, setNextIn] = useState<number | null>(null);
+  // the seek bar's hover preview, coalesced to once per frame (see the seek bar's onMouseMove below)
+  const seekRef = useRef<HTMLDivElement>(null);
+  const hoverRaf = useRef(0);
+  const lastHoverX = useRef(0);
+  useEffect(() => () => { if (hoverRaf.current) cancelAnimationFrame(hoverRaf.current); }, []);
   // Cancel has to stick for this episode: the outro check below runs on every timeupdate
   // and the ended handler fires again, so without this the countdown restarted the moment
   // it was dismissed ("loops back into that interaction again").
@@ -689,9 +694,24 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
       {/* controls */}
       <div className={cn("absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-2 pb-1.5 pt-14 transition-opacity duration-300 sm:px-4 sm:pb-3", (hidden || nextIn !== null) && "pointer-events-none opacity-0")}>
         <div
+          ref={seekRef}
           className="group/seek relative mb-2 h-5 cursor-pointer"
-          onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); setHover({ x: x * 100, t: x * dur }); }}
-          onMouseLeave={() => setHover(null)}
+          onMouseMove={(e) => {
+            // This read the seek bar's layout and set state on every raw mousemove, which on a touchpad or a
+            // gaming mouse's high poll rate fires continuously just from resting the cursor over the bar, each one
+            // forcing a layout read and a full re-render of the whole player. Coalesced to once per frame instead.
+            lastHoverX.current = e.clientX;
+            if (hoverRaf.current) return;
+            hoverRaf.current = requestAnimationFrame(() => {
+              hoverRaf.current = 0;
+              const el = seekRef.current;
+              if (!el) return;
+              const r = el.getBoundingClientRect();
+              const x = Math.max(0, Math.min(1, (lastHoverX.current - r.left) / r.width));
+              setHover({ x: x * 100, t: x * dur });
+            });
+          }}
+          onMouseLeave={() => { if (hoverRaf.current) { cancelAnimationFrame(hoverRaf.current); hoverRaf.current = 0; } setHover(null); }}
           onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); if (video.current && dur) video.current.currentTime = ((e.clientX - r.left) / r.width) * dur; }}
           role="slider" aria-label="Seek" aria-valuemin={0} aria-valuemax={Math.round(dur)} aria-valuenow={Math.round(t)} tabIndex={-1}
         >

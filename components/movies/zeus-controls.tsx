@@ -78,6 +78,11 @@ export function ZeusControls({ session, frame, video, srcs, box, origin, ready, 
   useEffect(() => { const q = window.matchMedia("(max-width: 639px)"); const on = () => setSheet(q.matches); on(); q.addEventListener("change", on); return () => q.removeEventListener("change", on); }, []);
   const poke = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const scrubbing = useRef(false);
+  // the seek bar's hover preview, coalesced to once per frame (see the onPointerMove below)
+  const seekRef = useRef<HTMLDivElement>(null);
+  const hoverRaf = useRef(0);
+  const lastX = useRef(0);
+  useEffect(() => () => { if (hoverRaf.current) cancelAnimationFrame(hoverRaf.current); }, []);
 
   const send = useCallback((command: string, args: unknown[] = []) => {
     if (video) {
@@ -325,11 +330,29 @@ export function ZeusControls({ session, frame, video, srcs, box, origin, ready, 
       {/* controls */}
       <div className={cn("absolute inset-x-0 bottom-0 z-[9] bg-gradient-to-t from-black/85 via-black/40 to-transparent px-2 pb-1.5 pt-14 transition-opacity duration-300 sm:px-4 sm:pb-3", hidden && "pointer-events-none opacity-0")} onClick={(e) => e.stopPropagation()}>
         <div
+          ref={seekRef}
           className="group/seek relative mb-2 h-5 cursor-pointer touch-none"
           onPointerDown={(e) => { if (!dur) return; scrubbing.current = true; e.currentTarget.setPointerCapture(e.pointerId); const v = scrub(e); setT(v); }}
-          onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); setHover({ x: x * 100, t: x * dur }); if (scrubbing.current && dur) setT(scrub(e)); }}
+          onPointerMove={(e) => {
+            // This used to read the seek bar's layout and set state on every raw pointermove, which is cheap for a
+            // touch drag (pointermove only fires while a finger is actually down) but not for a mouse: hovering the
+            // bar fires it continuously, often at a gaming mouse's 125-1000Hz poll rate, each one forcing a layout
+            // read and a full re-render of the player. Coalesced to once per frame instead, the same way the page's
+            // cursor spotlight already does, so PC playback stays smooth while the mouse rests over the seek bar.
+            lastX.current = e.clientX;
+            if (hoverRaf.current) return;
+            hoverRaf.current = requestAnimationFrame(() => {
+              hoverRaf.current = 0;
+              const el = seekRef.current;
+              if (!el) return;
+              const r = el.getBoundingClientRect();
+              const x = Math.max(0, Math.min(1, (lastX.current - r.left) / r.width));
+              setHover({ x: x * 100, t: x * dur });
+              if (scrubbing.current && dur) setT(x * dur);
+            });
+          }}
           onPointerUp={(e) => { if (scrubbing.current && dur) { seekTo(scrub(e)); } scrubbing.current = false; }}
-          onPointerLeave={() => setHover(null)}
+          onPointerLeave={() => { if (hoverRaf.current) { cancelAnimationFrame(hoverRaf.current); hoverRaf.current = 0; } setHover(null); }}
           role="slider" aria-label="Seek" aria-valuemin={0} aria-valuemax={Math.round(dur)} aria-valuenow={Math.round(t)} tabIndex={-1}
         >
           <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-white/20 transition-all group-hover/seek:h-1.5">
