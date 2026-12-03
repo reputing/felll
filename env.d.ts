@@ -97,6 +97,9 @@ interface CloudflareEnv {
   PORTAL_DISGUISE?: string;
   MOVIE_RESOLVER_URL?: string;
   MOVIE_RESOLVER_KEY?: string;
+  /** The yout container (yout-server/), the hidden /yout YouTube downloader (beta). Unset = the page says it's not enabled. */
+  YOUT_API_URL?: string;
+  YOUT_KEY?: string;
   /** Override the VidCore embed host (it moves) */
   VIDCORE_EMBED_BASE?: string;
   /** The code that unlocks the private AI corner (/shh). Default "SEMINOLE". */

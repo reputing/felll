@@ -1,0 +1,26 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "yout-api",
+  "main": "container-worker.js",
+  "compatibility_date": "2025-09-01",
+  // Secrets (wrangler secret put -c yout-server/wrangler.jsonc):
+  //   YOUT_KEY    shared with cupcake (its YOUT_KEY); every request needs it
+  //   YT_COOKIES  optional, a Netscape cookies.txt from a throwaway YouTube account.
+  //               YouTube blocks most datacenter IPs with "sign in to confirm you're
+  //               not a bot"; cookies are the supported way past that.
+  "containers": [
+    {
+      "class_name": "YoutContainer",
+      "image": "./Dockerfile",
+      // One instance only: downloads are stored on that instance's disk, so a
+      // second one would not have the files the first one made.
+      "max_instances": 1,
+      "instance_type": "standard"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "class_name": "YoutContainer", "name": "YOUT_CONTAINER" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["YoutContainer"] }],
+  "observability": { "enabled": true }
+}
