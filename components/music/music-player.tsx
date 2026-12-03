@@ -30,9 +30,9 @@ export function MusicPlayer() {
   const [lyr, setLyr] = useState<Lyrics | null>(null);
   const [showLyrics, setShowLyrics] = useState(false);
   const [ready, setReady] = useState(false);
-  const queueLen = useRef(0); queueLen.current = queue.length;
+  const queueRef = useRef<MusicTrack[]>([]); queueRef.current = queue;
+  const [loading, setLoading] = useState(false);
   const atRef = useRef(-1); atRef.current = at;
-  const startNext = useRef(false); // the next track that loads should start playing
   const lineRef = useRef<HTMLButtonElement>(null);
   const retried = useRef<string>("");
   const track = at >= 0 ? queue[at] ?? null : null;
@@ -50,6 +50,16 @@ export function MusicPlayer() {
     try { localStorage.setItem(KEY, JSON.stringify({ queue, at, vol } satisfies Saved)); } catch { /* */ }
   }, [queue, at, vol, ready]);
 
+  // Point the one audio element at a track and (optionally) start it. This runs straight from the click that asked for
+  // it: Safari and iPhones refuse play() once it is deferred to a React effect, which is why some songs never started.
+  const load = useCallback((t: MusicTrack, autoplay: boolean) => {
+    const a = audio();
+    a.dataset.id = t.id; retried.current = "";
+    a.src = streamUrl(t.id);
+    setErr("");
+    if (autoplay) { setLoading(true); a.play().catch((e: unknown) => { if ((e as { name?: string })?.name === "NotAllowedError") { setLoading(false); setErr("press play to start"); } }); }
+  }, []);
+
   // the single audio element and its events
   useEffect(() => {
     const a = audio();
@@ -59,29 +69,48 @@ export function MusicPlayer() {
       on("loadedmetadata", () => setDur((a.duration || 0) * 1000)),
       on("play", () => setPlaying(true)),
       on("pause", () => setPlaying(false)),
-      on("ended", () => { if (atRef.current >= 0 && atRef.current < queueLen.current - 1) { startNext.current = true; setAt(atRef.current + 1); } }),
-      // a signed link that has expired: ask for a fresh one once, then give up quietly
-      on("error", () => { const id = a.dataset.id || ""; if (id && retried.current !== id) { retried.current = id; a.src = streamUrl(id); a.play().catch(() => {}); } else setErr("that track won't play, try another"); }),
+      on("waiting", () => setLoading(true)),
+      on("playing", () => setLoading(false)),
+      on("canplay", () => setLoading(false)),
+      on("ended", () => { const n = atRef.current + 1, t = queueRef.current[n]; if (atRef.current >= 0 && t) { load(t, true); setAt(n); } }),
+      // a signed link that has expired: ask for a fresh one once. Still broken: say so and move on to the next song
+      // instead of sitting on a dead one.
+      on("error", () => {
+        const id = a.dataset.id || "";
+        if (!id) return;
+        if (retried.current !== id) { retried.current = id; a.src = streamUrl(id); a.play().catch(() => {}); return; }
+        setLoading(false);
+        const cur = queueRef.current[atRef.current], n = atRef.current + 1, next = queueRef.current[n];
+        if (next) { setErr(`skipped "${cur?.title ?? "that one"}", it wouldn't play`); load(next, true); setAt(n); }
+        else setErr("that track won't play, try another");
+      }),
     ];
     setPlaying(!a.paused);
     return () => offs.forEach((f) => f());
-  }, []);
+  }, [load]);
   useEffect(() => { audio().volume = vol; }, [vol]);
 
   // load the track when it changes (play it only if something was already playing or you picked it)
   useEffect(() => {
     const a = audio();
-    setLyr(null); setErr("");
+    setLyr(null);
     if (!track) return;
-    if (a.dataset.id !== track.id) {
-      a.dataset.id = track.id; retried.current = "";
-      a.src = streamUrl(track.id);
-      if (startNext.current) a.play().catch(() => setPlaying(false));
-    }
-    startNext.current = false;
+    if (a.dataset.id !== track.id) { a.dataset.id = track.id; retried.current = ""; a.src = streamUrl(track.id); } // restored queue: loaded, not playing
     let alive = true;
     musicLyrics(track.id).then((r) => { if (alive && r.data) setLyr(r.data); });
     return () => { alive = false; };
+  }, [track?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Lock screen / headset / keyboard media keys. Handlers read the latest functions through a ref.
+  const keys = useRef({ toggle: () => {}, step: (_d: number) => {}, seek: (_ms: number) => {} });
+  useEffect(() => {
+    if (!track || typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    const art = safeArt(track.artwork?.large || track.artwork?.small);
+    navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.artist, album: track.album || "", artwork: art ? [{ src: art }] : [] });
+    const set = (n: MediaSessionAction, f: MediaSessionActionHandler | null) => { try { navigator.mediaSession.setActionHandler(n, f); } catch { /* unsupported */ } };
+    set("play", () => keys.current.toggle()); set("pause", () => keys.current.toggle());
+    set("previoustrack", () => keys.current.step(-1)); set("nexttrack", () => keys.current.step(1));
+    set("seekto", (d) => { if (d.seekTime != null) keys.current.seek(d.seekTime * 1000); });
   }, [track?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lines = lyr?.lines ?? [];
@@ -105,7 +134,7 @@ export function MusicPlayer() {
   }, [q, busy]);
 
   const play = (t: MusicTrack) => {
-    startNext.current = true;
+    load(t, true);
     setQueue((qq) => {
       const i = qq.findIndex((x) => x.id === t.id);
       if (i >= 0) { setAt(i); return qq; }
@@ -117,13 +146,18 @@ export function MusicPlayer() {
   const toggle = () => {
     const a = audio();
     if (!track) return;
-    if (!a.src || a.dataset.id !== track.id) { a.dataset.id = track.id; a.src = streamUrl(track.id); }
-    if (a.paused) a.play().catch(() => setErr("press play again to start")); else a.pause();
+    if (!a.src || a.dataset.id !== track.id) load(track, false);
+    if (a.paused) { setErr(""); setLoading(true); a.play().catch(() => { setLoading(false); setErr("couldn't start that, press play again"); }); } else a.pause();
   };
   const seek = (to: number) => { const a = audio(); if (!dur) return; a.currentTime = to / 1000; setMs(to); };
-  const step = (d: number) => { startNext.current = !audio().paused; setAt((i) => Math.max(0, Math.min(queue.length - 1, i + d))); };
+  const step = (d: number) => {
+    const n = Math.max(0, Math.min(queue.length - 1, at + d)), t = queue[n];
+    if (!t || n === at) return;
+    load(t, !audio().paused || playing); setAt(n);
+  };
   const remove = (i: number) => { setQueue((qq) => qq.filter((_, j) => j !== i)); setAt((a) => (i < a ? a - 1 : i === a ? -1 : a)); if (i === at) audio().pause(); };
 
+  keys.current = { toggle, step, seek };
   const art = (t: MusicTrack | null) => safeArt(t?.artwork?.small || t?.artwork?.large);
   const cover = (t: MusicTrack | null, size: string) => (
     <span className={cn("grid flex-none place-items-center overflow-hidden rounded-xl bg-cream-tint text-plum-muted", size)} style={art(t) ? { backgroundImage: `url(${art(t)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
@@ -197,7 +231,7 @@ export function MusicPlayer() {
           {cover(track, "size-24 !rounded-2xl")}
           <div className="w-full text-center">
             <div className="truncate text-[14px] font-extrabold">{track ? track.title : "nothing playing"}</div>
-            <div className="truncate text-[12px] font-semibold text-plum-muted">{track ? track.artist : "search and pick a song"}</div>
+            <div className="truncate text-[12px] font-semibold text-plum-muted">{track ? (loading && !playing ? "loading…" : track.artist) : "search and pick a song"}</div>
           </div>
           <div className="w-full">
             <div className="group/seek h-4 cursor-pointer py-1.5" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur); }} role="slider" aria-label="Seek" aria-valuemin={0} aria-valuemax={Math.round(dur / 1000)} aria-valuenow={Math.round(ms / 1000)}>
@@ -231,7 +265,7 @@ export function MusicPlayer() {
             <ul className="flex flex-col gap-0.5">
               {queue.map((t, i) => (
                 <li key={t.id} className="flex items-center gap-1">
-                  <button type="button" onClick={() => { startNext.current = true; setAt(i); }} className="min-w-0 flex-1 rounded-lg px-2 py-1 text-left hover:bg-cream-tint"><span className={cn("block truncate text-[12.5px] font-extrabold", i === at && "text-frost-text")}>{t.title}</span><span className="block truncate text-[11px] font-semibold text-plum-muted">{t.artist}</span></button>
+                  <button type="button" onClick={() => { load(t, true); setAt(i); }} className="min-w-0 flex-1 rounded-lg px-2 py-1 text-left hover:bg-cream-tint"><span className={cn("block truncate text-[12.5px] font-extrabold", i === at && "text-frost-text")}>{t.title}</span><span className="block truncate text-[11px] font-semibold text-plum-muted">{t.artist}</span></button>
                   <button type="button" onClick={() => remove(i)} aria-label={`Remove ${t.title}`} className="grid size-7 flex-none place-items-center rounded-full text-plum-muted hover:bg-cream-tint"><X className="size-3.5" /></button>
                 </li>
               ))}
