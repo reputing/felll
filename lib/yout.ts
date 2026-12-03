@@ -6,7 +6,7 @@ import { all, first, now, run } from "@/lib/db";
 // Per member. Keeps one person from filling the bucket by queueing playlists forever.
 export const LIB_MAX_BYTES = 20 * 1024 ** 3;
 
-export interface LibItem { saved_by: string; user_id: string; id: string; vid: string; title: string; uploader: string; playlist: string; duration: number | null; thumbnail: string | null; kind: string; quality: string; size: number; created_at: number }
+export interface LibItem { position: number | null; saved_by: string; user_id: string; id: string; vid: string; title: string; uploader: string; playlist: string; duration: number | null; thumbnail: string | null; kind: string; quality: string; size: number; created_at: number }
 
 async function cfEnv() {
   let e: Record<string, unknown> = {};
@@ -33,7 +33,7 @@ export async function call(path: string, user: string, init: RequestInit = {}, t
 
 // The library is global: every member sees and plays everything saved. Only the saver (or an admin) can delete.
 export const listLibrary = () =>
-  all<LibItem>("select l.id, l.user_id, u.handle as saved_by, l.vid, l.title, l.uploader, l.playlist, l.duration, l.thumbnail, l.kind, l.quality, l.size, l.created_at from yout_library l join users u on u.id = l.user_id order by l.created_at desc");
+  all<LibItem>("select l.id, l.user_id, u.handle as saved_by, l.vid, l.title, l.uploader, l.playlist, l.duration, l.thumbnail, l.kind, l.quality, l.size, l.position, l.created_at from yout_library l join users u on u.id = l.user_id order by l.created_at desc");
 
 /**
  * Copy a finished download from the container into R2, list it, then remove it from the container.
@@ -49,7 +49,7 @@ export async function archiveJob(user: string, jobId: string): Promise<{ ok: tru
   const jr = await call(`/jobs/${jobId}`, user);
   // Same video, kind and quality already saved by anyone: don't store it twice.
   const dupe = async (v: string, k: string, q: string) => !!(await first("select 1 as x from yout_library where vid = ? and kind = ? and (kind = 'audio' or quality = ?)", v, k, q));
-  const j = ((await jr.json().catch(() => ({}))) as { job?: { status: string; vid: string; title: string; uploader?: string; playlist?: string; duration?: number | null; thumbnail?: string | null; kind: string; quality: string; size?: number; filename?: string } }).job;
+  const j = ((await jr.json().catch(() => ({}))) as { job?: { status: string; vid: string; title: string; uploader?: string; playlist?: string; pos?: number | null; duration?: number | null; thumbnail?: string | null; kind: string; quality: string; size?: number; filename?: string } }).job;
   if (!jr.ok || !j) return { error: "that download isn't on the server any more.", status: 404 };
   if (j.status !== "done" || !j.size || !j.filename) return { error: "that download isn't finished.", status: 409 };
   if (await dupe(j.vid, j.kind, j.quality)) { await call(`/jobs/${jobId}`, user, { method: "DELETE" }); return { ok: true }; }
@@ -67,8 +67,8 @@ export async function archiveJob(user: string, jobId: string): Promise<{ ok: tru
   await Promise.all([c.lib.put(key, fixed.readable, { httpMetadata: { contentType: fr.headers.get("content-type") || "application/octet-stream" } }), piping]);
 
   await run(
-    "insert or ignore into yout_library (id, user_id, vid, title, uploader, playlist, duration, thumbnail, kind, quality, size, r2_key, filename, created_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-    jobId, user, j.vid, j.title, j.uploader ?? "", j.playlist ?? "", j.duration ?? null, j.thumbnail ?? null, j.kind, j.quality, j.size, key, j.filename, now(),
+    "insert or ignore into yout_library (id, user_id, vid, title, uploader, playlist, position, duration, thumbnail, kind, quality, size, r2_key, filename, created_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+    jobId, user, j.vid, j.title, j.uploader ?? "", j.playlist ?? "", j.pos ?? null, j.duration ?? null, j.thumbnail ?? null, j.kind, j.quality, j.size, key, j.filename, now(),
   );
   await call(`/jobs/${jobId}`, user, { method: "DELETE" });
   return { ok: true };

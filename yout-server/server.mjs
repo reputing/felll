@@ -90,7 +90,7 @@ function plainError(err) {
   return "couldn't download that one.";
 }
 
-const pub = (j) => ({ id: j.id, vid: j.vid, playlist: j.playlist, url: j.url, title: j.title, uploader: j.uploader, duration: j.duration, thumbnail: j.thumbnail, kind: j.kind, quality: j.quality, status: j.status, percent: j.percent, error: j.error, size: j.size, filename: j.filename, createdAt: j.createdAt });
+const pub = (j) => ({ id: j.id, vid: j.vid, playlist: j.playlist, pos: j.pos, url: j.url, title: j.title, uploader: j.uploader, duration: j.duration, thumbnail: j.thumbnail, kind: j.kind, quality: j.quality, status: j.status, percent: j.percent, error: j.error, size: j.size, filename: j.filename, createdAt: j.createdAt });
 
 async function save(j) { await writeFile(join(DATA, j.id, "job.json"), JSON.stringify(j)).catch(() => {}); }
 
@@ -190,7 +190,7 @@ const server = http.createServer(async (req, res) => {
         const id = randomBytes(9).toString("base64url");
         const vid = i.url.split("v=")[1];
         // Title and thumbnail come from the caller's /info or /playlist answer, so the list reads well while it queues.
-        const j = { id, owner: user, url: i.url, vid, kind, quality, status: "queued", percent: 0, title: String(i.title || vid).slice(0, 200), uploader: String(i.uploader || "").slice(0, 100), playlist: String(b.playlist || "").slice(0, 120), duration: Number(i.duration) || null, thumbnail: typeof i.thumbnail === "string" && i.thumbnail.startsWith("https://") ? i.thumbnail : null, createdAt: Date.now() };
+        const j = { id, owner: user, url: i.url, vid, kind, quality, status: "queued", percent: 0, title: String(i.title || vid).slice(0, 200), uploader: String(i.uploader || "").slice(0, 100), playlist: String(b.playlist || "").slice(0, 120), pos: Number.isInteger(i.pos) && i.pos >= 0 ? i.pos : null, duration: Number(i.duration) || null, thumbnail: typeof i.thumbnail === "string" && i.thumbnail.startsWith("https://") ? i.thumbnail : null, createdAt: Date.now() };
         await mkdir(join(DATA, id), { recursive: true });
         jobs.set(id, j); queue.push(j); await save(j); made.push(j);
       }
