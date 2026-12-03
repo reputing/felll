@@ -3,14 +3,16 @@
 // member each request is for in x-yout-user, so people only see their own jobs.
 //
 //   GET    /info?url=            title, uploader, duration, thumbnail (no download)
-//   POST   /jobs  {url,kind,q}   start a download; returns the job
+//   GET    /playlist?url=        the videos in a playlist (flat, capped), no download
+//   POST   /jobs  {url,kind,q}   start a download; returns the job. {items:[...]} queues several (a playlist)
 //   GET    /jobs                 this member's jobs, newest first
 //   GET    /jobs/:id             one job (poll this for progress)
 //   GET    /file/:id             the finished file, with Range support
 //   DELETE /jobs/:id             remove the job and its file
 //
-// Files sit on this container's disk (DATA_DIR) and are deleted after
-// FILE_TTL_HOURS. Zero npm deps on purpose, like the other servers here.
+// A finished file is handed to cupcake (CALLBACK_URL), which copies it into R2 (the library)
+// and then deletes it here. Files that never get archived sit on this container's disk
+// (DATA_DIR) and are deleted after FILE_TTL_HOURS. Zero npm deps on purpose, like the other servers here.
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { createReadStream } from "node:fs";
@@ -23,7 +25,10 @@ const DATA = process.env.DATA_DIR || "/data";
 const TTL_MS = Number(process.env.FILE_TTL_HOURS || 24) * 3600_000;
 const MAX_SECONDS = Number(process.env.MAX_SECONDS || 3 * 3600); // refuse anything longer than this
 const MAX_RUNNING = 2;
-const MAX_JOBS_PER_USER = 25;
+const MAX_JOBS_PER_USER = 150; // transient: finished files leave for the library
+const MAX_PLAYLIST = 100;
+const CALLBACK_URL = process.env.CALLBACK_URL || "";
+const CALLBACK_KEY = process.env.YOUT_KEY || "";
 const MAX_BYTES = 2 * 1024 ** 3; // yt-dlp --max-filesize
 const COOKIES = join(DATA, "cookies.txt");
 
@@ -44,6 +49,16 @@ function cleanUrl(raw) {
   const m = u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{11})/);
   const id = m ? m[1] : u.pathname === "/watch" ? u.searchParams.get("v") : null;
   return id && /^[\w-]{11}$/.test(id) ? `https://www.youtube.com/watch?v=${id}` : null; // playlist params are dropped on purpose
+}
+
+// A playlist link: any youtube url carrying list=. Mix/radio lists (RD...) are endless, so refuse them.
+function cleanPlaylist(raw) {
+  let u;
+  try { u = new URL(String(raw).trim()); } catch { return null; }
+  if ((u.protocol !== "https:" && u.protocol !== "http:") || !HOSTS.has(u.hostname.toLowerCase())) return null;
+  const id = u.searchParams.get("list") || "";
+  if (!/^[\w-]{10,64}$/.test(id) || /^(RD|UL|LL|WL)/.test(id)) return null;
+  return { id, url: `https://www.youtube.com/playlist?list=${id}` };
 }
 
 function ytdlp(args, onLine) {
@@ -75,7 +90,7 @@ function plainError(err) {
   return "couldn't download that one.";
 }
 
-const pub = (j) => ({ id: j.id, url: j.url, title: j.title, uploader: j.uploader, duration: j.duration, thumbnail: j.thumbnail, kind: j.kind, quality: j.quality, status: j.status, percent: j.percent, error: j.error, size: j.size, filename: j.filename, createdAt: j.createdAt });
+const pub = (j) => ({ id: j.id, vid: j.vid, playlist: j.playlist, url: j.url, title: j.title, uploader: j.uploader, duration: j.duration, thumbnail: j.thumbnail, kind: j.kind, quality: j.quality, status: j.status, percent: j.percent, error: j.error, size: j.size, filename: j.filename, createdAt: j.createdAt });
 
 async function save(j) { await writeFile(join(DATA, j.id, "job.json"), JSON.stringify(j)).catch(() => {}); }
 
@@ -105,6 +120,16 @@ async function runJob(j) {
     j.filename = `${(j.title || j.vid).replace(/[\\/:*?"<>|\x00-\x1f]/g, "").trim().slice(0, 120) || j.vid}.${best.split(".").pop()}`;
   }
   await save(j);
+  if (j.status === "done") notify(j);
+}
+
+// Tell cupcake the file is ready so it can copy it into the library. Retries, because
+// cupcake can be mid-deploy; the page also has a button for the leftovers.
+function notify(j, attempt = 0) {
+  if (!CALLBACK_URL || !CALLBACK_KEY) return;
+  fetch(CALLBACK_URL, { method: "POST", headers: { "content-type": "application/json", "x-yout-key": CALLBACK_KEY }, body: JSON.stringify({ id: j.id, user: j.owner }), signal: AbortSignal.timeout(15 * 60_000) })
+    .then((r) => { if (!r.ok) throw new Error(`callback ${r.status}`); })
+    .catch((e) => { console.error("archive callback", j.id, String(e)); if (attempt < 3 && jobs.has(j.id)) setTimeout(() => notify(j, attempt + 1), [5_000, 30_000, 120_000][attempt]).unref?.(); });
 }
 
 function pump() {
@@ -138,22 +163,39 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { url, id: d.id, title: d.title, uploader: d.uploader || d.channel, duration: d.duration, thumbnail: d.thumbnail, heights });
     }
 
+    if (req.method === "GET" && u.pathname === "/playlist") {
+      const pl = cleanPlaylist(u.searchParams.get("url") || "");
+      if (!pl) return send(res, 400, { error: "that doesn't look like a youtube playlist link." });
+      const r = await ytdlp(["--flat-playlist", "--yes-playlist", "-J", "--playlist-end", String(MAX_PLAYLIST + 1), "--", pl.url]);
+      if (r.code !== 0) return send(res, 502, { error: plainError(r.err) });
+      const d = JSON.parse(r.out);
+      const all = (d.entries || []).filter((e) => e && /^[\w-]{11}$/.test(e.id || "") && !/^\[(private|deleted)/i.test(e.title || ""));
+      const entries = all.slice(0, MAX_PLAYLIST).map((e) => ({ url: `https://www.youtube.com/watch?v=${e.id}`, id: e.id, title: e.title || e.id, uploader: e.uploader || e.channel || "", duration: e.duration || null, thumbnail: e.thumbnails?.length ? e.thumbnails[e.thumbnails.length - 1].url : `https://i.ytimg.com/vi/${e.id}/hqdefault.jpg` }));
+      if (!entries.length) return send(res, 400, { error: "nothing downloadable in that playlist." });
+      return send(res, 200, { id: pl.id, title: d.title || "playlist", uploader: d.uploader || d.channel || "", truncated: all.length > MAX_PLAYLIST, entries });
+    }
+
     if (req.method === "POST" && u.pathname === "/jobs") {
       let b; try { b = JSON.parse(await readBody(req)); } catch { return send(res, 400, { error: "bad json" }); }
-      const url = cleanUrl(b.url || "");
-      if (!url) return send(res, 400, { error: "that doesn't look like a youtube link." });
       const kind = b.kind === "audio" ? "audio" : "video";
       const quality = ["best", "1080", "720", "480", "360"].includes(String(b.quality)) ? String(b.quality) : "720";
+      // One video ({url,...}) or a playlist's worth ({items:[{url,...}]}); same checks either way.
+      const items = (Array.isArray(b.items) ? b.items.slice(0, MAX_PLAYLIST) : [b]).map((i) => ({ ...i, url: cleanUrl(i?.url || "") })).filter((i) => i.url);
+      if (!items.length) return send(res, 400, { error: "that doesn't look like a youtube link." });
       const mine = [...jobs.values()].filter((j) => j.owner === user);
-      if (mine.length >= MAX_JOBS_PER_USER) return send(res, 429, { error: "too many saved downloads. delete some first." });
-      if (mine.filter((j) => j.status === "queued" || j.status === "downloading").length >= 3) return send(res, 429, { error: "3 at a time, wait for one to finish." });
-      const id = randomBytes(9).toString("base64url");
-      const vid = url.split("v=")[1];
-      // Title and thumbnail come from the caller's /info answer, so the list reads well while it queues.
-      const j = { id, owner: user, url, vid, kind, quality, status: "queued", percent: 0, title: String(b.title || vid).slice(0, 200), uploader: String(b.uploader || "").slice(0, 100), duration: Number(b.duration) || null, thumbnail: typeof b.thumbnail === "string" && b.thumbnail.startsWith("https://") ? b.thumbnail : null, createdAt: Date.now() };
-      await mkdir(join(DATA, id), { recursive: true });
-      jobs.set(id, j); queue.push(j); await save(j); pump();
-      return send(res, 200, { job: pub(j) });
+      if (mine.length + items.length > MAX_JOBS_PER_USER) return send(res, 429, { error: "too many in the queue. let some finish first." });
+      if (!Array.isArray(b.items) && mine.filter((j) => j.status === "queued" || j.status === "downloading").length >= 3) return send(res, 429, { error: "3 at a time, wait for one to finish." });
+      const made = [];
+      for (const i of items) {
+        const id = randomBytes(9).toString("base64url");
+        const vid = i.url.split("v=")[1];
+        // Title and thumbnail come from the caller's /info or /playlist answer, so the list reads well while it queues.
+        const j = { id, owner: user, url: i.url, vid, kind, quality, status: "queued", percent: 0, title: String(i.title || vid).slice(0, 200), uploader: String(i.uploader || "").slice(0, 100), playlist: String(b.playlist || "").slice(0, 120), duration: Number(i.duration) || null, thumbnail: typeof i.thumbnail === "string" && i.thumbnail.startsWith("https://") ? i.thumbnail : null, createdAt: Date.now() };
+        await mkdir(join(DATA, id), { recursive: true });
+        jobs.set(id, j); queue.push(j); await save(j); made.push(j);
+      }
+      pump();
+      return send(res, 200, { job: pub(made[0]), jobs: made.map(pub) });
     }
 
     if (req.method === "GET" && u.pathname === "/jobs") {

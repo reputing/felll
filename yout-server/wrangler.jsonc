@@ -22,5 +22,7 @@
     "bindings": [{ "class_name": "YoutContainer", "name": "YOUT_CONTAINER" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["YoutContainer"] }],
+  // Where finished downloads report to. Not secret.
+  "vars": { "CALLBACK_URL": "https://cupcake.gg/api/yout/archive" },
   "observability": { "enabled": true }
 }

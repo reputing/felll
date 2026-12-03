@@ -27,6 +27,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // The /yout library: finished YouTube downloads, kept per member (metadata is in the yout_library table).
+  "r2_buckets": [{ "binding": "YOUT_LIB", "bucket_name": "yout-library" }],
   // Keeps the Jikan cache warm so nobody waits on a cold MyAnimeList call.
   "triggers": { "crons": ["*/20 * * * *"] },
   // The global chat room (live WebSocket fan-out). See chat-room.ts + worker.ts.

@@ -47,7 +47,23 @@ declare module "cloudflare:workers" {
   }
 }
 
+// The slice of R2 the /yout library uses (hand-written like the D1 slice above).
+interface R2ObjectBody {
+  body: ReadableStream;
+  size: number;
+  httpEtag: string;
+  range?: { offset: number; length: number };
+}
+interface R2Bucket {
+  put(key: string, value: ReadableStream | ArrayBuffer | string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  get(key: string, options?: { range?: Headers | { offset?: number; length?: number; suffix?: number } }): Promise<R2ObjectBody | null>;
+  delete(key: string | string[]): Promise<void>;
+}
+declare class FixedLengthStream extends TransformStream<Uint8Array, Uint8Array> { constructor(length: number) }
+
 interface CloudflareEnv {
+  /** R2 bucket holding every member's saved /yout downloads */
+  YOUT_LIB?: R2Bucket;
   DB: D1Database;
   /** the kuro worker, for cupcake.gg/<handle> member pages (worker.ts) */
   KURO?: { fetch(request: Request): Promise<Response> };
