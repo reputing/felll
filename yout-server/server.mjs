@@ -141,7 +141,7 @@ function pump() {
 }
 
 const send = (res, code, body) => { res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(body)); };
-const readBody = (req) => new Promise((ok) => { let s = ""; req.on("data", (c) => { s += c; if (s.length > 10_000) req.destroy(); }); req.on("end", () => ok(s)); });
+const readBody = (req) => new Promise((ok) => { let s = ""; req.on("data", (c) => { s += c; if (s.length > 200_000) req.destroy(); }); req.on("end", () => ok(s)); });
 
 const server = http.createServer(async (req, res) => {
   try {
