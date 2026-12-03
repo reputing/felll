@@ -1,4 +1,4 @@
-import { memberOr401 } from "@/lib/auth";
+import { isAdmin, memberOr401 } from "@/lib/auth";
 import { first, run } from "@/lib/db";
 import { archiveJob, call, listLibrary, youtConf } from "@/lib/yout";
 
@@ -7,7 +7,7 @@ import { archiveJob, call, listLibrary, youtConf } from "@/lib/yout";
 // so people only ever see their own. Every rejection is `{ error }` with a non-2xx.
 //
 //   GET    ?url=        a video's details          GET ?playlist=   a playlist's videos
-//   GET    ?lib=1       the library                GET ?lib=<id>&file=1[&dl=1]   a saved file (Range ok)
+//   GET    ?lib=1       the global library                GET ?lib=<id>&file=1[&dl=1]   a saved file (Range ok)
 //   GET    (nothing)    downloads in progress      GET ?id=<job>    one of them
 //   POST   {url|items}  queue downloads            POST ?archive=<job>   retry saving one to the library
 //   DELETE ?id=<job>    cancel / drop one          DELETE ?lib=<id>      remove from the library
@@ -21,8 +21,8 @@ export async function GET(req: Request) {
   if (q.get("playlist")) return passJson(await call(`/playlist?url=${encodeURIComponent(q.get("playlist")!)}`, me.id, {}, 90_000));
 
   const lib = q.get("lib");
-  if (lib === "1") return Response.json({ items: await listLibrary(me.id) }, { headers: { "cache-control": "private, no-store" } });
-  if (lib) return libraryFile(req, me.id, lib, q.has("dl"));
+  if (lib === "1") return Response.json({ items: (await listLibrary()).map(({ user_id, ...i }) => ({ ...i, mine: user_id === me.id })) }, { headers: { "cache-control": "private, no-store" } });
+  if (lib) return libraryFile(req, lib, q.has("dl"));
 
   const id = q.get("id") || "";
   if (id) {
@@ -33,11 +33,11 @@ export async function GET(req: Request) {
 }
 
 // A saved file straight out of R2, Range included so the <video> tag can seek.
-async function libraryFile(req: Request, user: string, id: string, download: boolean) {
+async function libraryFile(req: Request, id: string, download: boolean) {
   if (!ID.test(id)) return Response.json({ error: "bad id" }, { status: 400 });
   const c = await youtConf();
   if (!c?.lib) return Response.json({ error: "the library isn't switched on yet." }, { status: 503 });
-  const row = await first<{ r2_key: string; filename: string; kind: string; size: number }>("select r2_key, filename, kind, size from yout_library where id = ? and user_id = ?", id, user);
+  const row = await first<{ r2_key: string; filename: string; kind: string; size: number }>("select r2_key, filename, kind, size from yout_library where id = ?", id);
   if (!row) return Response.json({ error: "not found" }, { status: 404 });
   const ranged = !!req.headers.get("range");
   const obj = await c.lib.get(row.r2_key, ranged ? { range: req.headers } : undefined);
@@ -79,11 +79,12 @@ export async function DELETE(req: Request) {
   const lib = q.get("lib");
   if (lib) {
     if (!ID.test(lib)) return Response.json({ error: "bad id" }, { status: 400 });
-    const row = await first<{ r2_key: string }>("select r2_key from yout_library where id = ? and user_id = ?", lib, me.id);
+    const row = await first<{ r2_key: string; user_id: string }>("select r2_key, user_id from yout_library where id = ?", lib);
     if (!row) return Response.json({ error: "not found" }, { status: 404 });
+    if (row.user_id !== me.id && !(await isAdmin(me))) return Response.json({ error: "only whoever saved it (or an admin) can delete it." }, { status: 403 });
     const c = await youtConf();
     await c?.lib?.delete(row.r2_key);
-    await run("delete from yout_library where id = ? and user_id = ?", lib, me.id);
+    await run("delete from yout_library where id = ?", lib);
     return Response.json({ ok: true });
   }
   const id = q.get("id") || "";

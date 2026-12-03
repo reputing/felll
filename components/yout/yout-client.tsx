@@ -10,7 +10,7 @@ interface Info { url: string; title: string; uploader?: string; duration?: numbe
 interface Entry { url: string; id: string; title: string; uploader?: string; duration?: number | null; thumbnail?: string | null }
 interface Playlist { id: string; title: string; uploader?: string; truncated?: boolean; entries: Entry[] }
 interface Job { id: string; vid: string; playlist?: string; title: string; thumbnail?: string | null; kind: "video" | "audio"; quality: string; status: "queued" | "downloading" | "done" | "error"; percent: number; error?: string }
-interface Item { id: string; vid: string; title: string; uploader: string; playlist: string; duration: number | null; thumbnail: string | null; kind: "video" | "audio"; quality: string; size: number; created_at: number }
+interface Item { id: string; vid: string; title: string; uploader: string; playlist: string; duration: number | null; thumbnail: string | null; kind: "video" | "audio"; quality: string; size: number; created_at: number; saved_by: string; mine: boolean }
 
 const clock = (s?: number | null) => (s ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "");
 const mb = (n?: number) => (n ? (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`) : "");
@@ -161,7 +161,7 @@ export function YoutClient() {
             </div>
             {picker}
             <div className="flex flex-wrap gap-2">
-              <Button onClick={startOne} disabled={busy !== ""}>{busy === "start" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}save to my library</Button>
+              <Button onClick={startOne} disabled={busy !== ""}>{busy === "start" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}save to the library</Button>
               {linkKind(link).hasList && <Button variant="outline" onClick={() => loadPlaylist(link.trim())} disabled={busy !== ""}><ListVideo className="size-4" />it's in a playlist, load that</Button>}
             </div>
           </div>
@@ -195,7 +195,7 @@ export function YoutClient() {
               );
             })}
           </ul>
-          <div><Button onClick={startMany} disabled={busy !== "" || picked.size === 0}>{busy === "start" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}queue {picked.size} for my library</Button></div>
+          <div><Button onClick={startMany} disabled={busy !== "" || picked.size === 0}>{busy === "start" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}queue {picked.size} for the library</Button></div>
         </div>
       )}
 
@@ -224,7 +224,7 @@ export function YoutClient() {
 
       <section aria-label="your library" className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div className="eyebrow">my library{lib.length ? ` · ${lib.length} · ${mb(total)}` : ""}</div>
+          <div className="eyebrow">library · everyone's{lib.length ? ` · ${lib.length} · ${mb(total)}` : ""}</div>
           {lib.length > 1 && (
             <div className="flex items-center gap-2">
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="search" aria-label="search library" className="h-9 w-[160px] text-[13px]" />
@@ -234,7 +234,7 @@ export function YoutClient() {
             </div>
           )}
         </div>
-        {lib.length === 0 && <p className="rounded-3xl border-1.5 border-dashed border-line bg-cream-card p-8 text-center text-[13.5px] font-semibold text-plum-muted">nothing saved yet. everything you download lands here and stays.</p>}
+        {lib.length === 0 && <p className="rounded-3xl border-1.5 border-dashed border-line bg-cream-card p-8 text-center text-[13.5px] font-semibold text-plum-muted">nothing saved yet. everything anyone downloads lands here and stays, for everyone.</p>}
         {shown.map((i) => (
           <div key={i.id} className="flex flex-col gap-3 rounded-3xl border-1.5 border-line bg-cream-card p-3">
             <div className="flex items-center gap-3">
@@ -242,12 +242,12 @@ export function YoutClient() {
               {i.thumbnail && <img src={i.thumbnail} alt="" referrerPolicy="no-referrer" className="aspect-video w-[96px] flex-none rounded-xl object-cover" />}
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[14px] font-extrabold">{i.title}</div>
-                <div className="truncate text-[12px] font-semibold text-plum-muted">{[i.uploader, qlabel(i.kind, i.quality), mb(i.size), clock(i.duration), i.playlist && `from ${i.playlist}`].filter(Boolean).join(" · ")}</div>
+                <div className="truncate text-[12px] font-semibold text-plum-muted">{[i.uploader, qlabel(i.kind, i.quality), mb(i.size), clock(i.duration), i.playlist && `from ${i.playlist}`, `saved by @${i.saved_by}`].filter(Boolean).join(" · ")}</div>
               </div>
               <div className="flex flex-none gap-1.5">
                 <Button size="icon" variant="soft" aria-label="play" onClick={() => setPlaying(playing === i.id ? null : i.id)}><Play className="size-4" /></Button>
                 <Button size="icon" variant="soft" aria-label="save to your device" asChild><a href={`/api/yout?lib=${i.id}&file=1&dl=1`}><Download className="size-4" /></a></Button>
-                <Confirm title="delete from your library?" body={i.title} action="delete" onConfirm={() => del(`/api/yout?lib=${i.id}`, () => { if (playing === i.id) setPlaying(null); void refreshLib(); })}><Button size="icon" variant="ghost" aria-label="delete from library"><Trash2 className="size-4" /></Button></Confirm>
+                {i.mine && <Confirm title="delete from the library?" body={i.title} action="delete" onConfirm={() => del(`/api/yout?lib=${i.id}`, () => { if (playing === i.id) setPlaying(null); void refreshLib(); })}><Button size="icon" variant="ghost" aria-label="delete from library"><Trash2 className="size-4" /></Button></Confirm>}
               </div>
             </div>
             {playing === i.id && (i.kind === "audio"
