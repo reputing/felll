@@ -19,6 +19,15 @@ import { SubtitleLayer, useSubStyle } from "./subtitles";
 import { type Cue } from "@/lib/subs";
 
 export interface Source { id: string | number; label: string; audio: "sub" | "dub" | "raw" }
+
+// An HLS master often carries several audio renditions in ONE stream: the "dub" server's English track sits beside a default
+// Japanese one, with DEFAULT=NO. A player that does not choose just plays the default, which is why "dub" sounded like sub.
+// Pick the rendition that matches the audio the viewer asked for; -1 leaves the stream's own default alone.
+function audioIndex(tracks: { name?: string; label?: string; lang?: string; language?: string }[], want: Source["audio"]): number {
+  if (want === "raw") return -1;
+  const re = want === "dub" ? /^(en|eng)(-|$)|english/i : /^(ja|jpn|jp)(-|$)|japan/i;
+  return tracks.findIndex((t) => re.test(t.lang || t.language || "") || re.test(t.name || t.label || ""));
+}
 export interface Track { id: string | number; language: string; label: string; url: string; is_default: number }
 export interface Meta { malId: number; ep: number; title: string; image: string | null; episodes: number | null; format: string }
 
@@ -292,11 +301,21 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
       v.addEventListener("playing", started, { once: true });
       v.addEventListener("error", failedNow, { once: true });
       cleanups.push(() => { clearTimeout(watchdog); v.removeEventListener("loadeddata", started); v.removeEventListener("playing", started); v.removeEventListener("error", failedNow); });
-      if (v.canPlayType("application/vnd.apple.mpegurl")) {
+      const { default: HlsJs } = await import("hls.js");
+      if (cancelled) return;
+      // Native HLS is for Safari (and anything that cannot run hls.js). Recent Chrome and Edge answer "maybe" to canPlayType for
+      // HLS too, but their built-in HLS refuses these streams (DEMUXER_ERROR_COULD_NOT_PARSE), which marked every server down
+      // on a PC while a phone, on Safari's mature player, was fine. Where hls.js can run, it plays the stream.
+      const safari = /^((?!chrome|chromium|crios|fxios|android|edg).)*safari/i.test(navigator.userAgent);
+      if (v.canPlayType("application/vnd.apple.mpegurl") && (safari || !HlsJs.isSupported())) {
         v.src = url;
+        v.addEventListener("loadedmetadata", () => {
+          const list = (v as HTMLVideoElement & { audioTracks?: ArrayLike<{ label: string; language: string; enabled: boolean }> }).audioTracks;
+          if (!list || list.length < 2) return;
+          const i = audioIndex(Array.from(list), current.audio);
+          if (i >= 0) Array.from(list).forEach((t, k) => { t.enabled = k === i; });
+        }, { once: true });
       } else {
-        const { default: HlsJs } = await import("hls.js");
-        if (cancelled) return;
         if (!HlsJs.isSupported()) { setError("This browser can’t play the stream."); return; }
         // Auto-quality: hls.js adapts to bandwidth on its own; on Data Saver or a
         // 2g/3g connection, start low and cap to the middle rung to save data.
@@ -305,6 +324,10 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
         const h = new HlsJs({ capLevelToPlayerSize: true, startPosition: resumeAt > 5 ? resumeAt : -1, startLevel: thrifty ? 0 : -1, capLevelOnFPSDrop: true });
         hls.current = h;
         if (thrifty) h.on(HlsJs.Events.MANIFEST_PARSED, () => { if (h.levels.length > 2) h.autoLevelCapping = Math.floor((h.levels.length - 1) / 2); });
+        h.on(HlsJs.Events.AUDIO_TRACKS_UPDATED, (_e, d) => {
+          const i = audioIndex(d.audioTracks, current.audio);
+          if (i >= 0 && d.audioTracks[i].id !== h.audioTrack) h.audioTrack = d.audioTracks[i].id;
+        });
         h.on(HlsJs.Events.ERROR, (_e, data) => { if (data.fatal) { h.destroy(); fallback(current); } });
         h.loadSource(url);
         h.attachMedia(v);
