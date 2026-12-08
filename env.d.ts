@@ -119,11 +119,10 @@ interface CloudflareEnv {
   /** The yout container (yout-server/), the hidden /yout YouTube downloader (beta). Unset = the page says it's not enabled. */
   YOUT_API_URL?: string;
   YOUT_KEY?: string;
-  /** The browser containers (browser-server/), cupcake.gg/browser: the Worker that fronts them, the key it trusts, and the secret that
-   *  encrypts each member's synced cookies at rest. Unset = the page says it isn't switched on. */
-  BROWSER_API_URL?: string;
-  BROWSER_KEY?: string;
-  BROWSER_COOKIE_KEY?: string;
+  /** cupcake.gg/browser: where the proxy Worker (proxy-browser/) lives, and the secret both Workers use to sign and check the member
+   *  tokens that let a page use its relay. Unset = the page says it isn't switched on. */
+  BROWSER_PROXY_URL?: string;
+  PROXY_KEY?: string;
   /** Override the VidCore embed host (it moves) */
   VIDCORE_EMBED_BASE?: string;
   /** The code that unlocks the private AI corner (/shh). Default "SEMINOLE". */

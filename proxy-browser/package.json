@@ -1,0 +1,3 @@
+{ "name": "proxy-browser", "private": true, "type": "module",
+  "scripts": { "build": "node build.mjs", "deploy": "node build.mjs && wrangler deploy" },
+  "dependencies": { "@titaniumnetwork-dev/ultraviolet": "3.2.10", "@mercuryworkshop/bare-mux": "2.1.9", "eruda": "3.4.3" } }

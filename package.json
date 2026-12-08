@@ -28,7 +28,7 @@
     "manga-id:container:deploy": "wrangler deploy -c manga-id-server/wrangler.jsonc",
     "mango:container:deploy": "wrangler deploy -c mango-server/wrangler.jsonc",
     "comick:container:deploy": "wrangler deploy -c comick-server/wrangler.jsonc",
-    "browser:container:deploy": "wrangler deploy -c browser-server/wrangler.jsonc",
+    "browser:proxy:deploy": "cd proxy-browser && npm install && npm run deploy",
     "yout:container:deploy": "wrangler deploy -c yout-server/wrangler.jsonc",
     "doujin:container:deploy": "wrangler deploy -c jandapress-server/wrangler.jsonc"
   },

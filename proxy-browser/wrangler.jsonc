@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The /browser proxy: a service-worker web proxy (Ultraviolet) whose pages run in the visitor's own tab. This Worker only
+  // serves its files and relays network requests. It lives on its own origin on purpose: proxied sites run JavaScript on
+  // whatever origin serves them, and that must never be cupcake.gg (it would share logins and storage with the real site).
+  "name": "browser-proxy",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  // strictly_public: fetch() refuses private and internal addresses, so the relay can't be pointed at anything inside Cloudflare.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/relay", "/relay-ws"] },
+  "observability": { "enabled": true }
+  // secret: PROXY_KEY (same value as on the felll worker; it signs and checks the member tokens)
+}

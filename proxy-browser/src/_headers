@@ -1,0 +1,5 @@
+/app.html
+  Content-Security-Policy: frame-ancestors 'self' https://cupcake.gg https://www.cupcake.gg
+  Referrer-Policy: no-referrer
+/start.html
+  Content-Security-Policy: frame-ancestors 'self'
