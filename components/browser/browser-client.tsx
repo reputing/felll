@@ -124,7 +124,7 @@ export function BrowserClient() {
               <ol className="list-decimal space-y-1 pl-5 text-plum-muted">
                 <li><a className="font-extrabold text-frost-text underline" href="/cupcake-cookie-sync.zip" download>download the extension</a> and unzip it</li>
                 <li>open <code className="rounded bg-cream-tint px-1">chrome://extensions</code>, turn on developer mode, press <b>load unpacked</b> and pick the folder</li>
-                <li>open the extension and press <b>sync now</b></li>
+                <li>that&apos;s it. it syncs by itself when you install it, when you sign in somewhere, and every 15 minutes. sign in to cupcake.gg in that browser once so it can send</li>
               </ol>
               <p className="text-[12px] text-plum-muted">your cookies are stored encrypted, only this account can use them, and the browser only ever has them in its own memory and disk. delete them any time.</p>
             </div>
