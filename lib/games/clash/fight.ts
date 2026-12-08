@@ -4,6 +4,7 @@ import { GROUND, SW, SH, getStage, fighterFrame, poseFor, portrait, silhouette, 
 import { hsl, css } from "./gfx-core";
 import { SKINS, type Char } from "./roster";
 import { drawCutscene } from "./cutscenes";
+import { hasSheet, sheetFrame, cellFor, cutinArt, stageArt, portraitArt } from "./assets";
 import { text, textC, textW } from "./font";
 import { blastMove, kickMove, punchMove, specialMove, ultMove, throwMove, NORMALS, type Move, type Ev, type Shape } from "./moves";
 import { keyName, type Settings } from "./settings";
@@ -74,6 +75,7 @@ export class Match {
     this.team = [teams[0].slice(0, 2).map((c) => new Fighter(c, 0)), teams[1].slice(0, 2).map((c) => new Fighter(c, 1))];
     for (let i = 0; i < 2; i++) for (const f of this.team[i]) { if (o.cpu[i]) f.ai = { think: .5, dir: 0, block: 0, seen: -1, jumpWait: 0, chain: 0, mash: 0 }; else f.inp = o.input.inp[i]; }
     this.fs = [this.team[0][0], this.team[1][0]]; this.bench = [this.team[0][1] ?? null, this.team[1][1] ?? null];
+    for (const f of this.team.flat()) { hasSheet(f.ch.name); portraitArt(f.ch.name); cutinArt(f.ch.name); } stageArt(o.stage);
     this.stage = getStage(o.stage); this.fx = STAGE_FX[o.stage] ?? STAGE_FX[0]; this.timer = o.settings.time || 99;
     for (let i = 0; i < 40; i++) this.embers.push({ x: rnd(SW), y: rnd(SH), vx: (rnd() - .5) * 8, vy: -4 - rnd(10), life: rnd(5), max: 5, c: "", s: 1, g: 0 });
     this.resetRound();
@@ -820,8 +822,20 @@ export class Match {
     for (let i = 0; i < n && this.parts.length < 500; i++) { const a = rnd(Math.PI * 2), s = rnd(sp); this.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30, life: .25 + rnd(.35), max: .6, c, s: Math.random() < .3 ? 2 : 1, g: 260 }); }
   }
   private dust(x: number, y: number, n: number) { for (let i = 0; i < n; i++) this.parts.push({ x: x + (rnd() - .5) * 10, y: y - 1, vx: (rnd() - .5) * 60, vy: -rnd(30), life: .3, max: .3, c: "rgba(255,255,255,.7)", s: 1, g: 40 }); }
+  /** The frame to draw for a fighter right now: from their pixel-art sheet if they have one, otherwise the drawn one. */
+  private frameOf(f: Fighter, win = false): HTMLCanvasElement {
+    const st = win ? "win" : this.poseState(f), p = this.poseP(f), t = f.state === "run" ? f.t * 1.7 : f.t;
+    if (hasSheet(f.ch.name)) {
+      let s = st; const n = f.move?.name;
+      if (f.state === "dodge" && f.dashV * f.face > 0) s = "roll";
+      else if ((f.state === "punch" || f.state === "kick") && !f.grounded && n !== "dive kick" && n !== "spike") s = f.state === "punch" ? "airpunch" : "airkick";
+      const fr = sheetFrame(f.ch.name, cellFor(s, t, p, f.vy, f.grounded));
+      if (fr) return fr;
+    }
+    return fighterFrame(f.ch, poseFor(st, t, p, f.vy));
+  }
   private ghost(f: Fighter) {
-    const img = fighterFrame(f.ch, poseFor(this.poseState(f), f.t, this.poseP(f), f.vy));
+    const img = this.frameOf(f);
     this.ghosts.push({ img, x: f.x, y: f.y, face: f.face, t: 0, max: .28 }); if (this.ghosts.length > 30) this.ghosts.shift();
   }
   private updateParts(dt: number) {
@@ -959,7 +973,7 @@ export class Match {
     g.imageSmoothingEnabled = false;
     const sh = this.st.shake && this.shake > 0 ? this.shake : 0, ox = Math.round((rnd(2) - 1) * sh), oy = Math.round((rnd(2) - 1) * sh);
     g.save(); g.translate(ox, oy);
-    g.drawImage(this.stage.img, 0, 0);
+    g.drawImage(stageArt(this.o.stage) ?? this.stage.img, 0, 0);
     for (const e of this.embers) { g.fillStyle = `rgb(${this.stage.ember.join(",")})`; g.globalAlpha = clamp(e.life / 2, 0, .8); g.fillRect(Math.round(e.x), Math.round(e.y), 1, 1); }
     g.globalAlpha = 1;
     this.drawArena(g);
@@ -1015,12 +1029,13 @@ export class Match {
   }
   private drawFighter(g: CanvasRenderingContext2D, f: Fighter) {
     const win = f.state === "win";
-    const pose = poseFor(win ? "win" : this.poseState(f), f.state === "run" ? f.t * 1.7 : f.t, this.poseP(f), f.vy), frame = fighterFrame(f.ch, pose);
+    const real = hasSheet(f.ch.name), frame = this.frameOf(f, win);
     const x = Math.round(f.x), y = Math.round(f.y);
     let rot = 0, spin = 0;
     if (f.state === "dodge" && f.dashV * f.face > 0) spin = Math.min(1, f.t / f.dodgeDur) * Math.PI * 2;
     else if (f.state === "punch" || f.state === "kick") { const n = f.move?.name; if (!f.grounded && (n === "dive kick" || n === "spike")) rot = .5; }
-    if (f.state === "ko") rot = f.grounded ? 1 : Math.min(1, f.t * 3.5);
+    if (real) { rot = 0; spin = 0; } // a hand-drawn sheet has its own frames for lying down, rolling and diving
+    else if (f.state === "ko") rot = f.grounded ? 1 : Math.min(1, f.t * 3.5);
     else if (f.state === "down") rot = f.t < .42 ? 1 : 1 - (f.t - .42) / .13;
     else if (f.state === "air") rot = .4 + Math.min(.3, f.t * .5);
     const strong = f.state === "ult" || f.aura > 0;
@@ -1248,5 +1263,14 @@ export class Match {
   private drawCine(g: CanvasRenderingContext2D) {
     const c = this.cine!, f = c.f, sk = hsl(...SKINS[f.ch.skin]);
     drawCutscene(g, { kind: f.ch.ultKind, k: c.t / c.dur, t: c.t, pl: f.pl, col: f.col, port: portrait(f.ch), name: f.ch.name.toUpperCase(), ult: f.ch.ult, skin: css(sk) });
+    // a hand-made cut-in, if this fighter has one, takes over the middle of the sequence as a full-screen hero shot
+    const art = cutinArt(f.ch.name), k = c.t / c.dur;
+    if (art && k > .2 && k < .62) {
+      const e = Math.min(1, (k - .2) / .06), a = Math.min(e, Math.min(1, (.62 - k) / .05)), dx = Math.round((1 - e) * (f.pl === 0 ? -80 : 80));
+      g.save(); g.globalAlpha = a; g.fillStyle = "rgba(8,4,20,.86)"; g.fillRect(0, 0, SW, SH);
+      g.fillStyle = f.col.l; for (let i = 0; i < 16; i++) { const y = (i * 37 + 11) % SH, len = 30 + (i * 17) % 70, x = ((c.t * 700 * (1 + (i % 3) * .4) + i * 90) % (SW + 100)) - 50; g.fillRect(f.pl === 0 ? Math.round(x) : Math.round(SW - x - len), y, len, 1); }
+      g.drawImage(art, 0, 0, 160, 90, dx, 0, 320, 180);
+      g.restore();
+    }
   }
 }

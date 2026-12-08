@@ -1,6 +1,7 @@
 // Everything on screen is generated: fighters are assembled from shaded shapes each time a new pose is needed (then cached), and stages are painted from seeds.
 import { Mask, Pix, Sprite, hsl, ramp, mulberry, mix, type FillOpt, type Ramp, type RGB } from "./gfx-core";
 import { SKINS, type Char } from "./roster";
+import { portraitArt } from "./assets";
 
 export const FW = 64, FH = 72, OX = 32, OY = 66; // fighter frame size and the feet origin inside it
 
@@ -650,6 +651,8 @@ export function silhouette(src: HTMLCanvasElement, color: string): HTMLCanvasEle
 const heads = new Map<number, HTMLCanvasElement>();
 /** A 28x28 bust (head, hair, shoulders and collar) used by the roster grid, the HUD and the ultimate cut-in. */
 export function portrait(ch: Char): HTMLCanvasElement {
+  const art = portraitArt(ch.name); // hand-made art, once it has loaded, replaces the drawn bust
+  if (art) return art;
   let c = heads.get(ch.id);
   if (c) return c;
   const pose = P("bust", { hf: [3, 9], hb: [1, 9], face: "n" }), sp = new Sprite(FW, FH);
