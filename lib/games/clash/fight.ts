@@ -34,7 +34,7 @@ class Fighter {
   active: { ev: HitEv; until: number }[] = [];
   dashV = 0; dashT = 0; afterT = 0; dodgeDur = 0;
   gotHit = 0; combo = 0; comboT = 0; comboPop = 0; comboDmg = 0;
-  jumps = 0; airDash = true; stall = 3; jumpHold = false; chainP = 0; chainK = 0; juggle = 0; bounced = false; wallBounced = false; slam = false; falling = false; tagCd = 0; assistCd = 0;
+  healCap = 0; jumps = 0; airDash = true; stall = 3; jumpHold = false; chainP = 0; chainK = 0; juggle = 0; bounced = false; wallBounced = false; slam = false; falling = false; tagCd = 0; assistCd = 0;
   parryT = 0; parryCd = 0; glow = 0; aura = 0;
   tap = { left: -9, right: -9 };
   ai: AI | null = null; inp: Inp = newInp();
@@ -57,10 +57,10 @@ interface Part { x: number; y: number; vx: number; vy: number; life: number; max
 interface Fx { kind: "slash" | "ring" | "star" | "text"; x: number; y: number; t: number; max: number; a: number; c: string; r?: number; s?: string }
 interface Ghost { img: HTMLCanvasElement; x: number; y: number; face: number; t: number; max: number }
 
-export interface MatchOpts { chars: [Char, Char]; cpu: [boolean, boolean]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: -1 | 0 | 1) => void }
+export interface MatchOpts { chars: [Char, Char]; /** tag team: two fighters per side, the first one starts */ teams?: [Char[], Char[]]; cpu: [boolean, boolean]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: -1 | 0 | 1) => void }
 
 export class Match {
-  fs: [Fighter, Fighter];
+  fs: [Fighter, Fighter]; bench: [Fighter | null, Fighter | null] = [null, null]; team: [Fighter[], Fighter[]]; pendingTag: [number, number] = [0, 0];
   projs: Proj[] = []; beams: Beam[] = []; haz: Haz[] = []; parts: Part[] = []; fxs: Fx[] = []; ghosts: Ghost[] = [];
   phase: "intro" | "fight" | "ko" | "roundend" | "done" = "intro"; pt = 0; round = 1; wins: [number, number] = [0, 0];
   timer: number; clock = 0; hitstop = 0; slow = 1; slowT = 0; shake = 0; flashA = 0; flashC = "255,255,255";
@@ -70,8 +70,10 @@ export class Match {
   private embers: Part[] = [];
 
   constructor(public o: MatchOpts) {
-    this.fs = [new Fighter(o.chars[0], 0), new Fighter(o.chars[1], 1)];
-    for (let i = 0; i < 2; i++) { if (o.cpu[i]) this.fs[i].ai = { think: .5, dir: 0, block: 0, seen: -1, jumpWait: 0, chain: 0, mash: 0 }; else this.fs[i].inp = o.input.inp[i]; }
+    const teams = o.teams ?? [[o.chars[0]], [o.chars[1]]];
+    this.team = [teams[0].slice(0, 2).map((c) => new Fighter(c, 0)), teams[1].slice(0, 2).map((c) => new Fighter(c, 1))];
+    for (let i = 0; i < 2; i++) for (const f of this.team[i]) { if (o.cpu[i]) f.ai = { think: .5, dir: 0, block: 0, seen: -1, jumpWait: 0, chain: 0, mash: 0 }; else f.inp = o.input.inp[i]; }
+    this.fs = [this.team[0][0], this.team[1][0]]; this.bench = [this.team[0][1] ?? null, this.team[1][1] ?? null];
     this.stage = getStage(o.stage); this.fx = STAGE_FX[o.stage] ?? STAGE_FX[0]; this.timer = o.settings.time || 99;
     for (let i = 0; i < 40; i++) this.embers.push({ x: rnd(SW), y: rnd(SH), vx: (rnd() - .5) * 8, vy: -4 - rnd(10), life: rnd(5), max: 5, c: "", s: 1, g: 0 });
     this.resetRound();
@@ -81,8 +83,10 @@ export class Match {
   private other(f: Fighter) { return this.fs[1 - f.pl]; }
 
   resetRound() {
+    for (let i = 0; i < 2; i++) { this.fs[i] = this.team[i][0]; this.bench[i] = this.team[i][1] ?? null; }
+    this.pendingTag = [0, 0];
     const [a, b] = this.fs;
-    for (const f of this.fs) {
+    for (const f of this.team.flat()) {
       f.x = f.pl === 0 ? 100 : 220; f.y = GROUND; f.vx = f.vy = 0; f.face = f.pl === 0 ? 1 : -1; f.hp = f.ghost = f.maxHp; f.ki = 100; f.state = "idle"; f.t = 0; f.move = null; f.active = [];
       f.stun = 0; f.inv = 0; f.flash = 0; f.dashT = 0; f.gotHit = 0; f.combo = 0; f.comboT = 0; f.parryT = 0; f.parryCd = 0; f.aura = 0; f.glow = 0;
       f.jumps = 0; f.airDash = true; f.stall = 3; f.chainP = f.chainK = 0; f.juggle = 0; f.bounced = f.wallBounced = f.slam = f.falling = false; f.comboDmg = 0; f.tagCd = f.assistCd = 0;
@@ -117,6 +121,11 @@ export class Match {
     this.pushApart();
     this.updateProjs(sdt); this.updateBeams(sdt); this.updateHaz(sdt); this.spawnEnv(sdt);
     this.clashCd = Math.max(0, this.clashCd - dt);
+    for (let i = 0 as 0 | 1; i < 2; i = (i + 1) as 0 | 1) {
+      const bn = this.bench[i];
+      if (bn && bn.hp > 0 && bn.hp < bn.healCap) { bn.hp = Math.min(bn.healCap, bn.hp + 3 * sdt); bn.ghost = bn.hp; } // the partner on the bench slowly recovers
+      if (this.pendingTag[i] > 0 && this.phase === "fight") { this.pendingTag[i] -= sdt; if (this.pendingTag[i] <= 0) this.swapIn(i, this.fs[i], true); }
+    }
     for (const f of this.fs) { f.ghost = f.ghost > f.hp ? Math.max(f.hp, f.ghost - 18 * sdt) : f.hp; if (f.comboT <= 0) f.combo = 0; }
     this.ambient(sdt);
 
@@ -145,7 +154,7 @@ export class Match {
   }
 
   private timeUp() {
-    const [a, b] = this.fs, pa = a.hp / a.maxHp, pb = b.hp / b.maxHp;
+    const frac = (i: 0 | 1) => this.team[i].reduce((n, f) => n + f.hp, 0) / this.team[i].reduce((n, f) => n + f.maxHp, 0), pa = frac(0), pb = frac(1);
     this.roundWinner = Math.abs(pa - pb) < .002 ? 2 : pa > pb ? 0 : 1;
     this.phase = "ko"; this.pt = 0; this.banner = "TIME UP"; this.bannerT = 0; this.sfx("ko");
     for (const f of this.fs) { f.move = null; f.active = []; this.beams = this.beams.filter((x) => x.owner !== f); }
@@ -181,6 +190,7 @@ export class Match {
       case "hit": case "air":
         // Breaker: spend ki to blink out of a combo
         if (ctrl && f.inp.edge.dodge && f.ki >= 40 && f.hp > 0) { this.breaker(f, o); break; }
+        if (ctrl && f.inp.buf.tag > 0 && f.meter >= 50 && f.hp > 0 && this.tag(f, o, true)) break; // tag out of a combo for half a super bar
         if (f.state === "hit") { f.stun -= dt; if (f.stun <= 0) { f.state = f.grounded ? "idle" : "jump"; f.t = 0; } }
         break;
       case "down": if (f.t > .55) { f.state = "idle"; f.t = 0; f.inv = Math.max(f.inv, .25); } break;
@@ -197,7 +207,7 @@ export class Match {
     if (f.grounded) f.face = o.x >= f.x ? 1 : -1;
     // parry: guard the instant before the hit lands
     if (f.grounded && (I.edge.down || I.edge[away]) && f.parryCd <= 0) { f.parryT = .13; f.parryCd = .5; }
-    if (I.edge.tag && this.tag(f, o)) return;
+    if (I.buf.tag > 0 && this.tag(f, o)) return;
     if (I.edge.dodge && this.dodge(f, o)) return;
     if (this.dashTap(f)) return;
     if (this.tryAttack(f, o, false)) return;
@@ -288,6 +298,7 @@ export class Match {
   /** What a held-over move can turn into once it has connected: jump cancel, double-jump, dash cancel, blink or air-dash cancel. */
   private comboOptions(f: Fighter, o: Fighter): boolean {
     const I = f.inp;
+    if (I.buf.tag > 0 && this.tag(f, o)) return true;
     if (I.edge.dodge && this.dodge(f, o)) return true;
     if (I.buf.up > 0) {
       if (f.grounded) { I.buf.up = 0; this.cancelMove(f); this.jumpUp(f, true); return true; }
@@ -602,6 +613,16 @@ export class Match {
   }
 
   private knockout(v: Fighter, a: Fighter, dir: number) {
+    const bn = this.bench[v.pl];
+    if (bn && bn.hp > 0) {
+      // a tag team round only ends when the whole team is down: the partner jumps in
+      v.hp = 0; v.state = "ko"; v.t = 0; v.vy = -240; v.vx = dir * 170; v.y = Math.min(v.y, GROUND - 1); v.move = null; v.active = []; v.aura = 0;
+      this.pendingTag[v.pl] = 1.25; this.slowT = Math.max(this.slowT, .45); this.sfx("ko"); this.shake = Math.max(this.shake, 4); this.flashA = Math.max(this.flashA, .5); this.flashC = "255,255,255";
+      this.popup(v.x, v.y - 62, "DOWN!", "#ff6f8a"); this.burst(v.x, v.y - 24, 24, "#fff", 220);
+      if (a.state === "ult" || a.move) this.endMove(a);
+      this.beams = this.beams.filter((b) => b.owner === a); if (this.domain && this.domain.owner !== a) this.domain = null;
+      return;
+    }
     v.state = "ko"; v.t = 0; v.vy = -240; v.vx = dir * 170; v.y = Math.min(v.y, GROUND - 1); v.move = null;
     this.phase = "ko"; this.pt = 0; this.roundWinner = a.pl; this.slowT = 1.15; this.banner = "K.O."; this.bannerT = 0;
     this.sfx("ko"); this.shake = Math.max(this.shake, 5); this.flashA = .9; this.flashC = "255,255,255";
@@ -662,8 +683,36 @@ export class Match {
     f.x = ex + dir * 42; f.y = -34; f.state = "jump"; f.t = 0; f.inv = 1.5; f.stun = 0; f.gotHit = 0; f.juggle = 0; f.slam = false; f.bounced = false; f.wallBounced = false;
     this.hitstop = Math.max(this.hitstop, 8 / 60);
   }
-  /** Tag partner: filled in with the team mode. */
-  private tag(f: Fighter, o: Fighter): boolean { void f; void o; return false; }
+  /** Swap in the partner. Costs nothing, has a cooldown, carries your ki, super and combo over, and the partner arrives with a kick. */
+  private tag(f: Fighter, o: Fighter, emergency = false): boolean {
+    const pl = f.pl, bn = this.bench[pl];
+    if (!bn || bn.hp <= 0 || f.tagCd > 0 || this.phase !== "fight" || f.state === "ult" || f.state === "ko" || f.falling || this.pendingTag[pl] > 0) return false;
+    if (emergency) f.meter -= 50;
+    f.inp.buf.tag = 0;
+    this.swapIn(pl, f, false, emergency);
+    void o; return true;
+  }
+  private swapIn(pl: 0 | 1, out: Fighter, auto: boolean, emergency = false) {
+    const inn = this.bench[pl]; if (!inn) return;
+    this.ghost(out); this.burst(out.x, out.y - 24, 14, out.col.l, 130); this.ring(out.x, out.y - 24, out.col.l, 24);
+    out.healCap = out.hp > 0 ? out.hp + (out.maxHp - out.hp) * .5 : 0; out.ghost = out.hp; out.move = null; out.active = []; out.dashT = 0; out.aura = 0; out.vx = 0;
+    if (out.hp > 0) { out.state = "idle"; out.t = 0; }
+    this.beams = this.beams.filter((b) => b.owner !== out);
+    const o = this.other(out), lo = this.minX() + 10, hi = this.maxX() - 10;
+    inn.ki = out.ki; inn.meter = out.meter; inn.combo = out.combo; inn.comboT = out.comboT; inn.comboDmg = out.comboDmg; inn.face = out.face; inn.tagCd = out.tagCd = 3.5; inn.assistCd = 0;
+    inn.move = null; inn.active = []; inn.vx = 0; inn.vy = 0; inn.falling = false; inn.stun = 0; inn.flash = 0; inn.parryT = 0; inn.jumps = 0; inn.airDash = true; inn.stall = 3; inn.juggle = 0; inn.slam = false;
+    inn.state = "idle"; inn.t = 0;
+    this.bench[pl] = out; this.fs[pl] = inn;
+    if (auto || emergency) {
+      inn.x = clamp(out.x, lo, hi); inn.y = -30; inn.state = "jump"; inn.inv = auto ? 1.2 : .8; inn.face = o.x >= inn.x ? 1 : -1;
+    } else {
+      inn.x = clamp(out.x - out.face * 60, lo, hi); inn.y = GROUND - 56; inn.vy = -60; inn.state = "jump"; inn.face = o.x >= inn.x ? 1 : -1; inn.inv = .15;
+      this.start(inn, NORMALS.tagin, 0);
+    }
+    this.sfx("select"); this.sfx("slash"); this.ghost(inn); this.ring(inn.x, inn.y - 24, inn.col.l, 26); this.burst(inn.x, inn.y - 24, 16, inn.col.l, 140);
+    this.popup(inn.x, 46, auto ? "TAG IN!" : emergency ? "TAG OUT!" : "TAG!", inn.col.l);
+    this.hitstop = Math.max(this.hitstop, 4 / 60);
+  }
 
   private spawnEnv(dt: number) {
     const k = this.fx.haz; if (!k || this.phase !== "fight") return;
@@ -818,6 +867,8 @@ export class Match {
       }
       return;
     }
+    const bn = this.bench[f.pl];
+    if (bn && bn.hp > 0 && f.tagCd <= 0 && f.free && f.hp / f.maxHp < .35 && Math.random() < .02 * (lv + 1)) { press("tag"); return; }
     const attacking = ["punch", "kick", "blast", "special", "throw"].includes(o.state);
     // react to the start of an attack: parry, block or sidestep
     if (attacking && o.serial !== ai.seen && f.free && f.grounded && dist < 70) {
@@ -1143,6 +1194,18 @@ export class Match {
         const x = right ? 316 - 5 - i * 8 : 4 + i * 8, won = i < this.wins[f.pl];
         g.fillStyle = "#120a22"; g.fillRect(x - 1, 35, 7, 7); g.fillStyle = won ? "#ffd86b" : "#3a2d5a"; g.fillRect(x, 36, 5, 5); if (won) { g.fillStyle = "#fff"; g.fillRect(x + 1, 37, 2, 1); }
       }
+      // tag partner: a small portrait, its life, and whether the tag is ready
+      const bn = this.bench[f.pl];
+      if (bn) {
+        const mx = right ? bx + bw - 11 : bx, my = 35, dead = bn.hp <= 0, bwid = 50, bxx = right ? mx - 3 - bwid : mx + 14;
+        g.fillStyle = "#120a22"; g.fillRect(mx - 1, my - 1, 13, 13); g.fillStyle = f.pl === 0 ? "#ff6fae" : "#6fd6ff"; g.fillRect(mx, my, 11, 11);
+        g.drawImage(portrait(bn.ch), 1, 2, 26, 24, mx, my, 11, 11);
+        if (dead) { g.fillStyle = "rgba(0,0,0,.65)"; g.fillRect(mx, my, 11, 11); }
+        const pf = bn.hp / bn.maxHp;
+        this.bar(g, bxx, my + 3, bwid, 4, pf, bn.ghost / bn.maxHp, pf > .5 ? "#58d68d" : pf > .25 ? "#f4d03f" : "#ff4d6d", "#d8fbe4", right);
+        const lab = dead ? "OUT" : f.tagCd > 0 ? f.tagCd.toFixed(1) : "TAG", lc = dead ? "#8a78b8" : f.tagCd > 0 ? "#c9b8ff" : Math.floor(this.clock * 4) % 2 ? "#fff3a0" : "#ffc83d";
+        text(g, lab, right ? bxx - 3 - textW(lab) : bxx + bwid + 3, my + 2, lc, 1, "#120a22");
+      }
       // combo
       if (f.combo >= 2 && f.comboT > 0) {
         const n = f.combo, s = `${n} HITS`, sc = f.comboPop > 0 ? 2 : 1, w = textW(s, sc), x = right ? 312 - w : 8;
@@ -1175,10 +1238,10 @@ export class Match {
     for (let p = 0; p < 2; p++) {
       if (this.o.cpu[p]) continue;
       const b = this.st.binds[p], arrows: Record<string, string> = { LEFT: "<", RIGHT: ">", UP: "^", DOWN: "V" }, k = (a: keyof typeof b) => { const n = keyName(b[a]); return arrows[n] ?? n; };
-      const lines = [`${k("left")}/${k("right")} MOVE ${k("up")} JUMP ${k("down")} GUARD`, `${k("punch")} PUNCH ${k("kick")} KICK ${k("blast")} BLAST`, `${k("special")} SPECIAL ${k("ult")} ULT ${k("punch")}+${k("kick")} THROW`, `${k("dodge")} DODGE  ${k("down")}+${k("dodge")} BLINK`];
+      const lines = [`${k("left")}/${k("right")} MOVE ${k("up")} JUMP ${k("down")} GUARD`, `${k("punch")} PUNCH ${k("kick")} KICK ${k("blast")} BLAST`, `${k("special")} SPECIAL ${k("ult")} ULT ${k("punch")}+${k("kick")} THROW`, this.bench[p] ? `${k("dodge")} DODGE  ${k("tag")} TAG` : `${k("dodge")} DODGE  ${k("down")}+${k("dodge")} BLINK`];
       lines.forEach((s, i) => { const w = textW(s); text(g, s, p === 0 ? 4 : 316 - w, 148 + i * 8, p === 0 ? "#ffc2dd" : "#bfeaff", 1, "#120a22"); });
     }
-    textC(g, "TAP GUARD RIGHT AT A HIT = PARRY", 160, 46, "#aef4ff", 1, "#120a22");
+    textC(g, "TAP GUARD RIGHT AT A HIT = PARRY", 160, 62, "#aef4ff", 1, "#120a22");
     g.globalAlpha = 1;
   }
 
