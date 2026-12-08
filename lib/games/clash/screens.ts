@@ -1,0 +1,380 @@
+// Every screen that is not the fight: title, main menu, how to play, settings, key rebinding, fighter select, results.
+import { SW, SH, GROUND, STAGE_COUNT, getStage, fighterFrame, poseFor, portrait, OX, OY } from "./gfx";
+import { text, textC, textW } from "./font";
+import { getRoster, ARCH_NAME, type Char } from "./roster";
+import { ACTIONS, ACTION_LABEL, DEFAULT_SETTINGS, DEFAULT_BINDS, keyName, type Action, type Settings } from "./settings";
+import type { Input } from "./input";
+import type { Audio8 } from "./audio";
+
+export type Screen = "title" | "menu" | "how" | "settings" | "rebind" | "select" | "result";
+export interface Ctx { input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: [Char, Char], cpu: [boolean, boolean], stage: number): void; fullscreen(): void }
+export interface MatchResult { winner: -1 | 0 | 1; chars: [Char, Char]; cpu: [boolean, boolean]; stage: number; rounds: [number, number] }
+
+const PINK = "#ff6fae", MINT = "#7fe8c8", GOLD = "#ffd86b", SKY = "#6fd6ff", INK = "#120a22", PLUM = "#2a1b4a", LILAC = "#c9b8ff";
+const wrap = (s: string, w: number, max = 9): string[] => {
+  const out: string[] = []; let cur = "";
+  for (const word of s.split(" ")) { if ((cur + " " + word).trim().length > w && cur) { out.push(cur); cur = word; } else cur = (cur + " " + word).trim(); }
+  if (cur) out.push(cur);
+  return out.slice(0, max).map((l) => l.slice(0, w));
+};
+function panel(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, fill = "rgba(26,14,52,.82)", edge = PINK) {
+  g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2);
+  g.fillStyle = fill; g.fillRect(x, y, w, h);
+  g.fillStyle = edge; g.fillRect(x + 2, y, w - 4, 1); g.fillRect(x + 2, y + h - 1, w - 4, 1); g.fillRect(x, y + 2, 1, h - 4); g.fillRect(x + w - 1, y + 2, 1, h - 4);
+  g.fillStyle = INK; g.fillRect(x, y, 1, 1); g.fillRect(x + w - 1, y, 1, 1); g.fillRect(x, y + h - 1, 1, 1); g.fillRect(x + w - 1, y + h - 1, 1, 1);
+}
+
+interface Petal { x: number; y: number; vx: number; vy: number; p: number }
+type Row = { label: string; kind: "num" | "opt" | "bool" | "act"; key?: keyof Settings; opts?: number[]; fmt?: (v: number) => string; act?: string };
+
+export class Screens {
+  scr: Screen = "title"; t = 0;
+  menuSel = 0; setSel = 0; rbSel = 0; rbPlayer: 0 | 1 = 0; listening = false; howPage = 0; resSel = 0;
+  solo = false;
+  sel = { cur: [0, 3] as [number, number], ready: [false, false] as [boolean, boolean], stage: -1, go: 0, roulette: 0, cpuLocked: false, moved: [0, 0] as [number, number] };
+  result: MatchResult | null = null;
+  private petals: Petal[] = [];
+  private pair: [Char, Char];
+  private pairT = 0;
+  private roster = getRoster();
+  private bgI = 0;
+
+  constructor(private c: Ctx) {
+    for (let i = 0; i < 26; i++) this.petals.push({ x: Math.random() * SW, y: Math.random() * SH, vx: 10 + Math.random() * 14, vy: 12 + Math.random() * 14, p: Math.random() * 6 });
+    this.pair = this.pickPair();
+  }
+  private pickPair(): [Char, Char] {
+    const f = this.roster.filter((x) => x.featured), r = () => f[Math.floor(Math.random() * f.length)];
+    let a = r(), b = r(); while (b === a) b = r();
+    return [a, b];
+  }
+  go(s: Screen) {
+    this.scr = s; this.t = 0; this.c.input.flush(); this.c.input.capture = null; this.listening = false;
+    this.c.audio.playMusic(s === "select" ? 3 : s === "result" ? 5 : 7);
+    if (s === "select") { this.sel.ready = [false, false]; this.sel.go = 0; this.sel.roulette = 0; this.sel.cpuLocked = false; }
+    if (s === "result") this.resSel = 0;
+    this.c.input.soloMode = false;
+  }
+  startSelect(solo: boolean) { this.solo = solo; this.c.input.soloMode = solo; this.go("select"); this.c.input.soloMode = solo; }
+  private sfx = (n: Parameters<Audio8["sfx"]>[0]) => this.c.audio.sfx(n);
+
+  // --------------------------------------------------------------- update ----------------------------------------------------
+  update(dt: number) {
+    this.t += dt; const nav = this.c.input.nav;
+    for (const p of this.petals) { p.x += p.vx * dt + Math.sin(this.t * 2 + p.p) * .3; p.y += p.vy * dt; if (p.y > SH + 4 || p.x > SW + 4) { p.x = -4 - Math.random() * 40; p.y = Math.random() * SH * .6 - 10; } }
+    this.pairT += dt; if (this.pairT > 6) { this.pairT = 0; this.pair = this.pickPair(); }
+    this.bgI = Math.floor(this.t / 9);
+    switch (this.scr) {
+      case "title": if (nav.any || nav.ok) { this.sfx("fight"); this.go("menu"); } break;
+      case "menu": {
+        const items = 4;
+        if (nav.up) { this.menuSel = (this.menuSel + items - 1) % items; this.sfx("select"); }
+        if (nav.down) { this.menuSel = (this.menuSel + 1) % items; this.sfx("select"); }
+        if (nav.back) { this.sfx("back"); this.go("title"); }
+        if (nav.ok) {
+          this.sfx("select");
+          if (this.menuSel === 0) this.startSelect(false);
+          else if (this.menuSel === 1) this.startSelect(true);
+          else if (this.menuSel === 2) { this.setSel = 0; this.go("settings"); }
+          else { this.howPage = 0; this.go("how"); }
+        }
+        break;
+      }
+      case "how":
+        if (nav.left || nav.right) { this.howPage = 1 - this.howPage; this.sfx("select"); }
+        if (nav.back || nav.ok || nav.pause) { this.sfx("back"); this.go("menu"); }
+        break;
+      case "settings": this.updSettings(); break;
+      case "rebind": this.updRebind(); break;
+      case "select": this.updSelect(dt); break;
+      case "result": {
+        if (nav.up) { this.resSel = (this.resSel + 2) % 3; this.sfx("select"); }
+        if (nav.down) { this.resSel = (this.resSel + 1) % 3; this.sfx("select"); }
+        if (nav.ok && this.t > .5) {
+          this.sfx("select"); const r = this.result;
+          if (this.resSel === 0 && r) { this.c.input.soloMode = r.cpu[1]; this.c.start(r.chars, r.cpu, r.stage); }
+          else if (this.resSel === 1) this.startSelect(this.result?.cpu[1] ?? false);
+          else this.go("menu");
+        }
+        break;
+      }
+    }
+  }
+
+  private rows(): Row[] {
+    const s = this.c.settings;
+    void s;
+    return [
+      { label: "MASTER VOLUME", kind: "num", key: "master" }, { label: "MUSIC", kind: "num", key: "music" }, { label: "SOUND FX", kind: "num", key: "sfx" },
+      { label: "ROUND TIME", kind: "opt", key: "time", opts: [30, 60, 90, 99, 0], fmt: (v) => (v ? String(v) : "INFINITE") },
+      { label: "ROUNDS TO WIN", kind: "opt", key: "rounds", opts: [1, 2, 3, 4], fmt: String },
+      { label: "CPU LEVEL", kind: "opt", key: "difficulty", opts: [0, 1, 2, 3], fmt: (v) => ["EASY", "NORMAL", "HARD", "INSANE"][v] },
+      { label: "SCREEN SHAKE", kind: "bool", key: "shake" }, { label: "CONTROL HINTS", kind: "bool", key: "hints" },
+      { label: "PLAYER 1 CONTROLS", kind: "act", act: "p1" }, { label: "PLAYER 2 CONTROLS", kind: "act", act: "p2" },
+      { label: "RESET ALL", kind: "act", act: "reset" }, { label: "BACK", kind: "act", act: "back" },
+    ];
+  }
+  private applyAudio() { const s = this.c.settings; this.c.audio.setVolumes(s.master, s.music, s.sfx); }
+  private updSettings() {
+    const nav = this.c.input.nav, rows = this.rows(), s = this.c.settings, row = rows[this.setSel];
+    if (nav.up) { this.setSel = (this.setSel + rows.length - 1) % rows.length; this.sfx("select"); }
+    if (nav.down) { this.setSel = (this.setSel + 1) % rows.length; this.sfx("select"); }
+    const dir = nav.right ? 1 : nav.left ? -1 : 0;
+    const rec = s as unknown as Record<string, number | boolean>;
+    if (dir && row.key) {
+      if (row.kind === "num") rec[row.key] = Math.max(0, Math.min(10, (rec[row.key] as number) + dir));
+      else if (row.kind === "bool") rec[row.key] = !rec[row.key];
+      else if (row.kind === "opt" && row.opts) { const i = row.opts.indexOf(rec[row.key] as number); rec[row.key] = row.opts[(i + dir + row.opts.length) % row.opts.length]; }
+      this.applyAudio(); this.c.save(); this.sfx("select");
+    }
+    if (nav.ok && row.kind === "act") {
+      this.sfx("select");
+      if (row.act === "p1" || row.act === "p2") { this.rbPlayer = row.act === "p1" ? 0 : 1; this.rbSel = 0; this.go("rebind"); }
+      else if (row.act === "reset") { Object.assign(s, { ...DEFAULT_SETTINGS, binds: [{ ...DEFAULT_BINDS[0] }, { ...DEFAULT_BINDS[1] }] }); this.applyAudio(); this.c.save(); }
+      else this.go("menu");
+    } else if (nav.ok && row.kind === "bool" && row.key) { rec[row.key] = !rec[row.key]; this.c.save(); }
+    if (nav.back || nav.pause) { this.sfx("back"); this.go("menu"); }
+  }
+  private updRebind() {
+    const nav = this.c.input.nav, n = ACTIONS.length + 2, binds = this.c.settings.binds[this.rbPlayer];
+    if (this.listening) return; // the capture callback handles the next key
+    if (nav.up) { this.rbSel = (this.rbSel + n - 1) % n; this.sfx("select"); }
+    if (nav.down) { this.rbSel = (this.rbSel + 1) % n; this.sfx("select"); }
+    if (nav.back || nav.pause) { this.sfx("back"); this.go("settings"); return; }
+    if (nav.ok) {
+      if (this.rbSel < ACTIONS.length) {
+        const act = ACTIONS[this.rbSel]; this.listening = true; this.sfx("select");
+        this.c.input.capture = (code: string) => {
+          if (code === "Escape") { this.listening = false; this.c.input.capture = null; this.c.input.flush(); return true; }
+          const old = binds[act];
+          for (const o of ACTIONS) if (o !== act && binds[o] === code) binds[o] = old; // swap so no key is ever bound twice
+          binds[act] = code; this.c.save(); this.listening = false; this.c.input.capture = null; this.c.input.flush(); this.sfx("fight");
+          return true;
+        };
+      } else if (this.rbSel === ACTIONS.length) { Object.assign(binds, DEFAULT_BINDS[this.rbPlayer]); this.c.save(); this.sfx("heal"); }
+      else this.go("settings");
+    }
+  }
+
+  // --- character select ---
+  static COLS = 14; static CELL = 13; static X0 = 69; static Y0 = 22;
+  private move(p: 0 | 1, dx: number, dy: number) {
+    const n = this.roster.length, C = Screens.COLS, rows = Math.ceil(n / C);
+    let i = this.sel.cur[p], x = i % C, y = Math.floor(i / C);
+    x = (x + dx + C) % C; y = (y + dy + rows) % rows;
+    i = y * C + x; if (i >= n) i = dy ? (dy > 0 ? x : (rows - 2) * C + x) : n - 1;
+    this.sel.cur[p] = Math.min(n - 1, i); this.sfx("select");
+  }
+  private updSelect(dt: number) {
+    const inp = this.c.input.inp, S = this.sel, nav = this.c.input.nav;
+    for (let p = 0 as 0 | 1; p < 2; p = (p + 1) as 0 | 1) {
+      if (this.solo && p === 1) break;
+      const e = inp[p].edge, wasReady = S.ready[p];
+      if (!S.ready[p]) {
+        if (e.left) this.move(p, -1, 0); if (e.right) this.move(p, 1, 0); if (e.up) this.move(p, 0, -1); if (e.down) this.move(p, 0, 1);
+        if (e.blast) { S.cur[p] = Math.floor(Math.random() * this.roster.length); this.sfx("select"); }
+        if (e.punch) { S.ready[p] = true; this.sfx("fight"); }
+      } else if (e.kick) { S.ready[p] = false; this.sfx("back"); }
+      if (!wasReady && e.kick) { if (!S.ready[1 - p]) { this.sfx("back"); this.go("menu"); return; } }
+      if (e.special) { S.stage = ((S.stage + 2) % (STAGE_COUNT + 1)) - 1; this.sfx("select"); }
+      if (e.ult) { S.stage = ((S.stage + STAGE_COUNT) % (STAGE_COUNT + 1)) - 1; this.sfx("select"); }
+    }
+    if (nav.pause) { this.sfx("back"); this.go("menu"); return; }
+    // in a one-player game the CPU picks its fighter with a little roulette once you lock yours in
+    if (this.solo && S.ready[0] && !S.cpuLocked) {
+      S.roulette += dt;
+      if (Math.floor(S.roulette * 18) !== Math.floor((S.roulette - dt) * 18)) { S.cur[1] = Math.floor(Math.random() * this.roster.length); this.sfx("select"); }
+      if (S.roulette > 1.3) { S.cpuLocked = true; S.ready[1] = true; this.sfx("fight"); }
+    }
+    if (this.solo && !S.ready[0]) { S.roulette = 0; S.cpuLocked = false; S.ready[1] = false; }
+    if (S.ready[0] && S.ready[1]) {
+      S.go += dt;
+      if (S.go > .9) {
+        const stage = S.stage < 0 ? Math.floor(Math.random() * STAGE_COUNT) : S.stage;
+        this.c.input.soloMode = this.solo;
+        this.c.start([this.roster[S.cur[0]], this.roster[S.cur[1]]], [false, this.solo], stage);
+      }
+    } else S.go = 0;
+  }
+
+  // --------------------------------------------------------------- draw -----------------------------------------------------
+  private backdrop(g: CanvasRenderingContext2D, dark = .45) {
+    const a = getStage(this.bgI), b = getStage(this.bgI + 1), k = (this.t % 9) / 9, fade = k > .88 ? (k - .88) / .12 : 0;
+    g.drawImage(a.img, 0, 0); if (fade > 0) { g.globalAlpha = fade; g.drawImage(b.img, 0, 0); g.globalAlpha = 1; }
+    g.fillStyle = `rgba(18,8,40,${dark})`; g.fillRect(0, 0, SW, SH);
+    for (const p of this.petals) { g.fillStyle = Math.floor(p.p * 3) % 2 ? "#ffb3d4" : "#ff8fbf"; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); g.fillRect(Math.round(p.x) + 1, Math.round(p.y) + 1, 1, 1); }
+  }
+  private fighters(g: CanvasRenderingContext2D) {
+    const [a, b] = this.pair, ph = Math.floor(this.pairT * 1.2) % 4, st = ["idle", "ki", "idle", "special"][ph] as string, st2 = ["idle", "idle", "punch", "idle"][ph] as string;
+    const draw = (ch: Char, x: number, face: number, state: string) => {
+      const p = poseFor(state, this.t, (this.t * 1.6) % 1, 0), fr = fighterFrame(ch, p);
+      g.save(); g.translate(x, GROUND + 14); g.scale(face * 2, 2); g.drawImage(fr, -OX, -OY); g.restore();
+    };
+    g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(8, GROUND + 14, 80, 3); g.fillRect(232, GROUND + 14, 80, 3);
+    draw(a, 46, 1, st); draw(b, 274, -1, st2);
+    textC(g, a.name.toUpperCase().slice(0, 12), 46, 70, "#fff", 1, INK); textC(g, b.name.toUpperCase().slice(0, 12), 274, 70, "#fff", 1, INK);
+  }
+  private logo(g: CanvasRenderingContext2D, y: number, big: boolean) {
+    const words: [string, number][] = big ? [["CUPCAKE", 4], ["CLASH", 5]] : [["CUPCAKE CLASH", 3]];
+    let yy = y;
+    words.forEach(([w, sc], wi) => {
+      const total = textW(w, sc), x0 = Math.round(160 - total / 2);
+      for (let i = 0; i < w.length; i++) {
+        const bob = Math.round(Math.sin(this.t * 3 + i * .7 + wi) * (big ? 2 : 1)), x = x0 + i * 6 * sc, hue = (wi * 40 + i * 14) % 80;
+        const col = hue < 30 ? "#ffffff" : hue < 55 ? "#ffd1e6" : "#ffb3d4";
+        text(g, w[i], x, yy + bob + 2, "#3a1058", sc, null); text(g, w[i], x, yy + bob, col, sc, PINK);
+      }
+      yy += 7 * sc + 5;
+    });
+  }
+  private menuList(g: CanvasRenderingContext2D, items: string[], sel: number, y0: number, step: number, sc = 1) {
+    items.forEach((it, i) => {
+      const y = y0 + i * step, on = i === sel, w = textW(it, sc);
+      if (on) { panel(g, 160 - w / 2 - 14, y - 3, w + 28, sc * 7 + 6, "rgba(255,111,174,.35)", GOLD); const bx = Math.round(Math.sin(this.t * 10) * 1.5); text(g, ">", 160 - w / 2 - 11 + bx, y, GOLD, sc, INK); text(g, "<", 160 + w / 2 + 3 - bx, y, GOLD, sc, INK); }
+      textC(g, it, 160, y, on ? "#fff" : LILAC, sc, INK);
+    });
+  }
+
+  draw(g: CanvasRenderingContext2D) {
+    g.imageSmoothingEnabled = false;
+    switch (this.scr) {
+      case "title": {
+        this.backdrop(g, .35); this.fighters(g); this.logo(g, 8, true);
+        textC(g, "ANIME ARENA FIGHTER", 160, 82, LILAC, 1, INK);
+        textC(g, "$ MADE BY JAH $", 160, 98, GOLD, 2, "#7a2a6a");
+        textC(g, `${this.roster.length} FIGHTERS  2 PLAYERS  ULTIMATES`, 160, 118, "#fff", 1, INK);
+        if (Math.floor(this.t * 2.2) % 2 === 0) textC(g, "PRESS ANY KEY", 160, 140, "#fff", 1, "#7a2a6a");
+        textC(g, "WASD + FGH  VS  ARROWS + , . /", 160, 170, "#9fb0ff", 1, INK);
+        break;
+      }
+      case "menu": {
+        this.backdrop(g, .5); this.logo(g, 10, false);
+        this.menuList(g, ["VERSUS  2P", "VS CPU  1P", "SETTINGS", "HOW TO PLAY"], this.menuSel, 66, 22);
+        textC(g, "$ MADE BY JAH $", 160, 168, GOLD, 1, INK);
+        break;
+      }
+      case "how": this.drawHow(g); break;
+      case "settings": this.drawSettings(g); break;
+      case "rebind": this.drawRebind(g); break;
+      case "select": this.drawSelect(g); break;
+      case "result": this.drawResult(g); break;
+    }
+  }
+
+  private drawHow(g: CanvasRenderingContext2D) {
+    this.backdrop(g, .6); textC(g, "HOW TO PLAY", 160, 6, "#fff", 1, "#7a2a6a");
+    panel(g, 10, 24, 300, 142);
+    if (this.howPage === 0) {
+      const lines = [
+        ["GOAL", "EMPTY THE OTHER FIGHTER'S LIFE BAR. WIN THE ROUNDS."], ["PUNCH / KICK", "QUICK AND HEAVY HITS. CHAIN THEM INTO MORE."],
+        ["BLAST", "FIRE A PROJECTILE. COSTS KI (BLUE BAR)."], ["SPECIAL", "YOUR SIGNATURE MOVE. COSTS KI. CHANGES WITH YOUR CLASS."],
+        ["ULTIMATE", "WHEN THE PINK BAR IS FULL: A CINEMATIC SUPER."], ["GUARD", "HOLD DOWN OR BACK. YOU ONLY TAKE CHIP DAMAGE."],
+        ["PARRY", "TAP GUARD RIGHT BEFORE A HIT. STUNS THEM, REFLECTS SHOTS."], ["THROW", "PUNCH + KICK UP CLOSE. BEATS GUARD, BUT NOT A JUMP."],
+        ["DASH", "DOUBLE TAP A DIRECTION. THE BACK DASH DODGES HITS."],
+      ];
+      let y = 30;
+      for (const [h, d] of lines) { text(g, h, 18, y, GOLD, 1, INK); const w = wrap(d, 31, 2); w.forEach((l, i) => text(g, l, 100, y + i * 8, "#fff", 1, INK)); y += 8 * Math.max(1, w.length) + 5; }
+    } else {
+      for (let p = 0; p < 2; p++) {
+        const x = p === 0 ? 20 : 170, b = this.c.settings.binds[p];
+        text(g, p === 0 ? "PLAYER 1" : "PLAYER 2", x, 30, p === 0 ? PINK : SKY, 2, INK);
+        ACTIONS.forEach((a, i) => { const y = 52 + i * 11; text(g, ACTION_LABEL[a].toUpperCase(), x, y, LILAC, 1, INK); text(g, keyName(b[a]), x + 70, y, "#fff", 1, INK); });
+      }
+      textC(g, "CHANGE THESE IN SETTINGS. CONTROLLERS WORK TOO.", 160, 154, MINT, 1, INK);
+    }
+    textC(g, `< PAGE ${this.howPage + 1} / 2 >   ANY KEY: BACK`, 160, 170, "#fff", 1, INK);
+  }
+  private drawSettings(g: CanvasRenderingContext2D) {
+    this.backdrop(g, .6); textC(g, "SETTINGS", 160, 4, "#fff", 1, "#7a2a6a");
+    const rows = this.rows(), s = this.c.settings as unknown as Record<string, number | boolean>;
+    panel(g, 34, 22, 252, 150);
+    rows.forEach((r, i) => {
+      const y = 28 + i * 12, on = i === this.setSel;
+      if (on) { g.fillStyle = "rgba(255,111,174,.4)"; g.fillRect(36, y - 2, 248, 11); }
+      text(g, r.label, 44, y, on ? "#fff" : LILAC, 1, INK);
+      if (r.kind === "num" && r.key) {
+        const v = s[r.key] as number; for (let k = 0; k < 10; k++) { g.fillStyle = k < v ? PINK : "#3a2d5a"; g.fillRect(180 + k * 8, y, 6, 6); } text(g, String(v), 264, y, "#fff", 1, INK);
+      } else if ((r.kind === "opt" || r.kind === "bool") && r.key) {
+        const v = s[r.key]; const label = r.kind === "bool" ? (v ? "ON" : "OFF") : r.fmt!(v as number);
+        text(g, "<", 170, y, on ? GOLD : "#6a5a8a", 1, INK); textC(g, label, 224, y, "#fff", 1, INK); text(g, ">", 272, y, on ? GOLD : "#6a5a8a", 1, INK);
+      } else if (on) text(g, ">", 270, y, GOLD, 1, INK);
+    });
+    textC(g, "UP DOWN SELECT   LEFT RIGHT CHANGE   ESC BACK", 160, 173, LILAC, 1, INK);
+  }
+  private drawRebind(g: CanvasRenderingContext2D) {
+    this.backdrop(g, .65); const p = this.rbPlayer, b = this.c.settings.binds[p];
+    textC(g, `PLAYER ${p + 1} CONTROLS`, 160, 6, p === 0 ? PINK : SKY, 1, INK);
+    panel(g, 60, 22, 200, 146, "rgba(26,14,52,.88)", p === 0 ? PINK : SKY);
+    for (let i = 0; i < ACTIONS.length + 2; i++) {
+      const y = 28 + i * 12, on = i === this.rbSel;
+      if (on) { g.fillStyle = "rgba(255,111,174,.4)"; g.fillRect(62, y - 2, 196, 11); }
+      if (i < ACTIONS.length) {
+        const a: Action = ACTIONS[i];
+        text(g, ACTION_LABEL[a].toUpperCase(), 72, y, on ? "#fff" : LILAC, 1, INK);
+        const listening = on && this.listening, val = listening ? (Math.floor(this.t * 4) % 2 ? "PRESS A KEY" : "...") : keyName(b[a]);
+        text(g, val, 244 - textW(val), y, listening ? GOLD : "#fff", 1, INK);
+      } else text(g, i === ACTIONS.length ? "RESET TO DEFAULT" : "BACK", 72, y, on ? "#fff" : LILAC, 1, INK);
+    }
+    textC(g, this.listening ? "PRESS THE NEW KEY  (ESC CANCELS)" : "OK TO REBIND   A USED KEY SWAPS", 160, 172, MINT, 1, INK);
+  }
+
+  private drawSelect(g: CanvasRenderingContext2D) {
+    const S = this.sel, C = Screens.COLS, CELL = Screens.CELL;
+    this.backdrop(g, .62); textC(g, "SELECT FIGHTER", 160, 8, "#fff", 1, "#7a2a6a");
+    this.roster.forEach((ch, i) => {
+      const x = Screens.X0 + (i % C) * CELL, y = Screens.Y0 + Math.floor(i / C) * CELL;
+      g.fillStyle = ch.featured ? "#4a2a6a" : "#2a1b4a"; g.fillRect(x, y, CELL - 1, CELL - 1);
+      g.drawImage(portrait(ch), 1, 2, 26, 24, x, y, CELL - 1, CELL - 1);
+      if (ch.featured) { g.fillStyle = GOLD; g.fillRect(x + CELL - 3, y, 2, 1); g.fillRect(x + CELL - 2, y, 1, 2); }
+    });
+    for (let p = 0; p < 2; p++) {
+      const i = S.cur[p], x = Screens.X0 + (i % C) * CELL, y = Screens.Y0 + Math.floor(i / C) * CELL, col = p === 0 ? PINK : SKY, blink = Math.floor(this.t * 6) % 2 === 0 || S.ready[p];
+      if (!blink) continue;
+      const o = (S.cur[0] === S.cur[1] && p === 1) ? 1 : 0;
+      g.fillStyle = col; const L = CELL - 1;
+      g.fillRect(x - 1 + o, y - 1 + o, L + 2, 1); g.fillRect(x - 1 + o, y + L + o, L + 2, 1); g.fillRect(x - 1 + o, y - 1 + o, 1, L + 2); g.fillRect(x + L + o, y - 1 + o, 1, L + 2);
+      if (S.ready[p]) { g.globalAlpha = .35; g.fillRect(x, y, L, L); g.globalAlpha = 1; }
+    }
+    this.drawSide(g, 0, 1); this.drawSide(g, 1, 253);
+    const sn = S.stage < 0 ? "RANDOM" : getStage(S.stage).name.toUpperCase();
+    textC(g, `STAGE: ${sn}`.slice(0, 30), 160, 167, MINT, 1, INK);
+    const hint = "OK PUNCH  BACK KICK  RND BLAST";
+    textC(g, hint, 160, 175, "#8a78b8", 1, INK);
+    if (S.ready[0] && S.ready[1]) { const s = "GET READY!"; g.fillStyle = "rgba(18,8,40,.7)"; g.fillRect(0, 76, SW, 28); textC(g, s, 160, 83, GOLD, 2, "#7a2a6a"); }
+  }
+  private drawSide(g: CanvasRenderingContext2D, p: 0 | 1, x0: number) {
+    const S = this.sel, ch = this.roster[S.cur[p]], W = 66, col = p === 0 ? PINK : SKY;
+    panel(g, x0, 20, W, 158, "rgba(26,14,52,.85)", col);
+    const cx = x0 + W / 2, pose = S.ready[p] ? poseFor("win", this.t, 0) : poseFor("idle", this.t, 0), fr = fighterFrame(ch, pose);
+    g.save(); g.translate(Math.round(cx), 22 + OY + 3); g.scale(p === 0 ? 1 : -1, 1); g.drawImage(fr, -OX, -OY); g.restore();
+    text(g, p === 0 ? "P1" : this.solo ? "CPU" : "P2", x0 + 3, 23, col, 1, INK);
+    if (S.ready[p]) text(g, "READY", x0 + W - 33, 23, GOLD, 1, INK);
+    const nm = wrap(ch.name, 10, 2);
+    nm.forEach((l, i) => textC(g, l, cx, 90 + i * 8, "#fff", 1, INK));
+    textC(g, ch.title.slice(0, 10), cx, 107, LILAC, 1, INK);
+    const arch = ARCH_NAME[ch.arch].slice(0, 10); textC(g, arch, cx, 115, `hsl(${ch.elem.hue},${Math.round(ch.elem.sat * 100)}%,70%)`, 1, INK);
+    const stat = (label: string, v: number, y: number, c: string) => { text(g, label, x0 + 4, y, LILAC, 1, INK); g.fillStyle = "#120a22"; g.fillRect(x0 + 24, y, 38, 6); g.fillStyle = c; g.fillRect(x0 + 25, y + 1, Math.round(36 * Math.max(.05, Math.min(1, v))), 4); };
+    stat("HP", (ch.hp - 85) / 40, 124, "#58d68d"); stat("SPD", (ch.speed - .8) / .45, 132, "#4aa8ff"); stat("POW", (ch.power - .8) / .45, 140, "#ff6f8a");
+    wrap(ch.special, 10, 2).forEach((l, i) => textC(g, l, cx, 148 + i * 8, "#9fe8ff", 1, INK));
+    wrap(ch.ult, 10, 2).forEach((l, i) => textC(g, l, cx, 165 + i * 8, GOLD, 1, INK));
+  }
+
+  private drawResult(g: CanvasRenderingContext2D) {
+    const r = this.result; this.backdrop(g, .55);
+    if (!r) return;
+    const w = r.winner, ch = r.winner >= 0 ? r.chars[r.winner as 0 | 1] : null;
+    const who = w < 0 ? "DRAW" : r.cpu[w as 0 | 1] ? "CPU WINS" : `PLAYER ${w + 1} WINS`;
+    textC(g, who, 160, 8, w === 1 ? SKY : PINK, 2, INK);
+    if (ch) {
+      const fr = fighterFrame(ch, poseFor("win", this.t, 0));
+      g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(36, GROUND + 6, 90, 3);
+      g.save(); g.translate(80, GROUND + 6); g.scale(2, 2); g.drawImage(fr, -OX, -OY); g.restore();
+      textC(g, ch.name.toUpperCase(), 80, 30, "#fff", 1, INK);
+      panel(g, 140, 40, 172, 40, "rgba(26,14,52,.8)", GOLD);
+      wrap(`"${ch.quote}"`, 26, 3).forEach((l, i) => text(g, l, 146, 46 + i * 9, "#fff", 1, INK));
+    }
+    textC(g, `ROUNDS  ${r.rounds[0]} - ${r.rounds[1]}`, 226, 90, LILAC, 1, INK);
+    this.menuList(g, ["REMATCH", "CHARACTER SELECT", "MAIN MENU"], this.resSel, 112, 18);
+  }
+}
+void SH;

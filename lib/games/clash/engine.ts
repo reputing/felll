@@ -1,0 +1,100 @@
+// Glue: owns the canvas, the 60 Hz loop, the input listeners and which screen or fight is showing. `startClash(canvas)` is the whole public API.
+import { SW, SH, getStage } from "./gfx";
+import { loadSettings, saveSettings } from "./settings";
+import { Audio8 } from "./audio";
+import { Input } from "./input";
+import { Screens } from "./screens";
+import { Match } from "./fight";
+import { textC, text, textW } from "./font";
+import type { Char } from "./roster";
+
+const DT = 1 / 60;
+export interface ClashHandle { destroy(): void; /** the live game object, for tests */ inspect(): unknown }
+
+class Clash {
+  settings = loadSettings(); audio = new Audio8(); input = new Input(() => this.settings);
+  g: CanvasRenderingContext2D; screens: Screens; match: Match | null = null;
+  paused = false; pauseSel = 0; last: { chars: [Char, Char]; cpu: [boolean, boolean]; stage: number } | null = null;
+  private raf = 0; private acc = 0; private prev = 0; private t = 0; private dead = false; private unlocked = false;
+  constructor(private canvas: HTMLCanvasElement, private onFullscreen: () => void) {
+    canvas.width = SW; canvas.height = SH; this.g = canvas.getContext("2d", { alpha: false })!; this.g.imageSmoothingEnabled = false;
+    this.audio.setVolumes(this.settings.master, this.settings.music, this.settings.sfx);
+    this.screens = new Screens({ input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s) => this.startMatch(c, cpu, s), fullscreen: onFullscreen });
+    window.addEventListener("keydown", this.kd); window.addEventListener("keyup", this.ku); window.addEventListener("blur", this.blur);
+    document.addEventListener("visibilitychange", this.vis); canvas.addEventListener("pointerdown", this.pd);
+    this.prev = performance.now(); this.raf = requestAnimationFrame(this.frame);
+  }
+  private unlock() { if (!this.unlocked) { this.unlocked = true; this.audio.unlock(); this.audio.playMusic(7); } }
+  private kd = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; this.unlock(); if (this.input.keydown(e)) e.preventDefault(); };
+  private ku = (e: KeyboardEvent) => this.input.keyup(e);
+  private blur = () => { this.input.blur(); if (this.match && this.match.phase !== "done") this.paused = true; };
+  private vis = () => { if (document.hidden) this.blur(); };
+  private pd = () => { this.unlock(); if (this.screens.scr === "title") this.screens.go("menu"); };
+
+  private startMatch(chars: [Char, Char], cpu: [boolean, boolean], stage: number) {
+    this.last = { chars, cpu, stage }; this.paused = false; this.pauseSel = 0;
+    this.input.soloMode = cpu[1]; this.input.flush();
+    this.match = new Match({
+      chars, cpu, stage, settings: this.settings, audio: this.audio, input: this.input,
+      onEnd: (winner) => {
+        const m = this.match; this.match = null;
+        this.screens.result = { winner, chars, cpu, stage, rounds: m ? [m.wins[0], m.wins[1]] : [0, 0] };
+        this.screens.go("result");
+      },
+    });
+    this.audio.playMusic(getStage(stage).music);
+  }
+
+  private tick() {
+    this.input.tick(DT);
+    const nav = this.input.nav;
+    if (this.match) {
+      if (nav.pause && this.match.phase !== "done") { this.paused = !this.paused; this.pauseSel = 0; this.audio.sfx(this.paused ? "back" : "select"); this.input.flush(); }
+      else if (this.paused) this.tickPause();
+      else this.match.update(DT);
+    } else this.screens.update(DT);
+    this.input.endTick();
+  }
+  private tickPause() {
+    const nav = this.input.nav, n = 4;
+    if (nav.up) { this.pauseSel = (this.pauseSel + n - 1) % n; this.audio.sfx("select"); }
+    if (nav.down) { this.pauseSel = (this.pauseSel + 1) % n; this.audio.sfx("select"); }
+    if (!nav.ok) return;
+    this.audio.sfx("select");
+    if (this.pauseSel === 0) this.paused = false;
+    else if (this.pauseSel === 1 && this.last) this.startMatch(this.last.chars, this.last.cpu, this.last.stage);
+    else if (this.pauseSel === 2) { const solo = this.last?.cpu[1] ?? false; this.match = null; this.paused = false; this.screens.startSelect(solo); }
+    else { this.match = null; this.paused = false; this.screens.go("menu"); }
+  }
+
+  private frame = (now: number) => {
+    if (this.dead) return;
+    this.raf = requestAnimationFrame(this.frame);
+    this.acc += Math.min(.1, (now - this.prev) / 1000); this.prev = now; this.t += 0;
+    let n = 0;
+    while (this.acc >= DT && n < 6) { this.tick(); this.acc -= DT; n++; }
+    if (n === 6) this.acc = 0;
+    const g = this.g;
+    if (this.match) {
+      this.match.draw(g); if (this.paused) this.drawPause(g);
+    } else this.screens.draw(g);
+  };
+  private drawPause(g: CanvasRenderingContext2D) {
+    g.fillStyle = "rgba(10,4,26,.72)"; g.fillRect(0, 0, SW, SH);
+    textC(g, "PAUSED", 160, 24, "#fff", 2, "#7a2a6a");
+    ["RESUME", "RESTART MATCH", "CHARACTER SELECT", "QUIT TO MENU"].forEach((it, i) => {
+      const y = 70 + i * 18, on = i === this.pauseSel;
+      if (on) { g.fillStyle = "rgba(255,111,174,.4)"; g.fillRect(90, y - 4, 140, 16); text(g, ">", 94, y, "#ffd86b", 1, "#120a22"); }
+      textC(g, it, 160, y, on ? "#fff" : "#c9b8ff", 1, "#120a22");
+    });
+    const s = "ESC TO RESUME"; text(g, s, 160 - textW(s) / 2, 160, "#8a78b8", 1, "#120a22");
+  }
+  destroy() {
+    this.dead = true; cancelAnimationFrame(this.raf);
+    window.removeEventListener("keydown", this.kd); window.removeEventListener("keyup", this.ku); window.removeEventListener("blur", this.blur);
+    document.removeEventListener("visibilitychange", this.vis); this.canvas.removeEventListener("pointerdown", this.pd);
+    this.audio.stopMusic(); void this.audio.ctx?.close();
+  }
+}
+
+export function startClash(canvas: HTMLCanvasElement, onFullscreen: () => void = () => {}): ClashHandle { const c = new Clash(canvas, onFullscreen); return { destroy: () => c.destroy(), inspect: () => c }; }
