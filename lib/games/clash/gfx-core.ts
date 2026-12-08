@@ -38,11 +38,16 @@ export const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t
 /** A 1-bit shape drawn from simple primitives at pixel resolution. */
 export class Mask {
   a: Uint8Array;
+  /** bounding box of everything ever set (a superset after clears), so painters only scan what matters */
+  bx0 = 1e9; by0 = 1e9; bx1 = -1; by1 = -1;
   constructor(public w: number, public h: number) { this.a = new Uint8Array(w * h); }
+  private grow(x0: number, y0: number, x1: number, y1: number) { if (x0 < this.bx0) this.bx0 = x0; if (y0 < this.by0) this.by0 = y0; if (x1 > this.bx1) this.bx1 = x1; if (y1 > this.by1) this.by1 = y1; }
   get(x: number, y: number) { return x >= 0 && y >= 0 && x < this.w && y < this.h && this.a[y * this.w + x] === 1; }
   private each(x0: number, y0: number, x1: number, y1: number, f: (cx: number, cy: number) => boolean) {
-    for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(this.h - 1, Math.ceil(y1)); y++)
-      for (let x = Math.max(0, Math.floor(x0)); x <= Math.min(this.w - 1, Math.ceil(x1)); x++) if (f(x + .5, y + .5)) this.a[y * this.w + x] = 1;
+    const ya = Math.max(0, Math.floor(y0)), yb = Math.min(this.h - 1, Math.ceil(y1)), xa = Math.max(0, Math.floor(x0)), xb = Math.min(this.w - 1, Math.ceil(x1));
+    if (ya > yb || xa > xb) return this;
+    this.grow(xa, ya, xb, yb);
+    for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) if (f(x + .5, y + .5)) this.a[y * this.w + x] = 1;
     return this;
   }
   rect(x0: number, y0: number, x1: number, y1: number) { return this.each(x0, y0, x1, y1, (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1); }
@@ -87,11 +92,12 @@ export class Mask {
     const dx = tx - bx, dy = ty - by, d = Math.hypot(dx, dy) || 1, nx = -dy / d * w, ny = dx / d * w;
     return this.tri(bx + nx, by + ny, bx - nx, by - ny, tx, ty);
   }
-  px(x: number, y: number) { x = Math.floor(x); y = Math.floor(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.a[y * this.w + x] = 1; return this; }
+  px(x: number, y: number) { x = Math.floor(x); y = Math.floor(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h) { this.a[y * this.w + x] = 1; this.grow(x, y, x, y); } return this; }
   clipAbove(y: number) { for (let yy = 0; yy < Math.min(this.h, Math.floor(y)); yy++) for (let x = 0; x < this.w; x++) this.a[yy * this.w + x] = 0; return this; }
   clipLeft(x: number) { for (let y = 0; y < this.h; y++) for (let xx = 0; xx < Math.min(this.w, Math.floor(x)); xx++) this.a[y * this.w + xx] = 0; return this; }
   and(other: Mask) { for (let i = 0; i < this.a.length; i++) if (!other.a[i]) this.a[i] = 0; return this; }
-  add(other: Mask) { for (let i = 0; i < this.a.length; i++) if (other.a[i]) this.a[i] = 1; return this; }
+  add(other: Mask) { for (let i = 0; i < this.a.length; i++) if (other.a[i]) this.a[i] = 1; if (other.bx1 >= 0) this.grow(other.bx0, other.by0, other.bx1, other.by1); return this; }
+  any() { if (this.bx1 < 0) return false; for (let y = this.by0; y <= this.by1; y++) for (let x = this.bx0; x <= this.bx1; x++) if (this.a[y * this.w + x]) return true; return false; }
   clipBelow(y: number) { for (let yy = Math.max(0, Math.ceil(y)); yy < this.h; yy++) for (let x = 0; x < this.w; x++) this.a[yy * this.w + x] = 0; return this; }
   clipRight(x: number) { for (let y = 0; y < this.h; y++) for (let xx = Math.max(0, Math.ceil(x)); xx < this.w; xx++) this.a[y * this.w + xx] = 0; return this; }
   clear(other: Mask) { for (let i = 0; i < this.a.length; i++) if (other.a[i]) this.a[i] = 0; return this; }
@@ -136,7 +142,7 @@ export interface FillOpt {
 }
 /**
  * Fighter canvas. Parts are painted back to front into material/tone/part buffers, and the outline is decided once at the end:
- * a dark sel-out line where a part meets empty space (lighter on the lit top-left side), a dark line where a part overlaps an earlier
+ * a dark sel-out line where a part meets empty space (lighter on the lit top/front side), a dark line where a part overlaps an earlier
  * part of the same colour (so a sleeve in front of the torso still reads), and only a shadow-tone seam between different colours.
  * That gives clean anime-style line art instead of every shape carrying its own black ring.
  */
@@ -149,8 +155,10 @@ export class Sprite {
     const ri = this.ri(r), W = this.w, H = this.h, a = m.a;
     const A = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && a[y * W + x] === 1;
     let id = 0;
-    if (!o.decal) { id = ++this.n; this.flags[id] = o.noOutline || o.glow ? 1 : 0; }
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!o.decal) { id = ++this.n; this.flags[id] = (o.noOutline || o.glow ? 1 : 0) | (o.soft ? 2 : 0); }
+    if (m.bx1 < 0) return this;
+    const X0 = m.bx0, X1 = m.bx1, Y0 = m.by0, Y1 = m.by1;
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
       const i = y * W + x;
       if (!a[i]) continue;
       if (o.decal && this.mat[i] < 0) continue;
@@ -160,19 +168,20 @@ export class Sprite {
       else if (o.flat) t = 2;
       else if (o.glow) t = !A(x - 1, y) || !A(x + 1, y) || !A(x, y - 1) || !A(x, y + 1) ? 2 : !A(x - 2, y) || !A(x + 2, y) || !A(x, y - 2) || !A(x, y + 2) ? 3 : 4;
       else {
-        const er = !A(x + 1, y) || !A(x, y + 1), el = !A(x - 1, y) || !A(x, y - 1);
+        // light comes from above and in front (+x, the way the sprite faces): the back and underside fall into shadow
+        const er = !A(x - 1, y) || !A(x, y + 1), el = !A(x + 1, y) || !A(x, y - 1);
         if (er) t = 1;
         else if (el) t = 3;
-        else if (!A(x + 2, y) || !A(x, y + 2) || !A(x + 1, y + 1)) t = 1;
-        else if (!A(x - 2, y) || !A(x, y - 2)) t = (o.shine && ((x + y * 2) % 4 === 0)) ? 4 : 3;
-        else if (!A(x + 3, y) || !A(x, y + 3)) t = (x + y) & 1 ? 1 : 2;
+        else if (!A(x - 2, y) || !A(x, y + 2) || !A(x - 1, y + 1)) t = 1;
+        else if (!A(x + 2, y) || !A(x, y - 2)) t = (o.shine && ((x * 2 + y) % 4 === 0)) ? 4 : 3;
+        else if (!A(x - 3, y) || !A(x, y + 3)) t = (x + y) & 1 ? 1 : 2;
         else t = 2;
       }
       if (o.dim) t = Math.max(0, t - o.dim);
       this.mat[i] = ri; this.tone[i] = t;
       if (!o.decal) this.part[i] = id;
     }
-    if (o.cast && id) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (o.cast && id) for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
       if (!a[y * W + x]) continue;
       for (const [dx, dy] of CAST) {
         const nx = x + dx, ny = y + dy; if (A(nx, ny) || nx >= W || ny >= H) continue;
@@ -202,12 +211,12 @@ export class Sprite {
         for (let k = 0; k < 4; k++) {
           const nx = x + NB[k][0], ny = y + NB[k][1];
           const j = ny * W + nx, out_ = nx < 0 || ny < 0 || nx >= W || ny >= H || this.mat[j] < 0;
-          if (out_) { ext = 1; if (k >= 2) litOnly = false; continue; }
+          if (out_) { ext = 1; if (k !== 1 && k !== 2) litOnly = false; continue; }
           const Q = this.part[j];
           if (Q < P) line = Math.max(line, this.mat[j] === mi ? 2 : 1);
         }
         if (ext) c = litOnly ? ol[mi] : R.o;
-        else if (line === 2) c = R.o;
+        else if (line === 2) c = this.flags[P] & 2 ? (t >= 3 ? R.d : R.s) : R.o;
         else if (line === 1) c = t >= 3 ? R.d : R.s;
       }
       out.put(x, y, c);
@@ -229,4 +238,4 @@ export class Sprite {
   private auraPx = new Set<number>();
 }
 const NB = [[-1, 0], [0, -1], [1, 0], [0, 1]];
-const CAST = [[0, 1], [1, 1]];
+const CAST = [[0, 1], [-1, 1]];

@@ -745,7 +745,7 @@ export class Match {
     g.globalAlpha = fade * .55; g.fillStyle = "#0a0518"; g.fillRect(0, 153, SW, 27); g.globalAlpha = fade;
     for (let p = 0; p < 2; p++) {
       if (this.o.cpu[p]) continue;
-      const b = this.st.binds[p], k = (a: keyof typeof b) => keyName(b[a]);
+      const b = this.st.binds[p], arrows: Record<string, string> = { LEFT: "<", RIGHT: ">", UP: "^", DOWN: "V" }, k = (a: keyof typeof b) => { const n = keyName(b[a]); return arrows[n] ?? n; };
       const lines = [`${k("left")}/${k("right")} MOVE ${k("up")} JUMP ${k("down")} GUARD`, `${k("punch")} PUNCH ${k("kick")} KICK ${k("blast")} BLAST`, `${k("special")} SPECIAL ${k("ult")} ULT ${k("punch")}+${k("kick")} THROW`];
       lines.forEach((s, i) => { const w = textW(s); text(g, s, p === 0 ? 4 : 316 - w, 155 + i * 8, p === 0 ? "#ffc2dd" : "#bfeaff", 1, "#120a22"); });
     }
