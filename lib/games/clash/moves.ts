@@ -3,7 +3,7 @@ import type { Arch, Char, UltKind } from "./roster";
 
 export type Shape = "orb" | "shuriken" | "wave" | "bullet" | "ground" | "arrow" | "curse" | "slice" | "bigwave";
 export type Ev =
-  | { t: number; k: "hit"; range: number; dmg: number; kb: number; stun: number; hs: number; heavy?: boolean; launch?: number; drain?: number; unb?: boolean }
+  | { t: number; k: "hit"; range: number; dmg: number; kb: number; stun: number; hs: number; heavy?: boolean; launch?: number; drain?: number; unb?: boolean; ht?: "high" | "mid" | "low"; slam?: boolean; kd?: boolean }
   | { t: number; k: "proj"; sp: number; dmg: number; r: number; shape: Shape; oy: number; life: number; vy?: number; pierce?: boolean; homing?: boolean; heavy?: boolean }
   | { t: number; k: "dash"; v: number; d: number }
   | { t: number; k: "warp"; side: "behind" | "front"; dist: number }
@@ -18,6 +18,31 @@ export interface Move { name: string; state: "punch" | "kick" | "blast" | "speci
 
 export const punchMove: Move = { name: "punch", state: "punch", dur: .32, cost: 0, ev: [{ t: .1, k: "hit", range: 24, dmg: 5, kb: 70, stun: .26, hs: 3 }] };
 export const kickMove: Move = { name: "kick", state: "kick", dur: .44, cost: 0, ev: [{ t: .17, k: "hit", range: 32, dmg: 8, kb: 150, stun: .36, hs: 4, heavy: true }] };
+
+/**
+ * The normal moves. Mash punch or kick for a string that cancels on hit (jab, jab, hook, launcher / kick, kick, spin kick); hold DOWN for
+ * the uppercut launcher or the low sweep; hold FORWARD for the overhead smash or the lunging kick; in the air a jab, a kick, or hold DOWN
+ * for the dive kick / spike that bounces them off the floor. Every one of them cancels into every other on hit, which is where combos come from.
+ */
+const H = (o: Partial<Extract<Ev, { k: "hit" }>> & { t: number; range: number; dmg: number; kb: number; stun: number }): Ev => ({ k: "hit", hs: 3, ...o });
+export const NORMALS: Record<string, Move> = {
+  p1: { name: "jab", state: "punch", dur: .26, cost: 0, ev: [H({ t: .07, range: 25, dmg: 3.2, kb: 35, stun: .24, hs: 2 })] },
+  p2: { name: "cross", state: "punch", dur: .28, cost: 0, ev: [H({ t: .08, range: 26, dmg: 3.6, kb: 45, stun: .26, hs: 2 })] },
+  p3: { name: "hook", state: "punch", dur: .34, cost: 0, ev: [H({ t: .1, range: 27, dmg: 4.6, kb: 95, stun: .3, hs: 3 })] },
+  p4: { name: "rising", state: "punch", dur: .5, cost: 0, ev: [H({ t: .15, range: 28, dmg: 7, kb: 70, stun: .5, hs: 5, heavy: true, launch: 215 })] },
+  k1: { name: "low kick", state: "kick", dur: .34, cost: 0, ev: [H({ t: .11, range: 30, dmg: 4.6, kb: 70, stun: .28, hs: 3 })] },
+  k2: { name: "mid kick", state: "kick", dur: .4, cost: 0, ev: [H({ t: .13, range: 33, dmg: 6, kb: 120, stun: .32, hs: 3 })] },
+  k3: { name: "spin kick", state: "kick", dur: .5, cost: 0, ev: [H({ t: .17, range: 36, dmg: 8.5, kb: 220, stun: .45, hs: 5, heavy: true, launch: 120 })] },
+  up: { name: "uppercut", state: "punch", dur: .46, cost: 0, ev: [H({ t: .13, range: 26, dmg: 6.5, kb: 25, stun: .5, hs: 5, heavy: true, launch: 285 })] },
+  sweep: { name: "sweep", state: "kick", dur: .52, cost: 0, ev: [H({ t: .15, range: 38, dmg: 6, kb: 170, stun: .5, hs: 4, heavy: true, launch: 60, ht: "low", kd: true })] },
+  smash: { name: "overhead", state: "punch", dur: .62, cost: 0, ev: [H({ t: .26, range: 30, dmg: 10, kb: 130, stun: .55, hs: 6, heavy: true, launch: 70, ht: "high" })] },
+  lunge: { name: "lunge", state: "kick", dur: .5, cost: 0, ev: [{ t: .06, k: "dash", v: 250, d: .2 }, H({ t: .15, range: 34, dmg: 8, kb: 160, stun: .42, hs: 4, heavy: true })] },
+  airp: { name: "air jab", state: "punch", dur: .3, cost: 0, ev: [H({ t: .07, range: 26, dmg: 3.4, kb: 30, stun: .34, hs: 2 })] },
+  airk: { name: "air kick", state: "kick", dur: .36, cost: 0, ev: [H({ t: .1, range: 32, dmg: 5.2, kb: 45, stun: .36, hs: 3 })] },
+  dive: { name: "dive kick", state: "kick", dur: .7, cost: 0, ev: [H({ t: .06, range: 26, dmg: 7, kb: 40, stun: .5, hs: 5, heavy: true, slam: true })] },
+  spike: { name: "spike", state: "punch", dur: .7, cost: 0, ev: [H({ t: .05, range: 24, dmg: 6.5, kb: 30, stun: .5, hs: 5, heavy: true, slam: true })] },
+  tagin: { name: "tag assault", state: "kick", dur: .5, cost: 0, ev: [{ t: .02, k: "dash", v: 300, d: .22 }, H({ t: .06, range: 34, dmg: 7, kb: 120, stun: .4, hs: 5, heavy: true, launch: 150 })] },
+};
 
 /** Punch and kick together up close: a grab that ignores blocking (but not a dodge, a jump, or a parry... a throw cannot be parried). */
 export const throwMove: Move = { name: "throw", state: "throw", dur: .62, cost: 0, ev: [{ t: .14, k: "hit", range: 24, dmg: 13, kb: 250, stun: .5, hs: 8, heavy: true, launch: 130, unb: true }] };

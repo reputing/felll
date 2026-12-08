@@ -81,7 +81,7 @@ export class Screens {
         break;
       }
       case "how":
-        if (nav.left || nav.right) { this.howPage = 1 - this.howPage; this.sfx("select"); }
+        if (nav.left) { this.howPage = (this.howPage + 4) % 5; this.sfx("select"); } if (nav.right) { this.howPage = (this.howPage + 1) % 5; this.sfx("select"); }
         if (nav.back || nav.ok || nav.pause) { this.sfx("back"); this.go("menu"); }
         break;
       case "settings": this.updSettings(); break;
@@ -264,25 +264,32 @@ export class Screens {
   private drawHow(g: CanvasRenderingContext2D) {
     this.backdrop(g, .6); textC(g, "HOW TO PLAY", 160, 6, "#fff", 1, "#7a2a6a");
     panel(g, 10, 24, 300, 142);
-    if (this.howPage === 0) {
-      const lines = [
-        ["GOAL", "EMPTY THE OTHER FIGHTER'S LIFE BAR. WIN THE ROUNDS."], ["PUNCH / KICK", "QUICK AND HEAVY HITS. CHAIN THEM INTO MORE."],
+    const pages: [string, string][][] = [
+      [["GOAL", "EMPTY THE OTHER FIGHTER'S LIFE BAR. WIN THE ROUNDS."], ["PUNCH / KICK", "MASH TO STRING A COMBO. EVERY HIT CAN CANCEL INTO THE NEXT."],
         ["BLAST", "FIRE A PROJECTILE. COSTS KI (BLUE BAR)."], ["SPECIAL", "YOUR SIGNATURE MOVE. COSTS KI. CHANGES WITH YOUR CLASS."],
-        ["ULTIMATE", "WHEN THE PINK BAR IS FULL: A CINEMATIC SUPER."], ["GUARD", "HOLD DOWN OR BACK. YOU ONLY TAKE CHIP DAMAGE."],
-        ["PARRY", "TAP GUARD RIGHT BEFORE A HIT. STUNS THEM, REFLECTS SHOTS."], ["THROW", "PUNCH + KICK UP CLOSE. BEATS GUARD, BUT NOT A JUMP."],
-        ["DASH", "DOUBLE TAP A DIRECTION. THE BACK DASH DODGES HITS."],
-      ];
+        ["ULTIMATE", "WHEN THE PINK BAR IS FULL: A CINEMATIC SUPER."], ["GUARD", "DOWN BLOCKS MID + LOW. HOLDING BACK BLOCKS MID + HIGH."]],
+      [["PARRY", "TAP GUARD RIGHT BEFORE A HIT. STUNS THEM, REFLECTS SHOTS."], ["THROW", "PUNCH + KICK UP CLOSE. BEATS GUARD, MISSES A DODGE."],
+        ["LAUNCHER", "DOWN + PUNCH THROWS THEM INTO THE AIR. JUMP AFTER THEM."], ["JUMP CANCEL", "TAP UP ON A HIT FOR A HIGH JUMP. UP AGAIN: DOUBLE JUMP."],
+        ["SWEEP / SMASH", "DOWN + KICK IS LOW. FORWARD + PUNCH IS A SLOW OVERHEAD."], ["DIVE / SPIKE", "DOWN + KICK OR PUNCH IN THE AIR. THE FLOOR BOUNCES THEM."]],
+      [["RUN / DASH", "DOUBLE TAP A DIRECTION. HOLD IT TO RUN. BACK DASH DODGES."], ["DODGE", "SIDESTEP. WITH FORWARD, ROLL THROUGH THEM. IN AIR: AIR DASH."],
+        ["BLINK", "DODGE + DOWN TELEPORTS BEHIND THEM (25 KI). CANCELS HITS."], ["BREAKER", "DODGE WHILE BEING COMBOED (40 KI) TO BLINK OUT OF IT."],
+        ["CLASH", "SWING TOGETHER: A TRADE. 1 IN 10 IS A CLASH. MASH TO WIN."], ["COUNTER HIT", "HITTING A MOVE THAT HAS NOT LANDED YET HURTS MORE."]],
+      [["WALL BOUNCE", "SLAM THEM INTO THE WALL AT SPEED FOR BONUS DAMAGE."], ["RING OUT", "CLIFF AND LAVA STAGES: KNOCK THEM OFF FOR BIG DAMAGE."],
+        ["HAZARDS", "STORMS, GEYSERS, ROCKS AND METEORS HIT BOTH OF YOU."], ["ICE / ZAP", "FROST CAVERN IS SLIPPERY. NEON STREET WALLS SHOCK YOU."],
+        ["COMBO RANKS", "3 NICE 6 GREAT 9 AWESOME 13 INSANE 18 CRAZY 25 GODLIKE"]],
+    ];
+    if (this.howPage < 4) {
       let y = 30;
-      for (const [h, d] of lines) { text(g, h, 18, y, GOLD, 1, INK); const w = wrap(d, 31, 2); w.forEach((l, i) => text(g, l, 100, y + i * 8, "#fff", 1, INK)); y += 8 * Math.max(1, w.length) + 5; }
+      for (const [h, d] of pages[this.howPage]) { text(g, h, 18, y, GOLD, 1, INK); const w = wrap(d, 31, 2); w.forEach((l, i) => text(g, l, 100, y + i * 8, "#fff", 1, INK)); y += 8 * Math.max(1, w.length) + 5; }
     } else {
       for (let p = 0; p < 2; p++) {
-        const x = p === 0 ? 20 : 170, b = this.c.settings.binds[p];
-        text(g, p === 0 ? "PLAYER 1" : "PLAYER 2", x, 30, p === 0 ? PINK : SKY, 2, INK);
-        ACTIONS.forEach((a, i) => { const y = 52 + i * 11; text(g, ACTION_LABEL[a].toUpperCase(), x, y, LILAC, 1, INK); text(g, keyName(b[a]), x + 70, y, "#fff", 1, INK); });
+        const x = p === 0 ? 18 : 168, b = this.c.settings.binds[p];
+        text(g, p === 0 ? "PLAYER 1" : "PLAYER 2", x, 28, p === 0 ? PINK : SKY, 2, INK);
+        ACTIONS.forEach((a, i) => { const y = 46 + i * 9; text(g, ACTION_LABEL[a].toUpperCase(), x, y, LILAC, 1, INK); text(g, keyName(b[a]), x + 80, y, "#fff", 1, INK); });
       }
       textC(g, "CHANGE THESE IN SETTINGS. CONTROLLERS WORK TOO.", 160, 154, MINT, 1, INK);
     }
-    textC(g, `< PAGE ${this.howPage + 1} / 2 >   ANY KEY: BACK`, 160, 170, "#fff", 1, INK);
+    textC(g, `< PAGE ${this.howPage + 1} / 5 >   ANY KEY: BACK`, 160, 170, "#fff", 1, INK);
   }
   private drawSettings(g: CanvasRenderingContext2D) {
     this.backdrop(g, .6); textC(g, "SETTINGS", 160, 4, "#fff", 1, "#7a2a6a");
@@ -304,10 +311,10 @@ export class Screens {
   private drawRebind(g: CanvasRenderingContext2D) {
     this.backdrop(g, .65); const p = this.rbPlayer, b = this.c.settings.binds[p];
     textC(g, `PLAYER ${p + 1} CONTROLS`, 160, 6, p === 0 ? PINK : SKY, 1, INK);
-    panel(g, 60, 22, 200, 146, "rgba(26,14,52,.88)", p === 0 ? PINK : SKY);
+    panel(g, 60, 16, 200, 150, "rgba(26,14,52,.88)", p === 0 ? PINK : SKY);
     for (let i = 0; i < ACTIONS.length + 2; i++) {
-      const y = 28 + i * 12, on = i === this.rbSel;
-      if (on) { g.fillStyle = "rgba(255,111,174,.4)"; g.fillRect(62, y - 2, 196, 11); }
+      const y = Math.round(22 + i * 10.5), on = i === this.rbSel;
+      if (on) { g.fillStyle = "rgba(255,111,174,.4)"; g.fillRect(62, y - 2, 196, 10); }
       if (i < ACTIONS.length) {
         const a: Action = ACTIONS[i];
         text(g, ACTION_LABEL[a].toUpperCase(), 72, y, on ? "#fff" : LILAC, 1, INK);
