@@ -26,6 +26,7 @@ const MORE = [
   { href: "/rankings", label: "Rankings" },
   { href: "/rooms", label: "Watch rooms" },
   { href: "/community", label: "Community" },
+  { href: "/browser", label: "Browser" },
 ];
 
 // The private AI corner (/shh) is intentionally NOT in the nav — it's secret,

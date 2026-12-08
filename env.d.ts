@@ -53,9 +53,12 @@ interface R2ObjectBody {
   size: number;
   httpEtag: string;
   range?: { offset: number; length: number };
+  customMetadata?: Record<string, string>;
+  arrayBuffer(): Promise<ArrayBuffer>;
 }
 interface R2Bucket {
-  put(key: string, value: ReadableStream | ArrayBuffer | string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  put(key: string, value: ReadableStream | ArrayBuffer | string, options?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> }): Promise<unknown>;
+  head(key: string): Promise<{ size: number; customMetadata?: Record<string, string> } | null>;
   get(key: string, options?: { range?: Headers | { offset?: number; length?: number; suffix?: number } }): Promise<R2ObjectBody | null>;
   delete(key: string | string[]): Promise<void>;
 }
@@ -116,6 +119,11 @@ interface CloudflareEnv {
   /** The yout container (yout-server/), the hidden /yout YouTube downloader (beta). Unset = the page says it's not enabled. */
   YOUT_API_URL?: string;
   YOUT_KEY?: string;
+  /** The browser containers (browser-server/), cupcake.gg/browser: the Worker that fronts them, the key it trusts, and the secret that
+   *  encrypts each member's synced cookies at rest. Unset = the page says it isn't switched on. */
+  BROWSER_API_URL?: string;
+  BROWSER_KEY?: string;
+  BROWSER_COOKIE_KEY?: string;
   /** Override the VidCore embed host (it moves) */
   VIDCORE_EMBED_BASE?: string;
   /** The code that unlocks the private AI corner (/shh). Default "SEMINOLE". */

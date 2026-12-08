@@ -76,6 +76,9 @@
     "PORTAL_DISGUISE": "0",
     // Hidden beta: cupcake.gg/yout (no link anywhere). Deploy yout-server/ (npm run yout:container:deploy),
     // set YOUT_KEY with `wrangler secret put` on BOTH workers.
+    // cupcake.gg/browser: a real Chromium per member, streamed. Deploy browser-server/ (npm run browser:container:deploy), then set
+    // BROWSER_KEY (same value on both workers) and BROWSER_COOKIE_KEY with `wrangler secret put`.
+    "BROWSER_API_URL": "https://browser-api.matthewsjakael.workers.dev",
     "YOUT_API_URL": "https://yout-api.matthewsjakael.workers.dev",
     "MOVIE_RESOLVER_URL": "https://movie-resolver-api.matthewsjakael.workers.dev"
   }

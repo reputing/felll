@@ -63,6 +63,22 @@ export default {
       fwd.searchParams.set("u", JSON.stringify(user));
       return stub.fetch(new Request(fwd.toString(), request));
     }
+    // cupcake.gg/browser: the live stream of the member's own browser container. Next cannot hold a WebSocket either, so the
+    // stream (its page, scripts and socket) is proxied here to the container's Worker. Members only, and the container is
+    // chosen by who is signed in, never by anything in the URL, so nobody can reach someone else's browser.
+    if (url.pathname === "/browser-stream" || url.pathname.startsWith("/browser-stream/")) {
+      const user = await chatUser(request, env) as { id: string } | null;
+      if (!user) return new Response("sign in first", { status: 401 });
+      if (!env.BROWSER_API_URL || !env.BROWSER_KEY) return new Response("the browser isn't switched on", { status: 503 });
+      const target = new URL(env.BROWSER_API_URL);
+      target.pathname = "/stream" + url.pathname.slice("/browser-stream".length);
+      target.search = url.search;
+      const headers = new Headers(request.headers);
+      headers.delete("cookie"); // the site session stays here
+      headers.set("x-browser-key", env.BROWSER_KEY);
+      headers.set("x-browser-user", user.id);
+      return fetch(new Request(target, { method: request.method, headers, body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body, redirect: "manual" }));
+    }
     // /name/ (with the slash) is how a member's own website at their root address is reached on kuro. This
     // site would answer it by redirecting to /name, kuro redirects /name back to /name/, and the two loop.
     // So a trailing-slash name goes to kuro first; only if kuro has nothing is it this site's turn.
