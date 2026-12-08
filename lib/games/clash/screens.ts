@@ -337,9 +337,9 @@ export class Screens {
     }
     this.drawSide(g, 0, 1); this.drawSide(g, 1, 253);
     const sn = S.stage < 0 ? "RANDOM" : getStage(S.stage).name.toUpperCase();
-    textC(g, `STAGE: ${sn}`.slice(0, 30), 160, 167, MINT, 1, INK);
+    textC(g, `STAGE: ${sn}`.slice(0, 30), 160, 166, MINT, 1, INK);
     const hint = "OK PUNCH  BACK KICK  RND BLAST";
-    textC(g, hint, 160, 175, "#8a78b8", 1, INK);
+    textC(g, hint, 160, 173, "#8a78b8", 1, INK);
     if (S.ready[0] && S.ready[1]) { const s = "GET READY!"; g.fillStyle = "rgba(18,8,40,.7)"; g.fillRect(0, 76, SW, 28); textC(g, s, 160, 83, GOLD, 2, "#7a2a6a"); }
   }
   private drawSide(g: CanvasRenderingContext2D, p: 0 | 1, x0: number) {
