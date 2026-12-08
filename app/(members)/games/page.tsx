@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/auth";
+import { PROXIED_GAMES } from "@/lib/games/proxied";
 
 export const metadata = { title: "games", robots: { index: false, follow: false } };
 
@@ -15,7 +16,15 @@ export default async function GamesPage() {
           <div className="mt-1 text-sm text-ink-soft">2 player anime arena fighter. 140+ fighters, ultimates with cutscenes, parry, throws, vs cpu. made by jah.</div>
           <div className="mt-3 text-xs font-bold text-frost-text">play →</div>
         </Link>
+        {PROXIED_GAMES.map((g) => (
+          <Link key={g.id} href={`/games/play/${g.id}`} className="block rounded-2xl border-1.5 border-line bg-paper p-5 shadow-press transition hover:border-frost-hot">
+            <div className="text-lg font-extrabold text-plum">{g.name}</div>
+            <div className="mt-1 text-sm text-ink-soft">{g.blurb}</div>
+            <div className="mt-3 text-xs font-bold text-frost-text">play →</div>
+          </Link>
+        ))}
       </div>
+      <p className="mt-6 text-xs text-ink-soft">the side games are open source and served through cupcake.gg, so everything you play loads from here.</p>
     </div>
   );
 }
