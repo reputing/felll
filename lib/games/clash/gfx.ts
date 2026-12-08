@@ -232,7 +232,7 @@ function buildHair(style: number, u: number, v: number, w: number, h: number) {
       F.cap(u + .6, v - 6, .9, u + 2.2, v - 10, .6); F.cap(u + 2.2, v - 10, .6, u + 3.6, v - 9.5, .5);
       B.cap(u - 5.2, v + 1.5, 2, u - 8.5, v + 13, 1.3); B.ellipse(u - 8.6, v + 14, 1.2, 1.4); break;
     case 19: // yusuke: pompadour, slicked back
-      F.ellipse(u - .4, v - 2.4, 6.4, 5).clipBelow(v - 2); F.ellipse(u + 3.4, v - 5.2, 3.8, 2.9); F.ellipse(u - 3.2, v - .2, 3.3, 4.4); F.spike(u - 4, v + 2, u - 7, v + 4.5, 1.6); break;
+      F.ellipse(u - .6, v - 2.6, 6.4, 5).clipBelow(v - 2.4); F.ellipse(u + 3.6, v - 5.6, 4.4, 3.2); F.ellipse(u + 6.4, v - 5, 2.2, 2); F.ellipse(u - 3.2, v - .2, 3.3, 4.4); F.spike(u - 4, v + 2, u - 7.5, v + 4.5, 1.6); break;
     case 20: // deku: round curly tufts
       cap(6.2, 6); for (const [x, y, r] of [[-4, -6.4, 2.5], [-1, -7.6, 2.6], [2.4, -7.2, 2.5], [5, -4.8, 2.2], [-6.2, -3, 2.3], [-6.6, 1, 2.2], [-5, 4.2, 2], [3.4, -2.6, 1.8], [1, -2.8, 1.6], [-1.4, -2.6, 1.6], [6, -2, 1.5]] as const) F.ellipse(u + x, v + y, r, r * 1.05); break;
     case 21: // sinon: short with two front side-tails
@@ -497,8 +497,8 @@ type ArmRig = { S: [number, number]; ex: number; ey: number; px: number; py: num
 function drawArm(sp: Sprite, ch: Char, L: Look, a: ArmRig, pose: Pose, back: boolean, prop: Prop, wa: number) {
   const C = L.cos, m = () => new Mask(sp.w, sp.h), dim = back ? 1 : 0, g = ch.build === 2 ? 1.12 : ch.build === 0 ? .92 : 1;
   const metal = C.metalArms === 2 || (C.metalArms === 1 && !back);
-  const sleeveR = metal ? rp(220, .1, .55) : C.coat && C.coat.sleeves ? C.coat.r : C.sleeves === 0 ? L.skin : C.sleeve;
-  const skinR = metal ? rp(220, .1, .55) : L.skin;
+  const sleeveR = metal ? rp(212, .12, .7) : C.coat && C.coat.sleeves ? C.coat.r : C.sleeves === 0 ? L.skin : C.sleeve;
+  const skinR = metal ? rp(212, .12, .7) : L.skin;
   const [sx, sy] = a.S, { ex, ey, px, py } = a;
   const upper = m().cap(sx, sy, 2.7 * g, ex, ey, 2.1 * g), fore = m().cap(ex, ey, 2.1 * g, px, py, 1.8 * g);
   const sleeves = C.coat && C.coat.sleeves ? 2 : C.sleeves;
@@ -506,7 +506,7 @@ function drawArm(sp: Sprite, ch: Char, L: Look, a: ArmRig, pose: Pose, back: boo
   sp.fill(upper, sleeves >= 1 || metal ? sleeveR : skinR, { dim });
   if (sleeves === 1 && !metal) sp.fill(m().cap(sx + (ex - sx) * .55, sy + (ey - sy) * .55, 1.9 * g, ex, ey, 1.9 * g), skinR, { decal: true, dim });
   if (C.pads && !back) sp.fill(m().ellipse(sx + .4, sy - .2, 2.9, 2.3), C.pads, { shine: true });
-  const foreR = metal ? rp(220, .12, .28) : sleeves === 2 ? sleeveR : skinR;
+  const foreR = metal ? rp(218, .14, .42) : sleeves === 2 ? sleeveR : skinR;
   sp.fill(fore, foreR, { dim, shine: metal });
   if (metal) { sp.fill(m().ellipse(ex, ey, 1.6, 1.6), rp(220, .1, .2), { dim }); sp.fill(m().line(ex + (px - ex) * .4, ey + (py - ey) * .4, px, py, .5), rp(30, .9, .55), { decal: true, tone: 2 }); }
   const t = (k: number) => [ex + (px - ex) * k, ey + (py - ey) * k] as const;
@@ -515,7 +515,7 @@ function drawArm(sp: Sprite, ch: Char, L: Look, a: ArmRig, pose: Pose, back: boo
   if (C.cuffs) { const [a0, b0] = t(.35), [a1, b1] = t(.92); sp.fill(m().cap(a0, b0, 1.9 * g, a1, b1, 1.9 * g), C.cuffs, { dim }); }
   if (C.gauntlets) { const [a0, b0] = t(.2), [a1, b1] = t(.85), [gr, gp] = C.gauntlets; sp.fill(m().cap(a0, b0, 2.6 * g, a1, b1, 3 * g), gr, { dim, shine: true }); sp.fill(m().cap(a0, b0, .9, a1, b1, 1), gp, { decal: true }); sp.fill(m().ellipse(a1, b1 - 2.4, 1, 1.2), gp, { dim }); }
   // weapon sits behind the gripping fist
-  const handR = metal ? rp(220, .1, .55) : C.gloves || L.skin;
+  const handR = metal ? rp(212, .12, .7) : C.gloves || L.skin;
   if (prop !== "none") drawProp(sp, ch, L, prop, px, py, wa, back);
   const hand = m().ellipse(px + .2, py + .2, 2.1 * g, 2 * g);
   if (pose.open && prop === "none") {
@@ -597,13 +597,14 @@ function drawProp(sp: Sprite, ch: Char, L: Look, prop: Prop, x: number, y: numbe
       sp.fill(m().cap(x0 - wy * 2.4, y0 + wx * 2.4, .6, x1 - wy * 2.4 - wx * 2, y1 + wx * 2.4 - wy * 2, .6), rp(230, .1, .25), { decal: true }); break; }
     case "staff": case "orbStaff": case "wand": {
       const len = prop === "wand" ? 9 : 19, [x0, y0] = at(-6), [x1, y1] = at(len);
-      sp.fill(m().line(x0, y0, x1, y1, .9), prop === "staff" ? BROWN : grip, { dim });
+      sp.fill(m().line(x0, y0, x1, y1, 1.1), prop === "staff" ? BROWN : grip, { dim });
       if (prop !== "staff") sp.fill(m().ellipse(x1 + wx, y1 + wy, 2.4, 2.4), L.elem, { glow: true }); else sp.fill(m().ellipse(x1, y1, 2, 2), L.elem, { glow: true }); break; }
-    case "witchStaff": { const [x0, y0] = at(-8), [x1, y1] = at(17); sp.fill(m().line(x0, y0, x1, y1, .95), BROWN, { dim });
+    case "witchStaff": { const [x0, y0] = at(-8), [x1, y1] = at(17); sp.fill(m().line(x0, y0, x1, y1, 1.1), BROWN, { dim });
       const [cx, cy] = at(19); const ring = m().ellipse(cx, cy, 3.2, 3.2), hole = m().ellipse(cx, cy, 1.6, 1.6); ring.clear(hole); sp.fill(ring, BROWN, { dim }); sp.fill(m().ellipse(cx, cy, 1.4, 1.4), rp(355, .8, .5), { glow: true }); break; }
-    case "scythe": { const [x0, y0] = at(-6), [x1, y1] = at(20); sp.fill(m().line(x0, y0, x1, y1, .9), grip, { dim });
-      const [bx, by] = at(20, -1); sp.fill(m().poly([bx, by, bx - wy * -11 + wx * 2, by + wx * -11 + wy * 2, bx + wx * -3 - wy * -4, by + wy * -3 + wx * -4]), STEEL, { dim, shine: true }); break; }
-    case "spear": { const [x0, y0] = at(-7), [x1, y1] = at(18); sp.fill(m().line(x0, y0, x1, y1, .9), grip, { dim }); const [t0, t1] = at(23); sp.fill(m().cap(x1, y1, 1.6, t0, t1, .3), STEEL, { dim, shine: true }); break; }
+    case "scythe": { // a long snath with a crescent blade sweeping back from the top
+      const [x0, y0] = at(-6), [x1, y1] = at(21); sp.fill(m().line(x0, y0, x1, y1, 1.1), grip, { dim });
+      sp.fill(m().poly([...at(22, .8), ...at(20.5, -3), ...at(17.5, -8.5), ...at(13, -12), ...at(16.4, -6.8), ...at(18.2, -1.4)]), STEEL, { dim, shine: true }); break; }
+    case "spear": { const [x0, y0] = at(-7), [x1, y1] = at(18); sp.fill(m().line(x0, y0, x1, y1, 1.1), grip, { dim }); const [t0, t1] = at(23); sp.fill(m().cap(x1, y1, 1.6, t0, t1, .3), STEEL, { dim, shine: true }); break; }
     case "kunai": { const [x0, y0] = at(-1), [x1, y1] = at(6); sp.fill(m().cap(x0, y0, .8, x1, y1, .3), STEEL, { dim, shine: true }); break; }
     case "photon": { handle(3, rp(220, .1, .5), 1.1); const [x0, y0] = at(2.4), [x1, y1] = at(20); sp.fill(m().cap(x0, y0, 1.6, x1, y1, 1.1), rp(270, .9, .65), { glow: true, dim: 0 }); break; }
     case "pistol": case "rifle": case "sniper": {

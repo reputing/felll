@@ -139,6 +139,7 @@ export interface FillOpt {
   /** emissive: brightest in the middle, never outlined */ glow?: boolean;
   noOutline?: boolean;
   /** sprinkle highlight pixels on the lit side (metal, glossy hair) */ shine?: boolean;
+  /** where this overlaps an earlier part of the same colour, draw a shadow-tone seam instead of a full outline (hair strands) */ soft?: boolean;
 }
 /**
  * Fighter canvas. Parts are painted back to front into material/tone/part buffers, and the outline is decided once at the end:
