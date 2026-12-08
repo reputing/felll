@@ -23,10 +23,10 @@ async function who(env, token) {
   return same(await hmac(env.PROXY_KEY, `${user}.${exp}`), sig) ? user : null;
 }
 
-function allowed(raw) {
+function allowed(raw, selfHost) {
   let u; try { u = new URL(raw); } catch { return null; }
   if (u.protocol !== "http:" && u.protocol !== "https:") return null;
-  if (u.hostname.endsWith(".workers.dev") && u.hostname.startsWith("browser-proxy")) return null; // never relay to ourselves
+  if (u.hostname === selfHost || (u.hostname.endsWith(".workers.dev") && u.hostname.startsWith("browser-proxy"))) return null; // never relay to ourselves
   return u;
 }
 
@@ -43,7 +43,7 @@ async function relay(request, env, ctx) {
   if (buf.length > MAX_BODY) return new Response("too big", { status: 413 });
   const len = new DataView(buf.buffer).getUint32(0);
   let meta; try { meta = JSON.parse(new TextDecoder().decode(buf.subarray(4, 4 + len))); } catch { return new Response("bad request", { status: 400 }); }
-  const url = allowed(meta.url);
+  const url = allowed(meta.url, new URL(request.url).hostname);
   if (!url) return fail("that address can't be opened");
   const method = String(meta.method || "GET").toUpperCase();
   const payload = buf.subarray(4 + len);
@@ -73,7 +73,7 @@ async function relayWs(request, env) {
   if (request.headers.get("upgrade") !== "websocket") return new Response("expected a websocket", { status: 426 });
   const q = new URL(request.url).searchParams;
   if (!(await who(env, q.get("t")))) return new Response("sign in again", { status: 401 });
-  const url = allowed(String(q.get("u") || "").replace(/^ws/i, "http")); // fetch() opens websockets over http(s) urls
+  const url = allowed(String(q.get("u") || "").replace(/^ws/i, "http"), new URL(request.url).hostname); // fetch() opens websockets over http(s) urls
   if (!url) return new Response("bad address", { status: 400 });
   let pairs = []; try { pairs = JSON.parse(decodeURIComponent(escape(atob(q.get("h") || "")))); } catch { /* none */ }
   const headers = cleanHeaders(pairs);

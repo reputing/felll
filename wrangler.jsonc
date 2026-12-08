@@ -78,7 +78,7 @@
     // set YOUT_KEY with `wrangler secret put` on BOTH workers.
     // cupcake.gg/browser: a proxy browser that runs in the visitor's own tab. Deploy proxy-browser/ (npm run browser:proxy:deploy), then set
     // PROXY_KEY (same value on both workers) with `wrangler secret put`.
-    "BROWSER_PROXY_URL": "https://browser-proxy.matthewsjakael.workers.dev",
+    "BROWSER_PROXY_URL": "https://b.cupcake.gg",
     "YOUT_API_URL": "https://yout-api.matthewsjakael.workers.dev",
     "MOVIE_RESOLVER_URL": "https://movie-resolver-api.matthewsjakael.workers.dev"
   }

@@ -9,6 +9,8 @@
   // strictly_public: fetch() refuses private and internal addresses, so the relay can't be pointed at anything inside Cloudflare.
   "compatibility_flags": ["global_fetch_strictly_public"],
   "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/relay", "/relay-ws"] },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Its own address on the site's domain, but a different origin from cupcake.gg itself (see the note at the top).
+  "routes": [{ "pattern": "b.cupcake.gg", "custom_domain": true }]
   // secret: PROXY_KEY (same value as on the felll worker; it signs and checks the member tokens)
 }
