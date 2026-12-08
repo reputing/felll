@@ -22,12 +22,13 @@ function bolt(g: G, x0: number, y0: number, x1: number, y1: number, seed: number
   for (let i = 1; i <= n; i++) { const tx = x0 + (x1 - x0) * i / n + (R(seed + i) - .5) * 18, ty = y0 + (y1 - y0) * i / n + (R(seed + i * 3) - .5) * 18; ln(g, x, y, tx, ty); x = tx; y = ty; }
 }
 function flash(g: G, a: number, c = "255,255,255") { if (a > 0) { g.fillStyle = `rgba(${c},${cl(a)})`; g.fillRect(0, 0, SW, SH); } }
-function port(g: G, p: HTMLCanvasElement, cx: number, cy: number, s: number, flip = false) {
-  g.save(); g.translate(Math.round(cx), Math.round(cy)); g.scale(flip ? -s : s, s); g.drawImage(p, -14, -14); g.restore();
+/** Draws the portrait scaled by `s` with the image point (fx, fy) placed at cx, cy. The default focus is the middle of the head. */
+function port(g: G, p: HTMLCanvasElement, cx: number, cy: number, s: number, flip = false, fx = 15, fy = 15) {
+  g.save(); g.translate(Math.round(cx), Math.round(cy)); g.scale(flip ? -s : s, s); g.drawImage(p, -fx, -fy); g.restore();
 }
 /** A rectangular panel showing the portrait zoomed in on its face. */
-function zoomPanel(g: G, p: HTMLCanvasElement, x: number, y: number, w: number, h: number, s: number, bg: string, flip = false, fy = 15) {
-  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = bg; g.fillRect(x, y, w, h); port(g, p, x + w / 2, y + h / 2 + (14 - fy) * s, s, flip); g.restore();
+function zoomPanel(g: G, p: HTMLCanvasElement, x: number, y: number, w: number, h: number, s: number, bg: string, flip = false, fx = 17, fy = 16) {
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = bg; g.fillRect(x, y, w, h); port(g, p, x + w / 2, y + h / 2, s, flip, fx, fy); g.restore();
 }
 function card(g: G, o: Cut, a: number) {
   if (a <= 0) return;
@@ -42,7 +43,7 @@ const kinds: Record<UltKind, (g: G, o: Cut) => void> = {
     const { k, t, col } = o; g.fillStyle = "#05020f"; g.fillRect(0, 0, SW, SH);
     g.fillStyle = col.d; for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283 + t * .5; ln(g, 160 + Math.cos(a) * 20, 90 + Math.sin(a) * 14, 160 + Math.cos(a) * 260, 90 + Math.sin(a) * 180); }
     if (k < .38) { // eyes close-up
-      const s = 8 + k * 10; zoomPanel(g, o.port, 0, 58, SW, 64, s, col.d, o.pl === 1);
+      const s = 6 + k * 8; zoomPanel(g, o.port, 0, 58, SW, 64, s, col.d, o.pl === 1);
       g.fillStyle = "#fff"; g.fillRect(0, 58, SW, 1); g.fillRect(0, 121, SW, 1);
       for (let i = 0; i < 10; i++) { g.fillStyle = col.l; const y = 60 + R(i + Math.floor(t * 20)) * 60; g.fillRect(((i * 91 + t * 500) % (SW + 60)) - 40, y, 40, 1); }
     } else {
@@ -117,7 +118,7 @@ const kinds: Record<UltKind, (g: G, o: Cut) => void> = {
     const panel = (pts: [number, number][], draw: (g: G) => void) => { g.save(); g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.clip(); draw(g); g.restore(); g.fillStyle = "#000"; pts.forEach(([x, y], i) => { const [nx, ny] = pts[(i + 1) % pts.length]; ln(g, x, y, nx, ny, 2); }); };
     const rays = (cx: number, cy: number, n: number, c: string) => { g.fillStyle = c; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.floor(t * 20) * .07; ln(g, cx + Math.cos(a) * 20, cy + Math.sin(a) * 14, cx + Math.cos(a) * 340, cy + Math.sin(a) * 240); } };
     if (k < .72) {
-      if (k > 0) panel([[0, 0], [190, 0], [150, 180], [0, 180]], (g) => { g.fillStyle = "#fff"; g.fillRect(0, 0, SW, SH); rays(90, 90, 40, "#000"); zoomPanel(g, o.port, 10, 30, 140, 110, 7 + k * 4, "rgba(0,0,0,0)", o.pl === 1); });
+      if (k > 0) panel([[0, 0], [190, 0], [150, 180], [0, 180]], (g) => { g.fillStyle = "#fff"; g.fillRect(0, 0, SW, SH); rays(90, 90, 40, "#000"); zoomPanel(g, o.port, 10, 30, 140, 110, 5 + k * 3, "rgba(0,0,0,0)", o.pl === 1); });
       if (k > .2) panel([[196, 0], [SW, 0], [SW, 86], [160, 86]], (g) => { g.fillStyle = "#ffe9a0"; g.fillRect(0, 0, SW, SH); rays(250, 40, 30, "#c33"); g.fillStyle = o.skin; g.fillRect(212, 22, 70, 42); g.fillStyle = "#000"; for (let i = 1; i < 4; i++) g.fillRect(212 + i * 17, 22, 2, 20); g.fillRect(210, 20, 74, 2); g.fillRect(210, 64, 74, 2); g.fillRect(210, 20, 2, 46); g.fillRect(282, 20, 2, 46); });
       if (k > .42) panel([[154, 92], [SW, 92], [SW, 180], [114, 180]], (g) => { g.fillStyle = "#111"; g.fillRect(0, 0, SW, SH); rays(230, 136, 40, "#fff"); const s = 3 + Math.floor((k - .42) * 10) % 2; textC(g, "!!", 230, 120, col.b, s * 2, "#fff"); });
     } else {

@@ -536,12 +536,14 @@ export class Match {
   // ---------------------------------------------------------------- drawing ----------------------------------------------
   private poseState(f: Fighter): string {
     switch (f.state) {
-      case "blast": return "ki"; case "throw": return "punch"; case "down": return "ko";
-      case "dash": return f.dashV * f.face > 0 ? "rush" : "back";
-      default: return f.parryT > 0 && f.free ? "block" : f.state;
+      case "blast": return "ki"; case "down": return "ko";
+      case "dash": return f.dashV * f.face > 0 ? "dash" : "back";
+      default: return f.parryT > 0 && f.free ? "parry" : f.state;
     }
   }
   private poseP(f: Fighter): number {
+    if (f.parryT > 0 && f.free) return 1 - f.parryT / .13;
+    if (f.state === "dash") return Math.min(1, f.t / .3);
     const m = f.move;
     if (!m) return Math.min(1, f.t / .3);
     if (m.state === "ult" || m.state === "special") {
