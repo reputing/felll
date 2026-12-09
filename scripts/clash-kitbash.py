@@ -133,7 +133,15 @@ def template():
     if _tpl is None:
         sheets = cb.load(TEMPLATE)
         heads = {k: {rc: find_head(c) for rc, c in g.items() if rc != "scale"} for k, g in sheets.items()}
-        _tpl = sheets, heads
+        faces = {}
+        for k, g in sheets.items():
+            faces[k] = {}
+            for rc, c in g.items():
+                if rc == "scale" or not heads[k][rc]: continue
+                m = heads[k][rc][0] & (classes(np.asarray(c)) == 3)
+                bb = Image.fromarray((m * 255).astype(np.uint8)).getbbox()
+                faces[k][rc] = bb
+        _tpl = sheets, heads, faces
     return _tpl
 
 
@@ -152,9 +160,21 @@ def icons():
             if i is None or i < 0: continue
             px = np.array(c).astype(int); r, g, b = px[..., 0], px[..., 1], px[..., 2]
             key = ci.border_fill((r > 150) & (b > 150) & (g < 110) & (np.abs(r - b) < 90))
-            rgba = np.dstack([px, np.where(key, 0, 255)]).astype(np.uint8)
+            # bits not joined to the head (a frame line along the icon's edge, stray marks) go: only blobs of
+            # some size survive, so earrings and loose hair strands stay
+            fg = ~key; keep = np.zeros_like(fg)
+            for bl_ in blobs(fg):
+                if len(bl_) < max(40, fg.sum() * .01): break
+                ys_, xs_ = zip(*bl_)
+                if (max(xs_) - min(xs_) < 4 or max(ys_) - min(ys_) < 4) and len(bl_) < fg.sum() * .05: continue
+                keep[list(ys_), list(xs_)] = True
+            rgba = np.dstack([px, np.where(keep, 255, 0)]).astype(np.uint8)
             bb = Image.fromarray(rgba, "RGBA").getbbox()
             if bb: _icons[i] = Image.fromarray(rgba, "RGBA").crop(bb)
+    # fighters added after the pack (LLENN, Pitohui): their heads are art/clash/icons/extra/<slug>.png
+    ex = os.path.join(d, "extra"); slugs = [f["s"] for f in ROSTER["forms"]]
+    for f in sorted(os.listdir(ex)) if os.path.isdir(ex) else []:
+        if f[:-4] in slugs: _icons[slugs.index(f[:-4])] = Image.open(os.path.join(ex, f)).convert("RGBA")
     return _icons
 
 
@@ -239,14 +259,77 @@ def recolour(cell, pal):
     return Image.fromarray(a, "RGBA")
 
 
-def put_head(cell, head, icon):
+def runs(m):
+    """Per row of a mask: (row, first x, last x) for rows that have any."""
+    out = []
+    for y in range(m.shape[0]):
+        xs = np.nonzero(m[y])[0]
+        if len(xs): out.append((y, xs.min(), xs.max() + 1))
+    return out
+
+
+_fit = {}
+def icon_fit(icon):
+    """The icon's face: width, centre x and chin row, and the icon with collar and shoulders trimmed off
+    (below the chin only hair stays, so long hair still falls past the shoulders)."""
+    key = id(icon)
+    if key in _fit: return _fit[key]
+    a = np.asarray(icon).astype(int); H, W = a.shape[:2]
+    # hair first (commonest colour of the top quarter), then skin as the commonest light warm colour
+    # well away from it: pink and red hair is itself skin-ish and swallowed the face before
+    tq = a[:max(1, H // 4)]; hp = tq[tq[..., 3] > 0][:, :3]
+    hair0 = np.median(hp, 0) if len(hp) else np.array([0, 0, 0])
+    op = a[int(H * .3):][a[int(H * .3):, :, 3] > 0][:, :3]
+    hh, ll, ss = hls(op[None]); hh, ll, ss = hh[0], ll[0], ss[0]
+    cand = op[(ll > .55) & (ll < .93) & ((hh < 50) | (hh > 340)) & (np.abs(op - hair0).sum(1) > 100)]
+    if len(cand) > 40:
+        q = cand // 16; kk = q[:, 0] * 256 + q[:, 1] * 16 + q[:, 2]
+        u, cn = np.unique(kk, return_counts=True); skin = cand[kk == u[cn.argmax()]].mean(0)
+    else:
+        skin = np.array(face_colour(icon))
+    near = (np.abs(a[..., :3] - skin).sum(-1) < 70) & (a[..., 3] > 0)
+    bl = blobs(near)
+    res = None
+    if bl and len(bl[0]) > 30:
+        m = np.zeros((H, W), bool); ys, xs = zip(*bl[0]); m[list(ys), list(xs)] = True
+        rr = runs(m)
+        widths = np.array([x1 - x0 for _, x0, x1 in rr])
+        top = rr[:max(1, int(len(rr) * .7))]
+        fw = float(np.percentile([x1 - x0 for _, x0, x1 in top], 75))
+        imax = int(np.argmax(widths)); chin = rr[-1][0]
+        for j in range(imax, len(rr)):
+            if widths[j] < fw * .55: chin = rr[j][0]; break
+        fcx = float(np.mean([(x0 + x1) / 2 for _, x0, x1 in top]))
+        # hair colour: commonest non-skin colour in the top quarter
+        tq = a[:max(1, H // 4)]; px = tq[(tq[..., 3] > 0) & ~near[:max(1, H // 4)]][:, :3]
+        hair = np.median(px, 0) if len(px) else np.array([0, 0, 0])
+        t = a.copy(); below = np.zeros((H, W), bool); below[chin + 3:] = True
+        keep = (np.abs(a[..., :3] - hair).sum(-1) < 120) | (a[..., :3].max(-1) < 60)
+        t[below & ~keep, 3] = 0
+        if chin < H * .5 or not (W * .28 < fw < W * .8): res = None
+        else: res = (fw, fcx, chin, Image.fromarray(t.astype(np.uint8), "RGBA"))
+    _fit[key] = res
+    return res
+
+
+def put_head(cell, head, icon, face=None, kfix=None):
     if head is None: return cell
     mask, (x0, y0, x1, y1) = head
     a = np.asarray(cell).copy(); a[mask] = 0
     out = Image.fromarray(a, "RGBA")
     bw, bh = x1 - x0, y1 - y0
-    k = min(bw * 1.05 / icon.width, bh * 1.08 / icon.height)
-    w, h = max(1, round(icon.width * k)), max(1, round(icon.height * k))
+    k0 = min(bw * 1.05 / icon.width, bh * 1.08 / icon.height)
+    fit = icon_fit(icon)
+    if fit and face:
+        # match the icon's face to Goku's face: same width, chin on chin, face centre over face centre
+        fw, fcx, chin, ic0 = fit
+        gx0, gy0, gx1, gy1 = face
+        k = kfix if kfix else float(np.clip((gx1 - gx0) / fw, k0 * .75, k0 * 1.3))
+        w, h = max(1, round(ic0.width * k)), max(1, round(ic0.height * k))
+        ic = ic0.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA")
+        out.alpha_composite(ic, (round((gx0 + gx1) / 2 - fcx * k), round(gy1 - chin * k)))
+        return out
+    w, h = max(1, round(icon.width * k0)), max(1, round(icon.height * k0))
     ic = icon.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA")
     out.alpha_composite(ic, (max(0, round((x0 + x1) / 2 - w / 2)), max(0, y1 - h)))
     return out
@@ -256,11 +339,11 @@ def put_head(cell, head, icon):
 # The drawn body is Goku's. Other builds are his pixels moved, never redrawn: below the chin each row is squeezed or
 # widened around the body's axis, and an adult woman's chest is a small lens warp of the drawn torso, so the
 # shading and outline are still the drawn ones. Poses that are not upright (dashes, flying) keep only the head swap.
-FEM_ADULT = {"Android 18", "Nami", "Boa Hancock", "Tatsumaki", "Rukia", "Shinobu", "Mikasa", "Jolyne", "Makima", "Power",
+FEM_ADULT = {"Pitohui", "Android 18", "Nami", "Boa Hancock", "Tatsumaki", "Rukia", "Shinobu", "Mikasa", "Jolyne", "Makima", "Power",
              "Erza", "Faye Valentine", "C.C.", "Artoria", "Aqua", "Darkness", "Yor Forger", "Hina", "Lynn May",
              "Aya Kurogane", "Mara Voss", "Rika Vale", "Imani Reed"}
 # teen characters get the feminine build but no chest shaping
-FEM_YOUNG = {"Sakura", "Hinata", "Nobara", "Maki", "Uraraka", "Nezuko", "Asuna", "Sinon", "Lucy", "Rei Ayanami", "Asuka",
+FEM_YOUNG = {"LLENN", "Sakura", "Hinata", "Nobara", "Maki", "Uraraka", "Nezuko", "Asuna", "Sinon", "Lucy", "Rei Ayanami", "Asuka",
              "Kagome", "Rem", "Emilia", "Megumin", "Frieren", "Fern", "Sailor Moon", "Momo", "Chocola", "Vanilla", "Azuki",
              "Maple", "Cinnamon", "Coconut", "Poppy Bell", "Reina Wren", "Mina Quill", "Iris Rowan"}
 HEAVY = {"All Might", "Kenpachi", "Reiner", "Endeavor", "Jiraiya", "Meruem", "Garou", "Alphonse", "Scar"}
@@ -320,6 +403,171 @@ def reshape(cell, head, kind):
     return Image.fromarray(out, "RGBA"), 0
 
 
+# ---- effects and weapons ----------------------------------------------------------------------------------------
+ELEM = {"fire": (10, .85), "ice": (195, .8), "thunder": (52, .95), "wind": (150, .6), "earth": (32, .6), "shadow": (275, .6),
+        "light": (48, .9), "water": (215, .8), "plasma": (320, .8), "nature": (110, .65)}
+# Goku's ki in his hands (charge, blast, Kamehameha, Spirit Bomb): fighters who do not throw ki lose it
+KI_CELLS = {("b", "10"), ("b", "11"), ("d", "02"), ("d", "13"), ("c", "02"), ("c", "03"), ("a", "02"), ("a", "03")}
+KI_ARCHS = {"ki", "mage", "dark", "light"}
+# and their specials and ultimates use other drawn poses: a power-up roar, a lunge, a palm strike with a wave
+NO_KI_MAP = {"specialWind": "b10", "specialGo": "a23", "ultWind": "d03", "ultGo": "d11", "kiCharge": "b10", "kiFire": "b11"}
+
+
+def effects(cell, elem, strip):
+    """Glow (ki, auras, swing arcs) takes the element's colour; with strip, it goes."""
+    a = np.asarray(cell).copy()
+    solid = a[..., 3] > 0
+    glow = solid & ~cb.body_mask(cell)
+    if not glow.any(): return cell
+    # specks of the template's aura left floating around a pose read as dirt once recoloured: they go
+    for b in blobs(glow):
+        if len(b) < 60:
+            ys, xs = zip(*b); glow[list(ys), list(xs)] = False; a[list(ys), list(xs), 3] = 0
+    if strip: a[glow, 3] = 0; return Image.fromarray(a, "RGBA")
+    hue, sat = elem
+    h, l, s = hls(a[glow][None]); l, s = l[0], s[0]
+    # one hue, each pixel keeps its lightness, saturation scaled by the element's
+    q = np.where(l < .5, l * (1 + s * sat), l + s * sat - l * s * sat); pp = 2 * l - q
+    def ch(t):
+        t = t % 1
+        return np.where(t < 1 / 6, pp + (q - pp) * 6 * t, np.where(t < .5, q, np.where(t < 2 / 3, pp + (q - pp) * (2 / 3 - t) * 6, pp)))
+    hh = hue / 360
+    a[glow, :3] = (np.stack([ch(hh + 1 / 3), ch(hh), ch(hh - 1 / 3)], -1) * 255).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(a, "RGBA")
+
+
+# ---- gear: pixel-art swords and clothes from scripts/clash-gear.py ------------------------------------------------
+_gs = importlib.util.spec_from_file_location("clash_gear", os.path.join(ROOT, "scripts/clash-gear.py"))
+gear = importlib.util.module_from_spec(_gs); _gs.loader.exec_module(gear)
+
+# who wears what. cape: shoulders to calves, trailing; coat: long tails from the waist (haori, dusters, robes);
+# skirt / long skirt: over the legs from the waist. Colours: "o1" / "o2" are the form's own outfit colours.
+CAPE = {"Piccolo": (236, 236, 244), "Saitama": (236, 236, 244), "Levi": (54, 96, 66), "Eren": (54, 96, 66), "Mikasa": (54, 96, 66),
+        "Armin": (54, 96, 66), "Erwin": (54, 96, 66), "Reiner": (54, 96, 66), "Lelouch": (40, 30, 60), "Ainz Ooal Gown": (60, 30, 80),
+        "Anos Voldigoad": (40, 30, 60), "Frieren": (236, 236, 244), "Hiei": (30, 30, 40), "Shanks": (40, 40, 48), "Minato": (236, 236, 244),
+        "Rengoku": (236, 236, 244), "Alucard": (180, 30, 40), "Sesshomaru": (236, 236, 244), "Itachi": (30, 30, 40), "Madara": (150, 40, 40),
+        "Byakuya": (236, 236, 244), "Aizen": (236, 236, 244), "Kenpachi": (236, 236, 244), "Whis": (60, 50, 120), "Gilgamesh": (180, 30, 40)}
+COAT = {"Pitohui": (40, 40, 60), "Tanjiro": "o1", "Giyu": "o2", "Shinobu": (236, 236, 244), "Zenitsu": (250, 200, 60), "Gintoki": (236, 236, 244), "Kirito": (30, 30, 40),
+        "Edward": (180, 30, 40), "Roy Mustang": (40, 50, 100), "Sung Jinwoo": (30, 30, 40), "Jotaro": (30, 30, 40), "Ichigo": (30, 30, 40),
+        "Trafalgar Law": (30, 30, 40), "Sukuna": (236, 236, 244), "Kaneki": (30, 30, 40), "L": (236, 236, 244), "Light Yagami": (120, 90, 70),
+        "Fern": (40, 30, 60), "Stark": (120, 80, 60), "Muzan": (30, 30, 40), "Kakashi": None, "Dio": (250, 200, 60), "Spike Spiegel": (40, 60, 110)}
+SKIRT = {"Sakura": "o1", "LLENN": (236, 120, 170), "Nami": "o2", "Nobara": (60, 40, 50), "Asuna": (180, 30, 40), "Kagome": (40, 90, 60), "Sailor Moon": (40, 60, 160),
+         "Emilia": (236, 236, 244), "Rem": (30, 30, 40), "Megumin": (180, 30, 40), "Aqua": (60, 120, 200), "Erza": (40, 60, 120), "Lucy": (40, 60, 140),
+         "Momo": "o2", "Tatsumaki": (40, 110, 70), "Boa Hancock": "o1", "Android 18": (40, 60, 120), "Darkness": (40, 40, 48),
+         "Chocola": (40, 30, 50), "Vanilla": (40, 30, 50), "Azuki": (40, 30, 50), "Maple": (40, 30, 50), "Cinnamon": (40, 30, 50), "Coconut": (40, 30, 50),
+         "Hina": "o1", "Lynn May": "o1", "Aya Kurogane": "o1", "Mara Voss": "o1", "Rika Vale": "o1", "Imani Reed": "o1",
+         "Poppy Bell": "o1", "Reina Wren": "o1", "Mina Quill": "o1", "Iris Rowan": "o1", "Hinata": None}
+LONG_SKIRT = {"Rukia": (30, 30, 40), "Yor Forger": (30, 30, 40), "Artoria": (40, 60, 140), "Nezuko": (220, 120, 140),
+              "Kurapika": (236, 236, 244), "Kenshin": (236, 236, 244), "Fern": None, "Frieren": (236, 236, 244), "Rei Ayanami": None}
+
+
+def gear_for(i, pal, sword, slug):
+    name = ROSTER["chars"][ROSTER["forms"][i]["c"]]["n"]
+    col = lambda v: tuple(pal[1]) if v == "o1" else tuple(pal[2]) if v == "o2" else v
+    kit = {}
+    if CAPE.get(name): kit["cape"] = col(CAPE[name])
+    if COAT.get(name): kit["coat"] = col(COAT[name])
+    if SKIRT.get(name): kit["skirt"] = col(SKIRT[name])
+    if LONG_SKIRT.get(name): kit["long"] = col(LONG_SKIRT[name])
+    if sword: kit["sword"] = slug.startswith(("ichigo", "asta", "sung", "kirito"))
+    return kit
+
+
+def landmarks(cell, head):
+    """Where gear hangs on a source pose: the lead hand, the neck, the waist and the feet, plus whether the pose
+    stands up (clothes that hang only go on standing, walking and fighting poses)."""
+    a = np.asarray(cell); solid = a[..., 3] > 0
+    if head is None or not solid.any(): return None
+    ys, xs = np.nonzero(solid)
+    _, (hx0, hy0, hx1, hy1) = head
+    neck = ((hx0 + hx1) / 2, hy1)
+    low = ys > ys.max() - (ys.max() - ys.min()) * .12
+    feet = (xs[low].mean(), ys.max())
+    waist = (neck[0] + (feet[0] - neck[0]) * .42, neck[1] + (feet[1] - neck[1]) * .42)
+    hand = None
+    skin = (classes(a) == 3) & solid & ~dilate(head[0], 6)
+    bl = [b for b in blobs(skin) if len(b) >= 40 and np.mean([y for y, _ in b]) < feet[1] - (feet[1] - neck[1]) * .3]
+    if bl:
+        hb = max(bl, key=lambda b: np.mean([x for _, x in b])); hy, hx = np.mean(hb, 0); hand = (hx, hy)
+    return {"neck": neck, "waist": waist, "feet": feet, "hand": hand, "cx": (xs.min() + xs.max()) / 2, "cy": (ys.min() + ys.max()) / 2}
+
+
+def xform(sheets, spec):
+    """cb.frame's placement as a point map: source pixel -> game frame pixel."""
+    bob = 0
+    if "+" in spec: spec, bob = spec.split("+")[0], int(spec.split("+")[1])
+    rot = 0
+    if "@" in spec: spec, rot = spec.split("@")[0], float(spec.split("@")[1])
+    g = sheets[spec[0]]; src = g[spec[1:3]]; W0, H0 = src.size
+    if rot: src = src.rotate(rot, resample=Image.BICUBIC, expand=True)
+    bb = cb.bbox(cb.body_mask(src)) or cb.bbox(np.asarray(src)[..., 3] > 0)
+    s = g["scale"]; cx = (bb[0] + bb[2]) / 2 * s; feet = bb[3] * s
+    ox, oy = round(cb.FEET_X - cx), round(cb.FEET_Y - feet) + bob
+    th = np.radians(rot)
+    def f(p):
+        x, y = p
+        if rot:
+            dx, dy = x - W0 / 2, y - H0 / 2
+            x = src.width / 2 + dx * np.cos(th) + dy * np.sin(th)
+            y = src.height / 2 - dx * np.sin(th) + dy * np.cos(th)
+        return (x * s + ox, y * s + oy)
+    return f, rot, spec[:3]
+
+
+def paste_at(dst, spr, anchor, at):
+    x, y = round(at[0] - anchor[0]), round(at[1] - anchor[1])
+    dst.alpha_composite(spr, (x, y)) if 0 <= x and 0 <= y and x + spr.width <= dst.width and y + spr.height <= dst.height else _paste_clip(dst, spr, x, y)
+
+
+def _paste_clip(dst, spr, x, y):
+    tmp = Image.new("RGBA", dst.size); tmp.paste(spr, (x, y)); dst.alpha_composite(tmp)
+
+
+def dress(fr, sheets, sp, kit):
+    if not kit: return fr
+    f, rot, key = xform(sheets, sp)
+    att = sheets[key[0]]["att"].get(key[1:3])
+    if not att: return fr
+    P = {k: f(v) for k, v in att.items() if isinstance(v, tuple)}
+    neck, waist, feet = P["neck"], P["waist"], P["feet"]
+    # the body's lean: angle of neck -> feet from straight down (positive = feet ahead, to the right)
+    lean = np.degrees(np.arctan2(feet[0] - neck[0], feet[1] - neck[1])) if feet[1] > neck[1] else 90
+    standing = abs(lean) < 50 and not rot
+    back, front = Image.new("RGBA", fr.size), Image.new("RGBA", fr.size)
+    if "cape" in kit and feet[1] > neck[1]:
+        hh = max(12, round((feet[1] - neck[1]) * .92))
+        # broad and swept back, so it shows past the body in profile
+        spr, anc = gear.cloth("cape", hh, float(np.clip(lean, -40, 40)) - 15, kit["cape"], width=max(12, round(hh * .95)), anchor="front")
+        paste_at(back, spr, anc, (neck[0] - 1, neck[1] - 1))
+    if "coat" in kit and standing:
+        # coat tails from the small of the back, swept behind the legs so they show in profile
+        hh = max(10, round((feet[1] - waist[1]) * .9))
+        spr, anc = gear.cloth("cape", hh, float(lean) - 24, kit["coat"], width=max(10, round(hh * 1.1)), anchor="front")
+        paste_at(back, spr, anc, (waist[0] - 2, waist[1] - 7))
+    for k_, frac, wmul in (("skirt", .4, 1.5), ("long", .84, 1.6)):
+        if k_ in kit and standing:
+            # width from the body itself at the waist row, so the skirt sits on this pose's hips
+            row = np.asarray(fr)[int(np.clip(waist[1] + 1, 0, fr.height - 1)), :, 3] > 0
+            # only the run of body around the waist: an arm held out at that height is not hip
+            x = int(np.clip(waist[0], 0, fr.width - 1)); l = r = x
+            while l > 0 and row[l - 1]: l -= 1
+            while r < fr.width - 1 and row[r + 1]: r += 1
+            bw = float(np.clip(r - l + 1 if row[x] else 12, 9, 18))
+            hh = max(5, round((feet[1] - waist[1]) * frac))
+            spr, anc = gear.cloth("skirt", hh, float(np.clip(lean, -30, 30)), kit[k_], width=max(6, round(bw * wmul)))
+            paste_at(front, spr, anc, (waist[0], waist[1] - 1))
+    if "sword" in kit and att.get("hand"):
+        hx, hy = P["hand"]
+        # forward-and-up when the hand reaches ahead of the body, raised overhead otherwise
+        cx, cy = f((att["cx"], att["cy"]))
+        arm = np.degrees(np.arctan2(hy - cy, hx - cx))
+        ang = float(np.clip(arm - 45, -80, -20)) if hx > cx else -60.0
+        spr, anc = gear.sword(44, ang, dark=kit["sword"])
+        paste_at(front, spr, anc, (hx, hy))
+    back.alpha_composite(fr); back.alpha_composite(front)
+    return back
+
+
 def build(i):
     slug = ROSTER["forms"][i]["s"]
     if os.path.isdir(os.path.join(cb.BODY, slug)): return False
@@ -334,9 +582,18 @@ def build(i):
         json.dump(pals, open(PAL_FILE, "w"), indent=0)
     p = pals[slug]
     pal = {1: tuple(p["outfit"][0]), 2: tuple(p["outfit"][1]), 3: tuple(p["skin"])}
-    sheets, heads = template()
+    sheets, heads, faces = template()
     kind = build_of(i)
+    g_ = ROSTER["forms"][i]["g"]
+    elem, arch = ELEM.get(g_["element"], ELEM["light"]), g_["arch"]
+    strip, sword = arch not in KI_ARCHS, arch == "sword"
     mine = {}
+    fit, fd, hd0 = icon_fit(ic), faces["d"].get("00"), heads["d"]["00"]
+    k_idle = None
+    if fit and fd and hd0:
+        bw, bh = hd0[1][2] - hd0[1][0], hd0[1][3] - hd0[1][1]
+        k0 = min(bw * 1.05 / ic.width, bh * 1.08 / ic.height)
+        k_idle = float(np.clip((fd[2] - fd[0]) / fit[0], k0 * .8, k0 * 1.25))
     for k, g in sheets.items():
         mine[k] = {"scale": g["scale"]}
         for rc, c in g.items():
@@ -345,13 +602,22 @@ def build(i):
             hd = heads[k][rc]
             if hd and dy:  # the kid build moved the head down with the body
                 m, (x0, y0, x1, y1) = hd; hd = (np.roll(m, dy, 0), (x0, y0 + dy, x1, y1 + dy))
-            mine[k][rc] = put_head(recolour(body, pal), hd, ic)
+            body = effects(recolour(body, pal), elem, strip and (k, rc) in KI_CELLS)
+            mine[k].setdefault("att", {})[rc] = landmarks(body, hd)
+            fc = faces[k].get(rc)
+            if fc and dy: fc = (fc[0], fc[1] + dy, fc[2], fc[3] + dy)
+            # one head size for the whole sheet: the idle pose's fit, carried to each source sheet by its scale
+            kf = k_idle * sheets["d"]["scale"] / g["scale"] if k_idle else None
+            mine[k][rc] = put_head(body, hd, ic, fc, kf)
+    kit = gear_for(i, pal, sword, slug)
     mp = dict(cb.DEFAULT_MAP); mp.update(json.load(open(os.path.join(cb.BODY, TEMPLATE, "map.json"))))
+    if strip: mp.update(NO_KI_MAP)
     out = Image.new("RGBA", (cb.FW * 8, cb.FH * 6))
     for name, spec in mp.items():
         for j, sp in enumerate(spec if isinstance(spec, list) else [spec]):
             fr = cb.frame(mine, sp)
             if fr is None: continue
+            fr = dress(fr, mine, sp, kit)
             c = cb.CELLS[name] + j
             out.paste(fr, ((c % 8) * cb.FW, (c // 8) * cb.FH))
     out.save(os.path.join(ROOT, "public/clash/f", slug, "sheet.png"), optimize=True)

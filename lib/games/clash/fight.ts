@@ -3,7 +3,7 @@
 import { GROUND, SW, SH, getStage, fighterFrame, poseFor, portrait, silhouette, OX, OY, type Stage } from "./gfx";
 import { hsl, css } from "./gfx-core";
 import { SKINS, packStage, nextForm, type Char, type PackProp } from "./roster";
-import { traits, BAR_COLS, type Traits } from "./traits";
+import { traits, BAR_COLS, type Traits, type Gun } from "./traits";
 import { drawCutscene } from "./cutscenes";
 import { sheetFrame, cellFor, cutinArt, stageArt, propArt, preload, drawAnim, frameAt, animLen, drawFxSprite, FX_ROW } from "./assets";
 import { text, textC, textW } from "./font";
@@ -42,6 +42,8 @@ class Fighter {
   state: St = "idle"; t = 0; move: Move | null = null; evI = 0; stun = 0; inv = 0; flash = 0; flashCol = "#fff"; connected = false; serial = 0;
   active: { ev: HitEv; until: number }[] = [];
   dashV = 0; dashT = 0; afterT = 0; dodgeDur = 0;
+  /** the swapped-in gun: seconds of spray left, cooldown, and the fire-rate accumulator */
+  gunT = 0; gunCd = 0; gunAcc = 0;
   gotHit = 0; combo = 0; comboT = 0; comboPop = 0; comboDmg = 0; rankPop = 0;
   healCap = 0; jumps = 0; airDash = true; stall = 3; jumpHold = false; chainP = 0; chainK = 0; juggle = 0; bounced = false; wallBounced = false; slam = false; falling = false; tagCd = 0; assistCd = 0;
   parryT = 0; parryCd = 0; glow = 0; aura = 0;
@@ -253,6 +255,7 @@ export class Match {
     if (f.falling) { this.physics(f, o, dt); return; }
     if (f.ai && ctrl) this.think(f, o, dt);
     if (ctrl && this.phase === "fight") this.formGain(f, 2.6 * dt);
+    if (f.tr.gun) this.gunTick(f, dt);
     if (f.chase && f.grounded && f.state !== "dash") f.chase = false;
     if (f.free && f.gotHit >= 5) this.comboEnd(o, f);
     if (f.free) { f.otg = 0; f.gotHit = 0; f.juggle = 0; f.bounced = false; f.wallBounced = false; f.slam = false; f.ki = Math.min(100, f.ki + 7 * dt); }
@@ -678,6 +681,30 @@ export class Match {
     if (v.hp <= 0 && this.phase === "fight") this.knockout(v, f, dir);
   }
   /** Damage and time fill the form gauge; each form after the first fills it slower. */
+  private gunUp(f: Fighter): boolean {
+    const g = f.tr.gun!;
+    if (this.phase !== "fight" || f.hp <= 0 || f.gunT > 0) return false;
+    if (f.gunCd > 0) { this.popup(f.x, f.y - 66, `${g.name} ${Math.ceil(f.gunCd)}s`, "#9a8fb5"); return false; }
+    f.gunT = g.dur; f.gunAcc = 0; this.sfx("charge"); this.popup(f.x, f.y - 66, g.name + "!", g.col === "#3a3a46" ? "#c9c3d9" : g.col);
+    return false; // not a move: she keeps walking, jumping and fighting while it sprays
+  }
+  /** Full auto while the timer runs: a round every 1/rate s out of the muzzle, scattered a little, held fire while hit. */
+  private gunTick(f: Fighter, dt: number) {
+    if (f.gunCd > 0 && f.gunT <= 0) f.gunCd -= dt;
+    if (f.gunT <= 0) return;
+    const g = f.tr.gun!;
+    f.gunT -= dt;
+    if (f.gunT <= 0) { f.gunCd = g.cd; return; }
+    if (f.state === "hit" || f.state === "air" || f.state === "ko" || f.state === "ult") return;
+    f.gunAcc += dt;
+    const fy = f.y - 30 - (f.state === "block" ? -4 : 0);
+    while (f.gunAcc >= 1 / g.rate) {
+      f.gunAcc -= 1 / g.rate;
+      this.projs.push({ owner: f, x: f.x + f.face * (10 + g.len), y: fy, vx: f.face * g.sp, vy: (Math.random() - .5) * g.spread, dmg: g.dmg, r: 1.5, shape: "bullet", life: .9, pierce: false, homing: false, heavy: false, hit: false, t: 0, ult: false });
+      this.fxs.push({ kind: "star", x: f.x + f.face * (12 + g.len), y: fy, t: 0, max: .06, a: 0, c: "#fff3a0", r: 3 });
+      if (Math.random() < .35) this.sfx("hit");
+    }
+  }
   private formGain(f: Fighter, amt: number) {
     if (!f.nx || f.formG >= 100) return;
     f.formG = Math.min(100, f.formG + amt / (1 + f.formTier * .2));
@@ -686,6 +713,8 @@ export class Match {
   /** The form key with a full gauge: the next form, its moves, a refill of ki and a little life. Works mid-combo too. */
   private transform(f: Fighter, o: Fighter): boolean {
     f.inp.buf.form = 0;
+    // gunners: the form key pulls the gun, unless the form gauge is full (then it transforms as usual)
+    if (f.tr.gun && !(f.nx && f.formG >= 100)) return this.gunUp(f);
     if (this.phase !== "fight" || !f.nx || f.formG < 100 || f.hp <= 0) return false;
     const nx = f.nx, frac = f.hp / f.maxHp, comboing = o.state === "hit" || o.state === "air";
     f.setChar(nx); f.maxHp = Math.round(nx.hp * f.tr.hpMul); f.hp = Math.min(f.maxHp, f.maxHp * frac + f.maxHp * .08); f.ghost = f.hp;
@@ -1491,6 +1520,7 @@ export class Match {
     else if (rot) { g.translate(x, y - 4); g.scale(f.face, 1); g.rotate(-rot * Math.PI / 2); g.translate(0, 4); }
     else { g.translate(x, y); g.scale(f.face, 1); }
     g.drawImage(frame, -OX, -OY);
+    if (f.gunT > 0 && f.tr.gun && !spin && !rot && f.state !== "ko") this.drawGun(g, f.tr.gun, f.state === "block" ? 4 : 0, Math.floor(this.clock * 30) % 2);
     if (f.flash > 0) { g.globalAlpha = .85; g.drawImage(silhouette(frame, f.flashCol), -OX, -OY); }
     else if (f.stopT > 0) { g.globalAlpha = .55; g.drawImage(silhouette(frame, "#8a8ab0"), -OX, -OY); }
     else if (f.glow > 0) { g.globalAlpha = f.glow * 1.6; g.drawImage(silhouette(frame, "#aef4ff"), -OX, -OY); }
@@ -1498,6 +1528,21 @@ export class Match {
     else if (f.counterT > 0) { g.globalAlpha = .3 + .25 * Math.sin(this.clock * 40); g.drawImage(silhouette(frame, "#aef4ff"), -OX, -OY); }
     else if (f.dot) { g.globalAlpha = f.dot.eff === "freeze" ? .4 : .18 + .12 * Math.sin(this.clock * 20); g.drawImage(silhouette(frame, DOT_COL[f.dot.eff] ?? "#fff"), -OX, -OY); }
     g.restore(); g.globalAlpha = 1;
+  }
+
+  /** The swapped-in gun, held at the chest, pointing forward (the fighter's own facing is already applied).
+   *  Pixel layout of a short AK-pattern carbine: wood handguard and grip, dark receiver, curved magazine, muzzle. */
+  private drawGun(g: CanvasRenderingContext2D, gun: Gun, dy: number, kick: number) {
+    const x = 6 - kick, y = -31 + dy, L = gun.len, dark = "#1c1a24", metal = "#4a4858", hi = "#8f8aa3", wood = gun.col;
+    const px = (cx: number, cy: number, w: number, h: number, c: string) => { g.fillStyle = c; g.fillRect(x + cx, y + cy, w, h); };
+    px(-1, -1, L + 5, 5, dark);                  // outline
+    px(0, 0, 7, 3, metal); px(0, 0, 7, 1, hi);   // receiver
+    px(7, 0, L - 7, 2, wood); px(7, 0, L - 7, 1, "#ffffff22"); // handguard
+    px(L, 0, 4, 1, metal); px(L + 4, 0, 1, 1, dark); // barrel and muzzle
+    px(1, 3, 2, 3, wood); px(1, 6, 2, 1, dark);   // pistol grip
+    px(4, 3, 3, 2, metal); px(5, 5, 3, 2, metal); px(6, 7, 2, 1, metal); // curved magazine
+    px(-3, 0, 3, 2, metal); px(-3, 0, 3, 1, hi);   // folded brace
+    if (kick) { g.fillStyle = "#fff3a0"; g.fillRect(x + L + 5, y - 1, 2, 3); g.fillStyle = "#ffffff"; g.fillRect(x + L + 5, y, 1, 1); }
   }
 
   private envCol() {

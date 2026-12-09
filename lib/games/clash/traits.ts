@@ -25,13 +25,22 @@ const REVIVE: Record<string, [number, number, string]> = {
 /** Speedsters: their own clock runs this much faster (movement, swings, recovery), each hit does less. */
 const QUICK: Record<string, number> = {
   sonic: 2.4, killuagodspeedthunderboltmode: 2.4, zenitsugodspeed: 2.4, minatoninetailschakramode: 2.2, minato: 2, leviodmgearcombat: 2,
-  zenitsuthunderbreathing: 1.8, shinobuinsectbreathing: 1.8, killua: 1.6, levi: 1.7,
+  zenitsuthunderbreathing: 1.8, llenn: 1.5, shinobuinsectbreathing: 1.8, killua: 1.6, levi: 1.7,
 };
 
 /** Fighters who are weak on purpose: [damage, life]. Subaru can still sting a little. */
 const WEAK: Record<string, [number, number]> = { Subaru: [.6, .7], Reigen: [.7, .85], Kazuma: [.8, .9] };
 
-export interface Traits { quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null }
+/** A gun swapped in with the form key: sprays for `dur` seconds (rounds a second, damage a round, muzzle speed,
+ *  spread in px/s), then `cd` seconds before it can come out again. With a full form gauge the key still transforms. */
+export interface Gun { name: string; dur: number; rate: number; dmg: number; sp: number; spread: number; cd: number; col: string; len: number }
+const GUNS: Record<string, Gun> = {
+  Sinon: { name: "DRACO", dur: 5, rate: 11, dmg: 1.6, sp: 470, spread: 40, cd: 7, col: "#8a6a4a", len: 14 },
+  LLENN: { name: "P-CHAN", dur: 5, rate: 15, dmg: 1.15, sp: 430, spread: 55, cd: 6, col: "#ff8fc8", len: 11 },
+  Pitohui: { name: "KTR-09", dur: 5, rate: 9, dmg: 2.1, sp: 500, spread: 30, cd: 8, col: "#3a3a46", len: 16 },
+};
+
+export interface Traits { quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null }
 
 export function traits(ch: Char): Traits {
   const q = QUICK[ch.slug ?? ""] ?? 1, w = WEAK[ch.name] ?? [1, 1];
@@ -40,7 +49,7 @@ export function traits(ch: Char): Traits {
   const ahead = target && ch.id !== undefined && (target.id ?? 0) > ch.id ? target : null;
   // more bars for tougher fighters: 4 to 6. Speedsters are glass, so 4.
   const bars = q > 1 ? 4 : ch.hp >= 107 ? 6 : ch.hp >= 100 ? 5 : 4;
-  return { quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null };
+  return { quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null };
 }
 
 /** Layer colours from the last bar up: red last, then orange, yellow, green, blue, violet. */
