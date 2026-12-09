@@ -674,6 +674,8 @@ def aim_frame(sheets, sp, kit):
     att = sheets[key[0]]["att"].get(key[1:3])
     if not att or not att.get("hand"): return fr
     hx, hy = f(att["hand"])
+    # the palm-strike frame throws its blast ahead of the hand: nothing of the body is past the lead hand, so clear it
+    fa = np.asarray(fr).copy(); fa[:, int(hx) + 3:, 3] = 0; fr = Image.fromarray(fa, "RGBA")
     rifle = gear.sniper(36)
     # the fore-end sits about 58% along the rifle (stock left, muzzle right), its underside at the hand
     ax, ay = rifle.width * .58, rifle.height - 3
