@@ -6,7 +6,7 @@ import { SKINS, packStage, nextForm, type Char, type PackProp } from "./roster";
 import { traits, BAR_COLS, type Traits, type Gun } from "./traits";
 import { SNIPER } from "./gearSprites";
 import { drawCutscene } from "./cutscenes";
-import { sheetFrame, cellFor, cutinArt, stageArt, propArt, preload, drawAnim, frameAt, animLen, drawFxSprite, FX_ROW } from "./assets";
+import { sheetFrame, cellFor, cutinArt, stageArt, propArt, preload, drawAnim, frameAt, animLen, drawFxSprite, FX_ROW, hasCell, CELL } from "./assets";
 import { text, textC, textW } from "./font";
 import { blastMove, kickMove, punchMove, specialMove, ultMove, throwMove, packMoves, ultDamage, NORMALS, type Move, type Ev, type Shape } from "./moves";
 import { keyName, type Settings } from "./settings";
@@ -1289,6 +1289,8 @@ export class Match {
   private frameOf(f: Fighter, win = false): HTMLCanvasElement {
     const st = win ? "win" : this.poseState(f), p = this.poseP(f), t = f.state === "run" ? f.t * 1.7 : f.t;
     if (f.ch.slug) {
+      // aiming the rifle: the baked frame of her holding it if the sheet has one, else the arms-forward pose
+      if (f.aimT > 0) return sheetFrame(f.ch.slug, hasCell(f.ch.slug, CELL.aim) ? CELL.aim : CELL.kiFire) ?? empty();
       let s = st; const n = f.move?.name;
       if (f.state === "dodge" && f.dashV * f.face > 0) s = "roll";
       else if ((f.state === "punch" || f.state === "kick") && !f.grounded && n !== "dive kick" && n !== "spike") s = f.state === "punch" ? "airpunch" : "airkick";
@@ -1555,7 +1557,7 @@ export class Match {
     else if (rot) { g.translate(x, y - 4); g.scale(f.face, 1); g.rotate(-rot * Math.PI / 2); g.translate(0, 4); }
     else { g.translate(x, y); g.scale(f.face, 1); }
     g.drawImage(frame, -OX, -OY);
-    if (f.aimT > 0) this.drawSniper(g);
+    if (f.aimT > 0 && !hasCell(f.ch.slug, CELL.aim)) this.drawSniper(g);
     else if (f.gunT > 0 && f.tr.gun && !spin && !rot && f.state !== "ko") this.drawGun(g, f.tr.gun, f.state === "block" ? 4 : 0, Math.floor(this.clock * 30) % 2);
     if (f.flash > 0) { g.globalAlpha = .85; g.drawImage(silhouette(frame, f.flashCol), -OX, -OY); }
     else if (f.stopT > 0) { g.globalAlpha = .55; g.drawImage(silhouette(frame, "#8a8ab0"), -OX, -OY); }

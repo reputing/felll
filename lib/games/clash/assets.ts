@@ -25,6 +25,8 @@ export const COLS = 8, ROWS = 6;
 export const CELL = {
   idle: 0, walk: 4, back: 8, jumpUp: 12, jumpDown: 13, block: 14, crouch: 15, punch: 16, kick: 19, uppercut: 22, sweep: 23,
   kiCharge: 24, kiFire: 25, specialWind: 26, specialGo: 27, ultWind: 28, ultGo: 29, throwGrab: 30, throwToss: 31,
+  /** row 7, only on rebuilt sheets: the aimed-rifle frame (see hasCell) */
+  aim: 48,
   parry: 32, dash: 33, rollA: 34, rollB: 35, blink: 36, hit: 37, airHit: 38, down: 39, getUp: 40, koFall: 41, koLie: 42, winA: 43, winB: 44, airPunch: 45, airKick: 46, dive: 47,
 } as const;
 
@@ -42,6 +44,11 @@ export function sheetFrame(slug: string | undefined, cell: number): HTMLCanvasEl
     cells.set(k, c);
   }
   return c;
+}
+/** Whether a fighter's sheet has this cell: the aim row exists only on sheets the kitbash rebuilt. */
+export function hasCell(slug: string | undefined, cell: number): boolean {
+  const sheet = slug ? img(`f/${slug}/sheet.png`) : null;
+  return !!sheet && sheet.naturalHeight >= (Math.floor(cell / COLS) + 1) * FH;
 }
 /** Starts loading everything a fighter needs in a match, so the ultimate and entrance are ready when they play. */
 export function preload(slug: string | undefined) {

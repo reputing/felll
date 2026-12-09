@@ -171,11 +171,61 @@ def icons():
             rgba = np.dstack([px, np.where(keep, 255, 0)]).astype(np.uint8)
             bb = Image.fromarray(rgba, "RGBA").getbbox()
             if bb: _icons[i] = Image.fromarray(rgba, "RGBA").crop(bb)
+    # forms the icon pack missed: a stand-in made from a look-alike's icon, hair recoloured to this form's own
+    # hair (measured off its pack sprite), so it matches the rest of the drawn heads
+    slugs0 = [f["s"] for f in ROSTER["forms"]]
+    for slug, donor in STAND_IN.items():
+        if slug in slugs0 and donor in slugs0 and slugs0.index(donor) in _icons and slugs0.index(slug) not in _icons:
+            d_ = _icons[slugs0.index(donor)]
+            same = ROSTER["forms"][slugs0.index(slug)]["c"] == ROSTER["forms"][slugs0.index(donor)]["c"]
+            # another form of the same character already has the right hair: its icon as is
+            _icons[slugs0.index(slug)] = d_ if same else recolour_hair(d_, STAND_HAIR.get(slug) or pack_hair(slug), STAND_SKIN.get(slug))
     # fighters added after the pack (LLENN, Pitohui): their heads are art/clash/icons/extra/<slug>.png
     ex = os.path.join(d, "extra"); slugs = [f["s"] for f in ROSTER["forms"]]
     for f in sorted(os.listdir(ex)) if os.path.isdir(ex) else []:
         if f[:-4] in slugs: _icons[slugs.index(f[:-4])] = Image.open(os.path.join(ex, f)).convert("RGBA")
     return _icons
+
+
+STAND_IN = {"madarasixpathsmadara": "madara", "erzaheavenswheelarmor": "erza", "yunospiritofzephyr": "yuno",
+            "reiayanamiplugsuit": "rukiashikai", "reiayanamiunitzerozero": "rukiashikai", "cinnamon": "chocola", "coconut": "vanilla",
+            "whis": "gojosixeyesopen", "ayakurogane": "mikasa", "maravoss": "yorforgercivilian", "rikavale": "nami", "imanireed": "rukiashikai",
+            "poppybell": "sakura", "reinawren": "asuna", "minaquill": "kagome", "irisrowan": "emilia"}
+STAND_SKIN = {"whis": (150, 170, 220)}
+# where the pack sprite's top is not hair (a helmet, a hood), the canon colour
+STAND_HAIR = {"reiayanamiplugsuit": (150, 190, 230), "reiayanamiunitzerozero": (150, 190, 230), "whis": (235, 235, 245)}
+
+
+def pack_hair(slug):
+    """The hair colour on a form's pack sprite: the commonest non-outline, non-skin colour in the top fifth of its idle pose."""
+    a = np.asarray(pack_sheet(slug).crop((0, 0, 64, 72)))
+    bb = Image.fromarray(a).getbbox() or (0, 0, 64, 72)
+    top = a[bb[1]:bb[1] + max(3, (bb[3] - bb[1]) // 5)]
+    px = top[top[..., 3] > 0][:, :3].astype(int)
+    h, l, s = hls(px[None]); h, l, s = h[0], l[0], s[0]
+    keep = (l > .12) & ~((h >= 5) & (h <= 40) & (l > .6) & (s > .2) & (s < .85))
+    px = px[keep] if keep.sum() > 4 else px
+    q = px // 24; k = q[:, 0] * 4096 + q[:, 1] * 64 + q[:, 2]
+    u, c = np.unique(k, return_counts=True)
+    return tuple(int(v) for v in px[k == u[c.argmax()]].mean(0))
+
+
+def recolour_hair(icon, hair, skin=None):
+    """An icon with its hair (the opaque pixels that are not face skin, eye whites or outline) moved to `hair`'s hue,
+    saturation and lightness, keeping each pixel's shading offset; with `skin`, the face takes that tone too."""
+    a = np.asarray(icon).astype(np.float32).copy()
+    sk = np.array(face_colour(icon), np.float32)
+    h, l, s = hls(a.astype(np.uint8))
+    face = np.abs(a[..., :3] - sk).sum(-1) < 100
+    hairm = (a[..., 3] > 0) & ~face & (l > .1) & (l < .9)
+    th, tl, ts = colorsys.rgb_to_hls(*(np.array(hair) / 255))
+    lm = float(np.median(l[hairm])) if hairm.any() else .5
+    ll = np.clip(tl + (l - lm) * .9, .06, .92)
+    a[hairm, :3] = hls_to_rgb(th, ll[hairm], ts) * 255
+    if skin:
+        sh_, _, ss_ = colorsys.rgb_to_hls(*(np.array(skin) / 255)); fm = face & (a[..., 3] > 0)
+        a[fm, :3] = hls_to_rgb(sh_, np.clip(l[fm], .25, .9), ss_) * 255
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
 
 
 def pack_sheet(slug):
@@ -469,6 +519,12 @@ LONG_SKIRT = {"Rukia": (30, 30, 40), "Yor Forger": (30, 30, 40), "Artoria": (40,
               "Kurapika": (236, 236, 244), "Kenshin": (236, 236, 244), "Fern": None, "Frieren": (236, 236, 244), "Rei Ayanami": None}
 
 
+# maids: white pinafore apron (from the photo; their drawn heads already wear the headdress); samurai and kimono women: an obi sash
+MAID = {"Rem": (40, 40, 70), "Chocola": None, "Vanilla": None, "Azuki": None, "Maple": None, "Cinnamon": None, "Coconut": None}
+OBI = {"Nezuko": (200, 70, 70), "Shinobu": (120, 70, 150), "Rukia": (236, 236, 244), "Yor Forger": (150, 30, 50), "Mikasa": (150, 30, 40),
+       "Kagome": None, "Tatsumaki": None, "Aya Kurogane": (180, 40, 60), "Mara Voss": (60, 60, 90), "Pitohui": (150, 40, 70), "Frieren": None}
+
+
 def gear_for(i, pal, sword, slug):
     name = ROSTER["chars"][ROSTER["forms"][i]["c"]]["n"]
     col = lambda v: tuple(pal[1]) if v == "o1" else tuple(pal[2]) if v == "o2" else v
@@ -478,6 +534,8 @@ def gear_for(i, pal, sword, slug):
     if SKIRT.get(name): kit["skirt"] = col(SKIRT[name])
     if LONG_SKIRT.get(name): kit["long"] = col(LONG_SKIRT[name])
     if sword: kit["sword"] = slug.startswith(("ichigo", "asta", "sung", "kirito"))
+    if name in MAID: kit["apron"] = (244, 244, 250)
+    if OBI.get(name): kit["obi"] = col(OBI[name])
     return kit
 
 
@@ -497,7 +555,7 @@ def landmarks(cell, head):
     bl = [b for b in blobs(skin) if len(b) >= 40 and np.mean([y for y, _ in b]) < feet[1] - (feet[1] - neck[1]) * .3]
     if bl:
         hb = max(bl, key=lambda b: np.mean([x for _, x in b])); hy, hx = np.mean(hb, 0); hand = (hx, hy)
-    return {"neck": neck, "waist": waist, "feet": feet, "hand": hand, "cx": (xs.min() + xs.max()) / 2, "cy": (ys.min() + ys.max()) / 2}
+    return {"top": ((hx0 + hx1) / 2, hy0), "hw": (hx1 - hx0, 0), "neck": neck, "waist": waist, "feet": feet, "hand": hand, "cx": (xs.min() + xs.max()) / 2, "cy": (ys.min() + ys.max()) / 2}
 
 
 def xform(sheets, spec):
@@ -564,6 +622,31 @@ def dress(fr, sheets, sp, kit):
             hh = max(5, round((feet[1] - waist[1]) * frac))
             spr, anc = gear.cloth("skirt", hh, float(np.clip(lean, -30, 30)), kit[k_], width=max(6, round(bw * wmul)))
             paste_at(front, spr, anc, (waist[0], waist[1] - 1))
+    if "apron" in kit and standing:
+        # bib from the chest, skirt to mid-thigh, a little narrower than the hips
+        row = np.asarray(fr)[int(np.clip(waist[1] + 1, 0, fr.height - 1)), :, 3] > 0
+        bw = float(np.clip(row.sum() if row.any() else 12, 9, 16))
+        top = neck[1] + (waist[1] - neck[1]) * .3
+        hh = max(8, round((feet[1] - top) * .55))
+        spr, anc = gear.cloth("apron", hh, float(np.clip(lean, -25, 25)), kit["apron"], width=max(6, round(bw * .85)))
+        paste_at(front, spr, anc, (waist[0] + 1, top))
+    if "obi" in kit and standing:
+        # the sash: a band round the waist and a bow at the back, as pixels in a three-step ramp of its colour
+        ramp = gear.hue_ramp(kit["obi"], 4, spread=.5)
+        a = np.asarray(fr); row = a[int(np.clip(waist[1], 0, fr.height - 1)), :, 3] > 0
+        x = int(np.clip(waist[0], 0, fr.width - 1)); l = r = x
+        while l > 0 and row[l - 1]: l -= 1
+        while r < fr.width - 1 and row[r + 1]: r += 1
+        if row[x] and r - l < 24:
+            ob = np.asarray(front).copy(); y = int(waist[1]) - 2
+            for yy in range(y, y + 4):
+                if 0 <= yy < fr.height:
+                    ob[yy, l:r + 1] = (*ramp[2 if yy == y else 0 if yy == y + 3 else 1], 255)
+            # the bow: two loops off the back of the band
+            for dx, dy in ((-1, -1), (-2, -2), (-3, -1), (-2, 0), (-1, 1), (-2, 2), (-3, 3), (-2, 4)):
+                xx, yy = l + dx, y + 1 + dy
+                if 0 <= xx < fr.width and 0 <= yy < fr.height: ob[yy, xx] = (*ramp[1 if dy < 1 else 0], 255)
+            front = Image.fromarray(ob, "RGBA")
     if "sword" in kit and att.get("hand"):
         hx, hy = P["hand"]
         # forward-and-up when the hand reaches ahead of the body, raised overhead otherwise
@@ -574,6 +657,34 @@ def dress(fr, sheets, sp, kit):
         paste_at(front, spr, anc, (hx, hy))
     back.alpha_composite(fr); back.alpha_composite(front)
     return back
+
+
+SNIPERS = {"Pitohui", "Sinon"}
+
+
+def aim_frame(sheets, sp, kit):
+    """The arms-forward pose with the pixel M24 in the hands: the fore-end in the lead hand, stock back at the
+    shoulder, the rifle level at the hands' height so it reads as shouldered and aimed."""
+    fr = cb.frame(sheets, sp)
+    if fr is None: return None
+    # no ki in a rifle pose: whatever glow the palm-strike frame carried goes
+    fa = np.asarray(fr).copy(); fa[(fa[..., 3] > 0) & ~cb.body_mask(fr), 3] = 0; fr = Image.fromarray(fa, "RGBA")
+    fr = dress(fr, sheets, sp, kit)
+    f, rot, key = xform(sheets, sp)
+    att = sheets[key[0]]["att"].get(key[1:3])
+    if not att or not att.get("hand"): return fr
+    hx, hy = f(att["hand"])
+    rifle = gear.sniper(36)
+    # the fore-end sits about 58% along the rifle (stock left, muzzle right), its underside at the hand
+    ax, ay = rifle.width * .58, rifle.height - 3
+    out = fr.copy(); paste_at(out, rifle, (ax, ay), (hx, hy))
+    # the lead hand closes over the fore-end: put the hand's own pixels back on top of the rifle
+    a, o = np.asarray(fr), np.asarray(out).copy()
+    hand = np.zeros(a.shape[:2], bool); x0, y0 = int(hx) - 3, int(hy) - 3
+    hand[max(0, y0):y0 + 7, max(0, x0):x0 + 7] = True
+    skin = hand & (a[..., 3] > 0) & (classes(a) == 3)
+    o[skin] = a[skin]
+    return Image.fromarray(o, "RGBA")
 
 
 def build(i):
@@ -620,7 +731,8 @@ def build(i):
     kit = gear_for(i, pal, sword, slug)
     mp = dict(cb.DEFAULT_MAP); mp.update(json.load(open(os.path.join(cb.BODY, TEMPLATE, "map.json"))))
     if strip: mp.update(NO_KI_MAP)
-    out = Image.new("RGBA", (cb.FW * 8, cb.FH * 6))
+    # seven rows: the pack's six, plus row 7 for extra frames (48: the aimed rifle)
+    out = Image.new("RGBA", (cb.FW * 8, cb.FH * 7))
     for name, spec in mp.items():
         for j, sp in enumerate(spec if isinstance(spec, list) else [spec]):
             fr = cb.frame(mine, sp)
@@ -628,12 +740,33 @@ def build(i):
             fr = dress(fr, mine, sp, kit)
             c = cb.CELLS[name] + j
             out.paste(fr, ((c % 8) * cb.FW, (c // 8) * cb.FH))
+    if ROSTER["chars"][ROSTER["forms"][i]["c"]]["n"] in SNIPERS:
+        sp = mp["kiFire"] if isinstance(mp["kiFire"], str) else mp["kiFire"][0]
+        fr = aim_frame(mine, sp, kit)
+        if fr: out.paste(fr, ((48 % 8) * cb.FW, (48 // 8) * cb.FH))
     out.save(os.path.join(ROOT, "public/clash/f", slug, "sheet.png"), optimize=True)
     print(slug)
     return True
 
 
+def atlas():
+    """Put the stand-in and added heads into the select screen's icon atlas (public/clash/icons.png), next to the
+    pack's own, and list them in icons.json."""
+    pub = os.path.join(ROOT, "public/clash")
+    meta = json.load(open(os.path.join(pub, "icons.json"))); S, C = meta["size"], meta["cols"]
+    have = set(meta["have"]); n = len(ROSTER["forms"])
+    old = Image.open(os.path.join(pub, "icons.png")).convert("RGBA")
+    at = Image.new("RGBA", (C * S, -(-n // C) * S)); at.paste(old, (0, 0))
+    for i, im in icons().items():
+        if i in have or i >= n: continue
+        at.paste(ci.shrink(np.asarray(im), S), ((i % C) * S, (i // C) * S)); have.add(i)
+    at.save(os.path.join(pub, "icons.png"), optimize=True)
+    json.dump({"size": S, "cols": C, "have": sorted(have)}, open(os.path.join(pub, "icons.json"), "w"))
+    print(f"atlas: {len(have)} of {n} forms")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["atlas"]: atlas(); sys.exit()
     forms = ROSTER["forms"]
     slugs = [f["s"] for f in forms]
     want = sys.argv[1:]

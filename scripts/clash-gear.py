@@ -108,7 +108,10 @@ def cut():
     # M24 rifle side-on, stock left, muzzle right, on white
     r = cutout(Image.open(os.path.join(REF, "sniper.jpg")).convert("RGB"), 60)
     r.save(os.path.join(SRC, "sniper.png"))
-    for n in ("blade", "hilt", "cape", "skirt", "sniper"):
+    # a pinafore apron laid flat (bib, straps, skirt) on white: the maid apron
+    a = cutout(Image.open(os.path.join(REF, "apron.jpg")).convert("RGB"), 50)
+    a.save(os.path.join(SRC, "apron.png"))
+    for n in ("blade", "hilt", "cape", "skirt", "sniper", "apron"):
         print(n, Image.open(os.path.join(SRC, n + ".png")).size)
 
 
