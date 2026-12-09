@@ -174,41 +174,50 @@ Sheet block-21. 11 heads, in this order (leave the last cells empty magenta):
 
 ---
 
-## 2. Body sheets (one image per form, 347 in all)
+## 2. Body sheets (two images per form)
 
-One image per form keeps every pose of that form consistent. Paste this once at the start of a chat:
+The Goku sheets are the style to match: `art/clash/body/gokubase/a.webp` .. `d.webp`. Attach one or two of them
+at the start of the chat as the style reference. Each form needs TWO 4x4 sheets, A and B, in the pose
+order below; `scripts/clash-body.py` cuts them apart by that order, so the order matters more than anything.
+
+Paste this once at the start of a chat (with the Goku sheets attached):
 
 ```
-You are making full-body sprite sheets for a 2D pixel-art anime fighting game. Every sheet must match the
-attached head icon for that character EXACTLY (same face, hair, colours, outline weight, shading style), and
-the body must be in the same pixel-art style: chunky dark outline, soft cel shading, limited palette, crisp
-pixels, no blur, no anti-aliasing glow. Proportions: about 5 heads tall, athletic, a game sprite, not chibi.
+You are making full-body sprite sheets for a 2D pixel-art anime fighting game. Match the attached Goku
+sheets EXACTLY in style: same pixel size, same chunky dark outline, same cel shading and highlights, same
+proportions (about 4 heads tall, big expressive head, athletic), same energy-effect style. Every character must
+also match their attached head icon (face, hair, colours).
 
 Layout rules (very important, a program cuts these apart):
-- Square image, flat pure magenta #FF00FF background, no gradient, no floor, no shadow, no text, no grid lines.
-- A 4x4 grid of 16 equal cells. One pose per cell, the whole body inside its cell with a small margin.
-- The character faces RIGHT in every cell.
-- Same scale in every cell: the character is the same height in every standing pose.
-- Feet on the same baseline near the bottom of each cell (except the jump and knocked-down poses).
-- Effects (ki, fire, lightning, weapons) only where the pose says, and kept inside the cell.
+- 3:2 landscape image, plain white or transparent background, no floor, no shadow, no text, no grid lines.
+- A 4x4 grid of 16 equal cells. One pose per cell, the whole body inside its cell with a margin.
+  Effects must not cross into the next cell.
+- The character faces RIGHT in every cell, at the same size in every cell, feet near the bottom of the cell.
 
-The 16 poses, left to right, top to bottom:
-1 idle (fighting stance)          2 idle, breathing (slightly lower)   3 walk, left foot forward   4 walk, right foot forward
-5 jump (knees tucked, in the air) 6 guard (arms crossed in front)      7 punch (arm fully extended) 8 kick (high kick, leg extended)
-9 uppercut (fist raised high)     10 energy blast (palms forward, glowing shot leaving the hands)
-11 signature special move pose    12 ultimate move pose (biggest, most dramatic, with its signature effect)
-13 hit (recoiling backwards, pained) 14 knocked down (lying on the ground)  15 dash (leaning far forward, low)  16 victory pose
+Sheet A (left to right, top to bottom):
+ 1 idle fighting stance      2 walking forward, mid step    3 stepping back, body turned   4 crouching low
+ 5 jumping up, knee raised   6 falling, legs tucked          7 guard, arms crossed in front  8 dashing forward, low
+ 9 punch wind-up             10 punch fully extended          11 high kick, leg extended      12 low sweep kick
+13 rising uppercut / launcher 14 aerial kick                  15 flying punch                 16 diving down attack
+
+Sheet B:
+ 1 charging energy at the hip 2 firing an energy shot          3 special move wind-up          4 special move release
+ 5 ultimate wind-up           6 ultimate release (big signature effect, kept in the cell)
+ 7 grabbing forward           8 throwing
+ 9 deflecting / parry         10 afterimage teleport blur      11 hit, recoiling backwards     12 knocked down, lying on back
+13 getting up, one knee       14 victory pose                  15 second victory pose          16 powering up with aura
 ```
 
 Then for each form send:
 
 ```
-Next sheet: <NAME> from <SERIES>, form: <FORM>. Their special move is <SPECIAL>, their ultimate is <ULTIMATE>.
-Attached: their head icon. Use the outfit this form wears in the anime. Same 16-pose layout.
+Next: <NAME> from <SERIES>, form: <FORM>. Special move: <SPECIAL>. Ultimate: <ULTIMATE>.
+Attached: their head icon. Outfit as in this form in the anime. Make sheet A, then sheet B, same layout as above.
 ```
 
-Attach that form's head icon each time (crop it from the icon sheet, or attach the whole sheet and say which
-cell it is). Save each result as `<slug>.png` using the slug in the list below.
+Save them as `art/clash/body/<slug>/a.png` and `art/clash/body/<slug>/b.png` (slug from the list below), then
+`python3 scripts/clash-body.py <slug>`. A sheet that came out in another order can still be used: give it a
+`map.json` in that folder like `gokubase/map.json`.
 
 | # | slug | character | series | form | special | ultimate |
 |---|---|---|---|---|---|---|

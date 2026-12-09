@@ -32,14 +32,18 @@ CELLS = {
   "airPunch": 45, "airKick": 46, "dive": 47,
 }
 # Multi-frame cells list one source per frame ("+1" nudges a frame 1px down for a breathing bob).
+# The pose order PROMPTS.md asks for: sheet a = movement and normals, sheet b = specials,
+# reactions and wins (row, col). A sheet drawn in another order gets a map.json instead,
+# like gokubase, whose sheets came before this order existed.
 DEFAULT_MAP = {
-  "idle": ["d00", "d00+1", "d00+1", "d00"], "walk": ["b02", "d00", "b02", "d00+1"], "back": ["b03", "d00", "b03", "d00+1"],
-  "jumpUp": "b21", "jumpDown": "a11", "block": "d20", "crouch": "c32", "punch": ["b10", "d11", "d11"],
-  "kick": ["b21", "d12", "d12"], "uppercut": "c23", "sweep": "d22", "kiCharge": "b10", "kiFire": "b11",
-  "specialWind": "d02", "specialGo": "d13", "ultWind": "c02", "ultGo": "c03", "throwGrab": "c12", "throwToss": "a23",
-  "parry": "c21", "dash": "d10", "rollA": "a11", "rollB": "a11@180", "blink": "a31", "hit": "d32", "airHit": "d32@35",
-  "down": "d32@85", "getUp": "c32", "koFall": "d32@55", "koLie": "d32@90", "winA": "d33", "winB": "d33+1",
-  "airPunch": "a21", "airKick": "d23", "dive": "a12",
+  "idle": ["a00", "a00+1", "a00+1", "a00"], "walk": ["a01", "a00", "a01", "a00+1"], "back": ["a02", "a00", "a02", "a00+1"],
+  "crouch": "a03", "jumpUp": "a10", "jumpDown": "a11", "block": "a12", "dash": "a13",
+  "punch": ["a20", "a21", "a21"], "kick": ["a20", "a22", "a22"], "sweep": "a23",
+  "uppercut": "a30", "airKick": "a31", "airPunch": "a32", "dive": "a33",
+  "kiCharge": "b00", "kiFire": "b01", "specialWind": "b02", "specialGo": "b03",
+  "ultWind": "b10", "ultGo": "b11", "throwGrab": "b12", "throwToss": "b13",
+  "parry": "b20", "blink": "b21", "hit": "b22", "airHit": "b22@35", "koFall": "b22@55", "down": "b23", "koLie": "b23",
+  "getUp": "b30", "winA": "b31", "winB": "b32", "rollA": "a11", "rollB": "a11@180",
 }
 
 

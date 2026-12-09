@@ -1,0 +1,60 @@
+{
+ "idle": [
+  "d00",
+  "d00+1",
+  "d00+1",
+  "d00"
+ ],
+ "walk": [
+  "b02",
+  "d00",
+  "b02",
+  "d00+1"
+ ],
+ "back": [
+  "b03",
+  "d00",
+  "b03",
+  "d00+1"
+ ],
+ "jumpUp": "b21",
+ "jumpDown": "a11",
+ "block": "d20",
+ "crouch": "c32",
+ "punch": [
+  "b10",
+  "d11",
+  "d11"
+ ],
+ "kick": [
+  "b21",
+  "d12",
+  "d12"
+ ],
+ "uppercut": "c23",
+ "sweep": "d22",
+ "kiCharge": "b10",
+ "kiFire": "b11",
+ "specialWind": "d02",
+ "specialGo": "d13",
+ "ultWind": "c02",
+ "ultGo": "c03",
+ "throwGrab": "c12",
+ "throwToss": "a23",
+ "parry": "c21",
+ "dash": "d10",
+ "rollA": "a11",
+ "rollB": "a11@180",
+ "blink": "a31",
+ "hit": "d32",
+ "airHit": "d32@35",
+ "down": "d32@85",
+ "getUp": "c32",
+ "koFall": "d32@55",
+ "koLie": "d32@90",
+ "winA": "d33",
+ "winB": "d33+1",
+ "airPunch": "a21",
+ "airKick": "d23",
+ "dive": "a12"
+}
