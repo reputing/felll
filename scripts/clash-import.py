@@ -76,6 +76,10 @@ def main():
             dst = os.path.join(OUT, "f", slug)
             save(down(Image.open(os.path.join(src, "sheet.png"))), os.path.join(dst, "sheet.png"))
             save(down(Image.open(os.path.join(src, "cut-in.png"))), os.path.join(dst, "cutin.png"))
+            # eight-frame strips, one row per normal-attack route (combat_animation.rows names them)
+            ca = d.get("combat_animation")
+            if ca and os.path.exists(os.path.join(src, "attacks.png")):
+                save(down(Image.open(os.path.join(src, "attacks.png"))), os.path.join(dst, "atk.png"))
             ug, un, uc = grid(os.path.join(src, "ultimate.png"))
             save(ug, os.path.join(dst, "ult.png"))
             eg, en, ec = grid(os.path.join(src, "entrance.png"))
@@ -91,15 +95,23 @@ def main():
                 "u": {"n": un, "c": uc, "ms": ua["frame_ms"], "imp": ua.get("impact_ms") or [], "rel": d.get("direction", {}).get("release_ms", 0)},
                 "e": {"n": en, "c": ec, "ms": ea["frame_ms"], "w": ea["width"], "h": ea["height"], "a": ea["anchor"]},
                 "h": {"n": hn, "c": hc, "ms": ha["frame_ms"], "t": ha.get("title", ""), "a": ha.get("action", "")},
+                **({"a": {"rows": ca["rows"], "c": ca["columns"]}} if ca else {}),
             })
         chars.append({"n": ch["name"], "src": ch["series"], "forms": idx})
         print(f"{ci + 1}/{len(roster)} {ch['name']}", flush=True)
 
+    # fighters added on our side (art/clash/extra-forms.json: LLENN, Pitohui), after the pack's own; their art is
+    # built by scripts/clash-kitbash.py, not imported
+    extra = os.path.join(os.path.dirname(__file__), "..", "art", "clash", "extra-forms.json")
+    for e in json.load(open(extra)) if os.path.exists(extra) else []:
+        e = dict(e); ch = e.pop("char"); e["c"] = len(chars)
+        chars.append({"n": ch["n"], "src": ch["src"], "forms": [len(forms)]}); forms.append(e)
     # one atlas of every portrait, in form order
     cols = 20
     atlas = Image.new("RGBA", (28 * cols, 28 * ((len(forms) + cols - 1) // cols)))
     for i, f in enumerate(forms):
-        atlas.paste(down(Image.open(os.path.join(PACK, "fighters", f["s"], "portrait.png"))), ((i % cols) * 28, (i // cols) * 28))
+        pp = os.path.join(PACK, "fighters", f["s"], "portrait.png")
+        if os.path.exists(pp): atlas.paste(down(Image.open(pp)), ((i % cols) * 28, (i // cols) * 28))
     save(atlas, os.path.join(OUT, "portraits.png"))
 
     stages = json.load(open(os.path.join(PACK, "stages.json")))

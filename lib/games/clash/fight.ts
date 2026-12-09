@@ -4,9 +4,8 @@ import { GROUND, SW, SH, getStage, fighterFrame, poseFor, portrait, silhouette, 
 import { hsl, css } from "./gfx-core";
 import { SKINS, packStage, nextForm, type Char, type PackProp } from "./roster";
 import { traits, BAR_COLS, type Traits, type Gun } from "./traits";
-import { SNIPER } from "./gearSprites";
 import { drawCutscene } from "./cutscenes";
-import { sheetFrame, cellFor, cutinArt, stageArt, propArt, preload, drawAnim, frameAt, animLen, drawFxSprite, FX_ROW, hasCell, CELL } from "./assets";
+import { sheetFrame, cellFor, cutinArt, stageArt, propArt, preload, drawAnim, frameAt, animLen, drawFxSprite, FX_ROW, hasCell, CELL, atkFrame } from "./assets";
 import { text, textC, textW } from "./font";
 import { blastMove, kickMove, punchMove, specialMove, ultMove, throwMove, packMoves, ultDamage, NORMALS, type Move, type Ev, type Shape } from "./moves";
 import { keyName, type Settings } from "./settings";
@@ -36,6 +35,13 @@ const shrink = (v: number, d: number) => (Math.abs(v) <= d ? 0 : v - Math.sign(v
 interface Hit { dmg: number; kb: number; stun: number; hs?: number; heavy?: boolean; launch?: number; unb?: boolean; chip?: number; drain?: number; throw?: boolean; ht?: "high" | "mid" | "low"; slam?: boolean; kd?: boolean; noScale?: boolean; trade?: boolean }
 interface AI { think: number; dir: -1 | 0 | 1; block: number; seen: number; jumpWait: number; chain: number; mash: number }
 type HitEv = Extract<Ev, { k: "hit" }>;
+
+/** Which attack-strip row each normal plays (the pack's rows: the four chain hits, then forward, down, back, air). */
+const ATK_ROW = new Map<Move, number>([
+  [NORMALS.p1, 0], [NORMALS.p2, 1], [NORMALS.p3, 2], [NORMALS.p4, 3], [NORMALS.k1, 1], [NORMALS.k2, 2], [NORMALS.k3, 3],
+  [NORMALS.smash, 4], [NORMALS.lunge, 4], [NORMALS.up, 5], [NORMALS.sweep, 5],
+  [NORMALS.airp, 7], [NORMALS.airk, 7], [NORMALS.spike, 7], [NORMALS.dive, 7],
+]);
 
 class Fighter {
   x = 0; y = GROUND; vx = 0; vy = 0; face: 1 | -1 = 1;
@@ -1291,6 +1297,9 @@ export class Match {
     if (f.ch.slug) {
       // aiming the rifle: the baked frame of her holding it if the sheet has one, else the arms-forward pose
       if (f.aimT > 0) return sheetFrame(f.ch.slug, hasCell(f.ch.slug, CELL.aim) ? CELL.aim : CELL.kiFire) ?? empty();
+      // normals play their eight-frame strip when the fighter has one
+      const row = f.move && (f.state === "punch" || f.state === "kick") ? ATK_ROW.get(f.move) : undefined;
+      if (row !== undefined) { const a = atkFrame(f.ch.slug, row, Math.min(7, Math.floor(f.t / f.move!.dur * 8))); if (a) return a; }
       let s = st; const n = f.move?.name;
       if (f.state === "dodge" && f.dashV * f.face > 0) s = "roll";
       else if ((f.state === "punch" || f.state === "kick") && !f.grounded && n !== "dive kick" && n !== "spike") s = f.state === "punch" ? "airpunch" : "airkick";
@@ -1557,8 +1566,7 @@ export class Match {
     else if (rot) { g.translate(x, y - 4); g.scale(f.face, 1); g.rotate(-rot * Math.PI / 2); g.translate(0, 4); }
     else { g.translate(x, y); g.scale(f.face, 1); }
     g.drawImage(frame, -OX, -OY);
-    if (f.aimT > 0 && !hasCell(f.ch.slug, CELL.aim)) this.drawSniper(g);
-    else if (f.gunT > 0 && f.tr.gun && !spin && !rot && f.state !== "ko") this.drawGun(g, f.tr.gun, f.state === "block" ? 4 : 0, Math.floor(this.clock * 30) % 2);
+    if (f.gunT > 0 && f.aimT <= 0 && f.tr.gun && !spin && !rot && f.state !== "ko") this.drawGun(g, f.tr.gun, f.state === "block" ? 4 : 0, Math.floor(this.clock * 30) % 2);
     if (f.flash > 0) { g.globalAlpha = .85; g.drawImage(silhouette(frame, f.flashCol), -OX, -OY); }
     else if (f.stopT > 0) { g.globalAlpha = .55; g.drawImage(silhouette(frame, "#8a8ab0"), -OX, -OY); }
     else if (f.glow > 0) { g.globalAlpha = f.glow * 1.6; g.drawImage(silhouette(frame, "#aef4ff"), -OX, -OY); }
@@ -1583,17 +1591,6 @@ export class Match {
     if (kick) { g.fillStyle = "#fff3a0"; g.fillRect(x + L + 5, y - 1, 2, 3); g.fillStyle = "#ffffff"; g.fillRect(x + L + 5, y, 1, 1); }
   }
 
-  private sniperImg: HTMLCanvasElement | null = null;
-  /** Pitohui's M24, pixelized from a photo (gearSprites.ts), shouldered at eye level. */
-  private drawSniper(g: CanvasRenderingContext2D) {
-    if (!this.sniperImg) {
-      const c = document.createElement("canvas"); c.width = SNIPER.rows[0].length; c.height = SNIPER.rows.length;
-      const x = c.getContext("2d")!;
-      SNIPER.rows.forEach((row, yy) => { for (let i = 0; i < row.length; i++) if (row[i] !== ".") { x.fillStyle = SNIPER.pal[row.charCodeAt(i) - 97]; x.fillRect(i, yy, 1, 1); } });
-      this.sniperImg = c;
-    }
-    g.drawImage(this.sniperImg, -4, -38);
-  }
   /** The red laser from the muzzle to the target's chest, a little jitter, a dot that pulses faster as the shot nears. */
   private drawLaser(g: CanvasRenderingContext2D, f: Fighter, v: Fighter) {
     const x0 = Math.round(f.x + f.face * 33), y0 = Math.round(f.y - 34), x1 = Math.round(v.x + Math.sin(this.clock * 9) * 1.2), y1 = Math.round(v.y - 32 + Math.cos(this.clock * 7) * 1.2);

@@ -45,6 +45,21 @@ export function sheetFrame(slug: string | undefined, cell: number): HTMLCanvasEl
   }
   return c;
 }
+/** One frame of a fighter's attack strips (f/<slug>/atk.png: eight 64x72 frames a row, one row per normal-attack
+ *  route), or null if the fighter has none or it is still loading. Same anchor as the sheet. */
+export function atkFrame(slug: string | undefined, row: number, col: number): HTMLCanvasElement | null {
+  if (!slug) return null;
+  const sheet = img(`f/${slug}/atk.png`);
+  if (!sheet || (row + 1) * FH > sheet.naturalHeight) return null;
+  const k = slug + "@" + row + "," + col;
+  let c = cells.get(k);
+  if (!c) {
+    c = document.createElement("canvas"); c.width = FW; c.height = FH;
+    c.getContext("2d")!.drawImage(sheet, col * FW, row * FH, FW, FH, 0, 0, FW, FH);
+    cells.set(k, c);
+  }
+  return c;
+}
 /** Whether a fighter's sheet has this cell: the aim row exists only on sheets the kitbash rebuilt. */
 export function hasCell(slug: string | undefined, cell: number): boolean {
   const sheet = slug ? img(`f/${slug}/sheet.png`) : null;
@@ -53,7 +68,7 @@ export function hasCell(slug: string | undefined, cell: number): boolean {
 /** Starts loading everything a fighter needs in a match, so the ultimate and entrance are ready when they play. */
 export function preload(slug: string | undefined) {
   if (!slug) return;
-  for (const f of ["sheet", "cutin", "ult", "entr"]) img(`f/${slug}/${f}.png`);
+  for (const f of ["sheet", "atk", "cutin", "ult", "entr"]) img(`f/${slug}/${f}.png`);
 }
 
 const ports = new Map<number, HTMLCanvasElement>();

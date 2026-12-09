@@ -17,4 +17,4 @@ Swords are rotated the pixel-art way (RotSprite): blown up, turned, and shrunk b
 Who wears what is in the `CAPE`, `COAT`, `SKIRT` and `LONG_SKIRT` tables in `scripts/clash-kitbash.py`.
 To add gear, drop a CC0 or public-domain photo of it here, add its cut to `cut()`, and hang it in `dress()`.
 
-Pitohui's sniper is `sniper()` in clash-gear.py, written into `lib/games/clash/gearSprites.ts` as pixel rows.
+The M24 sniper (`sniper()` in clash-gear.py) was used for an aim frame before the pack gave Sinon-based fighters their own rifle frames.
