@@ -118,7 +118,7 @@ export class Match {
   timer: number; clock = 0; hitstop = 0; slow = 1; slowT = 0; shake = 0; flashA = 0; flashC = "255,255,255";
   fx: StageFx = STAGE_FX[0]; clash: { a: Fighter; b: Fighter; t: number; bar: number; dur: number; seed: number } | null = null; clashCd = 0; envT = 5;
   /** an ultimate on screen: "cut" is the cut-in flash before it (or the old drawn cutscene), "anim" the animated ultimate itself */
-  cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number } | null = null;
+  cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
   props: Prop[] = []; edgeL = EDGE_L; edgeR = EDGE_R; entrLen = 0; domain: { owner: Fighter; t: number } | null = null; crack: { x: number; y: number; t: number } | null = null;
   /** a side, -1 none yet, -2 a draw */
   roundWinner = -1; banner = ""; bannerT = 0; stage: Stage; matchWinner = -1; ended = false; sfxFlag = 0;
@@ -656,7 +656,16 @@ export class Match {
     const imp = pk.u.imp.length ? pk.u.imp.map((x) => Math.min(dur - .1, x / 1000)) : [dur * .6];
     this.beams = this.beams.filter((b) => b.owner !== o); if (this.domain?.owner === o) this.domain = null;
     o.move = null; o.active = []; o.dashT = 0; o.parryT = 0; o.counterT = 0; o.aura = 0; o.state = "hit"; o.stun = 99; o.vx = 0; o.t = 0;
-    this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg: ultDamage(pk.g.ult) * f.ch.power * f.pow * scale * (1 - o.buffDef) * o.guard, imp, next: 0 };
+    const dmg = ultDamage(pk.g.ult) * f.ch.power * f.pow * scale * (1 - o.buffDef) * o.guard;
+    // a fighter with a knockout film plays it instead, but only when this hit is certain to finish them: enough damage,
+    // and no death form or revive waiting to get them back up (a film that ends with them standing would be a lie)
+    const sure = dmg >= o.hp && !(o.tr.deathForm && !o.deathUsed) && !(o.tr.revive && o.revives > 0);
+    if (pk.ko && sure) {
+      const fd = pk.ko / 1000;
+      this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: `/clash/f/${f.ch.slug}/knockout.mp4` };
+      this.sfx("boom"); return;
+    }
+    this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg, imp, next: 0 };
     this.flashA = .8; this.flashC = "255,255,255"; this.sfx("boom");
   }
   private updateCine(dt: number) {
@@ -1451,6 +1460,8 @@ export class Match {
   draw(g: CanvasRenderingContext2D) {
     g.imageSmoothingEnabled = false;
     const sh = this.st.shake && this.shake > 0 ? this.shake : 0, ox = Math.round((rnd(2) - 1) * sh), oy = Math.round((rnd(2) - 1) * sh);
+    // the film itself is a video element the page lays over the canvas; under it the canvas just holds black
+    if (this.cine?.film) { g.fillStyle = "#000"; g.fillRect(0, 0, SW, SH); return; }
     if (this.cine?.kind === "anim") { this.drawUltAnim(g, ox, oy); return; }
     g.save(); g.translate(ox, oy);
     g.drawImage(stageArt(this.o.stage) ?? this.stage.img, 0, 0);

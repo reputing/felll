@@ -16,6 +16,8 @@ class Clash {
   settings = loadSettings(); audio = new Audio8(); input = new Input(() => this.settings);
   g: CanvasRenderingContext2D; screens: Screens | null = null; match: Match | null = null;
   paused = false; pauseSel = 0; last: { chars: Char[]; cpu: boolean[]; stage: number; teams?: Char[][] } | null = null;
+  /** the knockout film, a real video element over the canvas so it plays at full resolution, not through the 320x180 picture */
+  private film: HTMLVideoElement | null = null; private filmAt = 0;
   private raf = 0; private acc = 0; private prev = 0; private t = 0; private dead = false; private unlocked = false;
   constructor(private canvas: HTMLCanvasElement, private onFullscreen: () => void) {
     canvas.width = SW; canvas.height = SH; this.g = canvas.getContext("2d", { alpha: false })!; this.g.imageSmoothingEnabled = false;
@@ -47,6 +49,38 @@ class Clash {
       },
     });
     this.audio.playMusic(getStage(stage).music);
+    // fetch a knockout film up front if anyone in this match has one, so it starts the instant it is earned
+    const ko = [...chars, ...(teams ?? []).flat()].find((c) => c.pack?.ko);
+    if (ko) this.filmEl().src = `/clash/f/${ko.slug}/knockout.mp4`;
+  }
+  private filmEl() {
+    if (this.film) return this.film;
+    const v = this.film = document.createElement("video");
+    v.playsInline = true; v.preload = "auto"; v.hidden = true;
+    v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none;image-rendering:auto";
+    // a film that cannot play is dropped and the pixel ultimate runs in its place
+    v.onerror = () => { const c = this.match?.cine; if (c?.film) c.film = undefined; };
+    this.canvas.parentElement?.appendChild(v);
+    return v;
+  }
+  /** Show, pause and hide the film with the fight, and hold the fight's clock to the film's so the knockout lands as it ends. */
+  private syncFilm() {
+    const c = this.match?.cine, src = c?.film;
+    if (!c || !src) {
+      if (this.film && !this.film.hidden) { this.film.pause(); this.film.hidden = true; if (this.match) this.audio.playMusic(getStage(this.match.o.stage).music); }
+      return;
+    }
+    const v = this.filmEl();
+    if (v.hidden) {
+      if (!v.src.endsWith(src)) v.src = src;
+      v.hidden = false; v.currentTime = 0; v.muted = false; v.volume = Math.min(1, this.settings.master / 10); this.filmAt = performance.now();
+      this.audio.stopMusic();
+      v.play().catch(() => { v.muted = true; v.play().catch(() => { c.film = undefined; }); });
+    }
+    if (this.paused) { if (!v.paused) v.pause(); return; }
+    if (v.paused && !v.ended) v.play().catch(() => {});
+    // a slow connection stalls the film, not the fight forever: past a few seconds late the fight goes on without it
+    if (!v.ended && performance.now() - this.filmAt < (c.dur + 4) * 1000) c.t = Math.min(c.t, v.currentTime);
   }
 
   private tick() {
@@ -79,6 +113,7 @@ class Clash {
     while (this.acc >= DT && n < 6) { this.tick(); this.acc -= DT; n++; }
     if (n === 6) this.acc = 0;
     const g = this.g;
+    this.syncFilm();
     if (this.match) {
       this.match.draw(g); if (this.paused) this.drawPause(g);
     } else if (this.screens) this.screens.draw(g);
@@ -95,7 +130,7 @@ class Clash {
     const s = "ESC TO RESUME"; text(g, s, 160 - textW(s) / 2, 160, "#8a78b8", 1, "#120a22");
   }
   destroy() {
-    this.dead = true; cancelAnimationFrame(this.raf);
+    this.dead = true; cancelAnimationFrame(this.raf); this.film?.pause(); this.film?.remove();
     window.removeEventListener("keydown", this.kd); window.removeEventListener("keyup", this.ku); window.removeEventListener("blur", this.blur);
     document.removeEventListener("visibilitychange", this.vis); this.canvas.removeEventListener("pointerdown", this.pd);
     this.audio.stopMusic(); void this.audio.ctx?.close();

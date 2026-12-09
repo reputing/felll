@@ -8,7 +8,7 @@ canvas anyway, so every image is stored here at 1x, which is lossless and about 
 entrance, home scene) are flattened into a grid of frames, because browsers can draw an APNG to a canvas but not pick its frame;
 the frame timings go into roster.json. Portraits go into one atlas so the select screen is one request, not 347.
 """
-import json, os, sys
+import json, os, shutil, subprocess, sys
 from PIL import Image
 import numpy as np
 
@@ -86,6 +86,11 @@ def main():
             save(eg, os.path.join(dst, "entr.png"))
             hg, hn, hc = grid(os.path.join(src, "home-scene.png"))
             save(hg, os.path.join(dst, "home.png"))
+            # a knockout film: played unpixelated, only when the ultimate is going to finish the opponent
+            ko = 0
+            if os.path.exists(os.path.join(src, "knockout.mp4")):
+                shutil.copyfile(os.path.join(src, "knockout.mp4"), os.path.join(dst, "knockout.mp4"))
+                ko = round(float(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", os.path.join(src, "knockout.mp4")]).decode().strip()) * 1000)
             ua, ea, ha = d["ultimate_animation"], d["entrance"], d["home_scene"]
             assert ua["frames"] == un and ea["frames"] == en and ha["frames"] == hn, slug
             idx.append(len(forms))
@@ -96,6 +101,7 @@ def main():
                 "e": {"n": en, "c": ec, "ms": ea["frame_ms"], "w": ea["width"], "h": ea["height"], "a": ea["anchor"]},
                 "h": {"n": hn, "c": hc, "ms": ha["frame_ms"], "t": ha.get("title", ""), "a": ha.get("action", "")},
                 **({"a": {"rows": ca["rows"], "c": ca["columns"]}} if ca else {}),
+                **({"ko": ko} if ko else {}),
             })
         chars.append({"n": ch["name"], "src": ch["series"], "forms": idx})
         print(f"{ci + 1}/{len(roster)} {ch['name']}", flush=True)
