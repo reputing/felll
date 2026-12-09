@@ -2,11 +2,11 @@
 // Everything runs on a 320x180 logical canvas at a fixed 60 Hz step.
 import { GROUND, SW, SH, getStage, fighterFrame, poseFor, portrait, silhouette, OX, OY, type Stage } from "./gfx";
 import { hsl, css } from "./gfx-core";
-import { SKINS, type Char } from "./roster";
+import { SKINS, packStage, nextForm, type Char, type PackProp } from "./roster";
 import { drawCutscene } from "./cutscenes";
-import { hasSheet, sheetFrame, cellFor, cutinArt, stageArt, portraitArt } from "./assets";
+import { sheetFrame, cellFor, cutinArt, stageArt, propArt, preload, drawAnim, frameAt, animLen } from "./assets";
 import { text, textC, textW } from "./font";
-import { blastMove, kickMove, punchMove, specialMove, ultMove, throwMove, NORMALS, type Move, type Ev, type Shape } from "./moves";
+import { blastMove, kickMove, punchMove, specialMove, ultMove, throwMove, packMoves, ultDamage, NORMALS, type Move, type Ev, type Shape } from "./moves";
 import { keyName, type Settings } from "./settings";
 import { newInp, BUFFER, type Inp, type Input } from "./input";
 import type { Audio8 } from "./audio";
@@ -21,6 +21,9 @@ const STAGE_FX: StageFx[] = [
   { edge: "wall", tint: "#ffb0c8" }, { edge: "lava", haz: "geyser", tint: "#ff7a2a" }, { edge: "wall", ice: true, haz: "rock", tint: "#aeeaff" }, { edge: "cliff", haz: "meteor", tint: "#b49cff" },
 ];
 const rnd = (a = 1) => Math.random() * a;
+const DOT_COL: Record<string, string> = { burn: "#ff9a3a", poison: "#8ff08a", freeze: "#bfeaff", slow: "#c9b8ff" };
+let EMPTY: HTMLCanvasElement | null = null;
+const empty = () => (EMPTY ??= Object.assign(document.createElement("canvas"), { width: 64, height: 72 }));
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const shrink = (v: number, d: number) => (Math.abs(v) <= d ? 0 : v - Math.sign(v) * d);
 
@@ -37,13 +40,24 @@ class Fighter {
   gotHit = 0; combo = 0; comboT = 0; comboPop = 0; comboDmg = 0;
   healCap = 0; jumps = 0; airDash = true; stall = 3; jumpHold = false; chainP = 0; chainK = 0; juggle = 0; bounced = false; wallBounced = false; slam = false; falling = false; tagCd = 0; assistCd = 0;
   parryT = 0; parryCd = 0; glow = 0; aura = 0;
+  /** pack moves: super armour, a counter stance, a timed buff, the status effect the next hit applies, and effects on this fighter */
+  armor = 0; armorT = 0; counterT = 0; counterEv: Ev[] | null = null; buffT = 0; buffSpd = 0; buffDef = 0;
+  debuffNext: { eff: string; amt: number; s: number } | null = null; dot: { eff: string; amt: number; t: number; max: number } | null = null; floatT = 0; stopT = 0;
   tap = { left: -9, right: -9 };
   ai: AI | null = null; inp: Inp = newInp();
-  mv: { punch: Move; kick: Move; blast: Move; special: Move; ult: Move };
-  col: { b: string; l: string; d: string; w: string };
+  mv!: { punch: Move; kick: Move; blast: Move; special: Move; special2: Move; ult: Move };
+  col!: { b: string; l: string; d: string; w: string };
+  /** the form picked on the select screen; transformations last until the round ends */
+  base: Char;
   constructor(public ch: Char, public pl: 0 | 1) {
     this.maxHp = this.hp = this.ghost = Math.round(ch.hp * 1.0);
-    this.mv = { punch: punchMove, kick: kickMove, blast: blastMove(ch), special: specialMove(ch), ult: ultMove(ch) };
+    this.base = ch; this.setChar(ch);
+  }
+  /** Moves and colours for a character (also used when transforming into another form mid-fight). */
+  setChar(ch: Char) {
+    this.ch = ch;
+    const pm = packMoves(ch), sp = specialMove(ch);
+    this.mv = pm ? { punch: punchMove, kick: kickMove, ...pm } : { punch: punchMove, kick: kickMove, blast: blastMove(ch), special: sp, special2: sp, ult: ultMove(ch) };
     const c = (l: number, s = 1) => { const r = hsl(ch.elem.hue, Math.min(1, ch.elem.sat * s), l); return `rgb(${r[0]},${r[1]},${r[2]})`; };
     this.col = { b: c(.58), l: c(.8, .8), d: c(.34), w: c(.95, .3) };
   }
@@ -53,7 +67,9 @@ class Fighter {
 
 interface Proj { owner: Fighter; x: number; y: number; vx: number; vy: number; dmg: number; r: number; shape: Shape; life: number; pierce: boolean; homing: boolean; heavy: boolean; hit: boolean; t: number; ult: boolean }
 interface Beam { owner: Fighter; oy: number; len: number; h: number; d: number; dmg: number; tick: number; acc: number; t: number }
-interface Haz { kind: "pillar" | "meteor" | "bolt" | "geyser" | "rock"; owner: Fighter | null; x: number; t: number; delay: number; dmg: number; w: number; done: boolean; sx: number }
+interface Haz { kind: "pillar" | "meteor" | "bolt" | "geyser" | "rock" | "trap" | "summon"; owner: Fighter | null; x: number; t: number; delay: number; dmg: number; w: number; done: boolean; sx: number; life?: number; hits?: number; every?: number; acc?: number }
+/** A breakable piece of a pack stage. Cliff lips that break take the floor with them. */
+interface Prop { d: PackProp; hp: number; broken: boolean; shake: number }
 interface Part { x: number; y: number; vx: number; vy: number; life: number; max: number; c: string; s: number; g: number }
 interface Fx { kind: "slash" | "ring" | "star" | "text"; x: number; y: number; t: number; max: number; a: number; c: string; r?: number; s?: string }
 interface Ghost { img: HTMLCanvasElement; x: number; y: number; face: number; t: number; max: number }
@@ -66,7 +82,9 @@ export class Match {
   phase: "intro" | "fight" | "ko" | "roundend" | "done" = "intro"; pt = 0; round = 1; wins: [number, number] = [0, 0];
   timer: number; clock = 0; hitstop = 0; slow = 1; slowT = 0; shake = 0; flashA = 0; flashC = "255,255,255";
   fx: StageFx = STAGE_FX[0]; clash: { a: Fighter; b: Fighter; t: number; bar: number; dur: number; seed: number } | null = null; clashCd = 0; envT = 5;
-  cine: { f: Fighter; t: number; dur: number } | null = null; domain: { owner: Fighter; t: number } | null = null; crack: { x: number; y: number; t: number } | null = null;
+  /** an ultimate on screen: "cut" is the cut-in flash before it (or the old drawn cutscene), "anim" the animated ultimate itself */
+  cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number } | null = null;
+  props: Prop[] = []; edgeL = EDGE_L; edgeR = EDGE_R; entrLen = 0; domain: { owner: Fighter; t: number } | null = null; crack: { x: number; y: number; t: number } | null = null;
   roundWinner: -1 | 0 | 1 | 2 = -1; banner = ""; bannerT = 0; stage: Stage; matchWinner: -1 | 0 | 1 = -1; ended = false; sfxFlag = 0;
   private embers: Part[] = [];
 
@@ -75,7 +93,7 @@ export class Match {
     this.team = [teams[0].slice(0, 2).map((c) => new Fighter(c, 0)), teams[1].slice(0, 2).map((c) => new Fighter(c, 1))];
     for (let i = 0; i < 2; i++) for (const f of this.team[i]) { if (o.cpu[i]) f.ai = { think: .5, dir: 0, block: 0, seen: -1, jumpWait: 0, chain: 0, mash: 0 }; else f.inp = o.input.inp[i]; }
     this.fs = [this.team[0][0], this.team[1][0]]; this.bench = [this.team[0][1] ?? null, this.team[1][1] ?? null];
-    for (const f of this.team.flat()) { hasSheet(f.ch.name); portraitArt(f.ch.name); cutinArt(f.ch.name); } stageArt(o.stage);
+    for (const f of this.team.flat()) { preload(f.ch.slug); for (let c = nextForm(f.ch); c; c = nextForm(c)) preload(c.slug); } stageArt(o.stage);
     this.stage = getStage(o.stage); this.fx = STAGE_FX[o.stage] ?? STAGE_FX[0]; this.timer = o.settings.time || 99;
     for (let i = 0; i < 40; i++) this.embers.push({ x: rnd(SW), y: rnd(SH), vx: (rnd() - .5) * 8, vy: -4 - rnd(10), life: rnd(5), max: 5, c: "", s: 1, g: 0 });
     this.resetRound();
@@ -89,15 +107,22 @@ export class Match {
     this.pendingTag = [0, 0];
     const [a, b] = this.fs;
     for (const f of this.team.flat()) {
+      if (f.ch !== f.base) { f.setChar(f.base); f.maxHp = Math.round(f.base.hp); }
       f.x = f.pl === 0 ? 100 : 220; f.y = GROUND; f.vx = f.vy = 0; f.face = f.pl === 0 ? 1 : -1; f.hp = f.ghost = f.maxHp; f.ki = 100; f.state = "idle"; f.t = 0; f.move = null; f.active = [];
       f.stun = 0; f.inv = 0; f.flash = 0; f.dashT = 0; f.gotHit = 0; f.combo = 0; f.comboT = 0; f.parryT = 0; f.parryCd = 0; f.aura = 0; f.glow = 0;
       f.jumps = 0; f.airDash = true; f.stall = 3; f.chainP = f.chainK = 0; f.juggle = 0; f.bounced = f.wallBounced = f.slam = f.falling = false; f.comboDmg = 0; f.tagCd = f.assistCd = 0;
+      f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null;
     }
+    // the arena is rebuilt every round; the first round opens with both fighters' entrances
+    const ps = packStage(this.o.stage);
+    this.props = ps ? ps.objects.map((d) => ({ d, hp: d.hp, broken: false, shake: 0 })) : [];
+    this.edgeL = EDGE_L; this.edgeR = EDGE_R;
+    this.entrLen = this.round === 1 ? Math.min(3.2, Math.max(0, ...this.fs.map((f) => (f.ch.pack ? animLen(f.ch.pack.e.ms) / 1000 : 0)))) : 0;
     this.clash = null; this.clashCd = 0; this.envT = 4 + rnd(3);
     void a; void b;
     this.projs = []; this.beams = []; this.haz = []; this.fxs = []; this.ghosts = []; this.domain = null; this.crack = null; this.cine = null;
     this.phase = "intro"; this.pt = 0; this.timer = this.st.time || 99; this.roundWinner = -1; this.slow = 1; this.slowT = 0; this.sfxFlag = 0;
-    this.banner = `ROUND ${this.round}`; this.bannerT = 0;
+    this.banner = this.entrLen ? "" : `ROUND ${this.round}`; this.bannerT = 0;
   }
 
   // ---------------------------------------------------------------- update ------------------------------------------------
@@ -106,7 +131,7 @@ export class Match {
     this.updateParts(dt);
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 14);
     if (this.flashA > 0) this.flashA = Math.max(0, this.flashA - dt * 2.2);
-    if (this.cine) { this.cine.t += dt; if (this.cine.t >= this.cine.dur) { this.cine = null; this.flashA = .7; this.shake = Math.max(this.shake, 2); this.sfx("boom"); } return; }
+    if (this.cine) { this.updateCine(dt); return; }
     if (this.clash) { this.updateClash(dt); return; }
     if (this.hitstop > 0) { this.hitstop -= dt; return; }
     if (this.slowT > 0) { this.slowT -= dt; this.slow = .35; } else this.slow = 1;
@@ -114,14 +139,15 @@ export class Match {
     this.pt += dt; this.bannerT += dt;
 
     if (this.phase === "intro") {
-      if (this.sfxFlag === 0) { this.sfxFlag = 1; this.sfx("round"); }
-      if (this.pt > 1.3 && this.sfxFlag === 1) { this.sfxFlag = 2; this.sfx("fight"); this.banner = "FIGHT!"; this.bannerT = 0; }
-      if (this.pt > 1.95) { this.phase = "fight"; this.pt = 0; }
+      const t0 = this.entrLen;
+      if (this.pt >= t0 && this.sfxFlag === 0) { this.sfxFlag = 1; this.sfx("round"); this.banner = `ROUND ${this.round}`; this.bannerT = 0; }
+      if (this.pt > t0 + 1.3 && this.sfxFlag === 1) { this.sfxFlag = 2; this.sfx("fight"); this.banner = "FIGHT!"; this.bannerT = 0; }
+      if (this.pt > t0 + 1.95) { this.phase = "fight"; this.pt = 0; }
     }
     const ctrl = this.phase === "fight";
     for (const f of this.fs) this.step(f, this.other(f), sdt, ctrl);
     this.pushApart();
-    this.updateProjs(sdt); this.updateBeams(sdt); this.updateHaz(sdt); this.spawnEnv(sdt);
+    this.updateProjs(sdt); this.updateBeams(sdt); this.updateHaz(sdt); this.spawnEnv(sdt); this.updateProps(sdt);
     this.clashCd = Math.max(0, this.clashCd - dt);
     for (let i = 0 as 0 | 1; i < 2; i = (i + 1) as 0 | 1) {
       const bn = this.bench[i];
@@ -167,6 +193,11 @@ export class Match {
     f.t += dt; f.inv = Math.max(0, f.inv - dt); f.flash = Math.max(0, f.flash - dt); f.parryT = Math.max(0, f.parryT - dt);
     f.parryCd = Math.max(0, f.parryCd - dt); f.comboT -= dt; f.comboPop = Math.max(0, f.comboPop - dt); f.glow = Math.max(0, f.glow - dt); f.aura = Math.max(0, f.aura - dt);
     f.tagCd = Math.max(0, f.tagCd - dt); f.assistCd = Math.max(0, f.assistCd - dt);
+    f.armorT = Math.max(0, f.armorT - dt); f.counterT = Math.max(0, f.counterT - dt); f.floatT = Math.max(0, f.floatT - dt);
+    if (f.buffT > 0) { f.buffT -= dt; if (f.buffT <= 0) f.buffSpd = f.buffDef = 0; }
+    if (f.dot) this.tickDot(f, o, dt);
+    // stopped time: frozen mid-air, mid-swing, whatever they were doing
+    if (f.stopT > 0) { f.stopT -= dt; return; }
     if (f.falling) { this.physics(f, o, dt); return; }
     if (f.ai && ctrl) this.think(f, o, dt);
     if (f.free) { f.gotHit = 0; f.juggle = 0; f.bounced = false; f.wallBounced = false; f.slam = false; f.ki = Math.min(100, f.ki + 7 * dt); }
@@ -209,16 +240,16 @@ export class Match {
     if (f.grounded) f.face = o.x >= f.x ? 1 : -1;
     // parry: guard the instant before the hit lands
     if (f.grounded && (I.edge.down || I.edge[away]) && f.parryCd <= 0) { f.parryT = .13; f.parryCd = .5; }
-    if (I.buf.tag > 0 && this.tag(f, o)) return;
+    if (I.buf.tag > 0 && (this.tag(f, o) || this.transform(f))) return;
     if (I.edge.dodge && this.dodge(f, o)) return;
     if (this.dashTap(f)) return;
     if (this.tryAttack(f, o, false)) return;
-    const sp = 74 * f.ch.speed, A = 1500 * dt * (this.fx.ice ? .09 : 1);
+    const sp = 74 * this.spd(f), A = 1500 * dt * (this.fx.ice ? .09 : 1);
     if (f.grounded) {
       if (I.buf.up > 0) { I.buf.up = 0; this.jumpUp(f, false); return; }
       let target = 0;
       if (I.held.down) this.setSt(f, "block");
-      else if (f.state === "run" && I.held[toward]) target = f.face * 170 * f.ch.speed;
+      else if (f.state === "run" && I.held[toward]) target = f.face * 170 * this.spd(f);
       else if (I.held[away] && !I.held[toward]) { this.setSt(f, "back"); target = -f.face * sp * .72; }
       else if (I.held[toward] && !I.held[away]) { this.setSt(f, "walk"); target = f.face * sp; }
       else this.setSt(f, "idle");
@@ -233,9 +264,19 @@ export class Match {
     }
   }
   private setSt(f: Fighter, s: St) { if (f.state !== s) { f.state = s; f.t = 0; } }
+  /** Walking speed with buffs and slows applied. */
+  private spd(f: Fighter) { return f.ch.speed * (1 + f.buffSpd) * (f.dot && (f.dot.eff === "slow" || f.dot.eff === "freeze") ? .6 : 1); }
+  /** Burn and poison chip away, freeze and slow cut speed. Status damage never finishes anyone off. */
+  private tickDot(f: Fighter, o: Fighter, dt: number) {
+    const d = f.dot!; d.t += dt;
+    if ((d.eff === "burn" || d.eff === "poison") && this.phase === "fight" && f.hp > 1) { f.hp = Math.max(1, f.hp - d.amt / d.max * dt); f.ghost = Math.max(f.ghost, f.hp); }
+    if (Math.random() < .5) this.parts.push({ x: f.x + (rnd() - .5) * 18, y: f.y - rnd(46), vx: 0, vy: d.eff === "freeze" ? 10 : -40, life: .35, max: .35, c: DOT_COL[d.eff] ?? "#fff", s: 1, g: 0 });
+    if (d.t >= d.max) f.dot = null;
+    void o;
+  }
 
   private jumpUp(f: Fighter, high: boolean) {
-    const I = f.inp, sp = 74 * f.ch.speed;
+    const I = f.inp, sp = 74 * this.spd(f);
     f.vy = high ? -345 : -312; f.y = GROUND - 1; f.vx = I.held.right ? sp : I.held.left ? -sp : f.vx * .4; f.jumpHold = !high;
     this.setSt(f, "jump"); this.sfx("jump"); this.dust(f.x, GROUND, 5);
   }
@@ -294,8 +335,8 @@ export class Match {
     this.burst(f.x, f.y - 24, 20, "#aef4ff", 170); this.ring(f.x, f.y - 24, "#aef4ff", 34); this.popup(f.x, f.y - 60, "BREAKER!", "#aef4ff");
     this.sfx("select"); this.sfx("slash"); this.hitstop = Math.max(this.hitstop, 5 / 60); this.flashA = Math.max(this.flashA, .2); this.flashC = "150,235,255"; this.ghost(f);
   }
-  private minX() { return this.fx.edge === "cliff" || this.fx.edge === "lava" ? EDGE_L : WALL_L; }
-  private maxX() { return this.fx.edge === "cliff" || this.fx.edge === "lava" ? EDGE_R : WALL_R; }
+  private minX() { return this.fx.edge === "cliff" || this.fx.edge === "lava" ? this.edgeL : WALL_L; }
+  private maxX() { return this.fx.edge === "cliff" || this.fx.edge === "lava" ? this.edgeR : WALL_R; }
 
   /** What a held-over move can turn into once it has connected: jump cancel, double-jump, dash cancel, blink or air-dash cancel. */
   private comboOptions(f: Fighter, o: Fighter): boolean {
@@ -323,7 +364,11 @@ export class Match {
     const I = f.inp;
     if (I.buf.punch > 0 && I.buf.kick > 0 && !cancel && f.grounded && Math.abs(o.x - f.x) < 34 && f.state !== "dash") { I.buf.punch = I.buf.kick = 0; return this.start(f, throwMove, 0); }
     if (I.buf.ult > 0) { I.buf.ult = 0; if (f.meter >= 100 && f.grounded && f.state !== "ult") { this.startUlt(f); return true; } }
-    if (I.buf.special > 0) { I.buf.special = 0; if (f.grounded && f.ki >= f.mv.special.cost) return this.start(f, f.mv.special, f.mv.special.cost); }
+    if (I.buf.special > 0) {
+      // special 1, or special 2 with DOWN or BACK held. Some second specials work in the air.
+      I.buf.special = 0; const alt = I.held.down || I.held[f.face === 1 ? "left" : "right"], m = alt ? f.mv.special2 : f.mv.special;
+      if ((f.grounded || m.air) && f.ki >= m.cost) return this.start(f, m, m.cost);
+    }
     if (I.buf.blast > 0) { I.buf.blast = 0; if (f.ki >= f.mv.blast.cost) return this.start(f, f.mv.blast, f.mv.blast.cost); }
     if (I.buf.kick > 0) { I.buf.kick = 0; return this.start(f, this.normal(f, "k", cancel), 0); }
     if (I.buf.punch > 0) { I.buf.punch = 0; return this.start(f, this.normal(f, "p", cancel), 0); }
@@ -339,7 +384,8 @@ export class Match {
   }
   private startUlt(f: Fighter) {
     f.meter = 0; this.start(f, f.mv.ult, 0); f.inv = 99; f.vx = 0;
-    this.cine = { f, t: 0, dur: f.ch.ultKind === "fist" ? 2.2 : 1.9 }; this.sfx("ult");
+    // pack fighters flash their cut-in, then throw the opening; the animated ultimate only plays if the opening lands
+    this.cine = f.ch.pack ? { f, t: 0, dur: .8, kind: "cut" } : { f, t: 0, dur: f.ch.ultKind === "fist" ? 2.2 : 1.9 }; this.sfx("ult");
     for (let i = 0; i < 24; i++) this.parts.push({ x: f.x + (rnd() - .5) * 20, y: f.y - rnd(50), vx: (rnd() - .5) * 140, vy: -rnd(90), life: .6, max: .6, c: f.col.l, s: 2, g: 0 });
   }
   private endMove(f: Fighter) {
@@ -457,11 +503,119 @@ export class Match {
         else if (e.what === "domain") { this.domain = { owner: f, t: 0 }; this.sfx("boom"); }
         else if (e.what === "dimoff") this.domain = null;
         break;
+      case "counter": f.counterT = e.w; f.counterEv = e.then; break;
+      case "armor": f.armor = e.hits; f.armorT = e.s; this.sfx("charge"); break;
+      case "buff":
+        f.buffT = e.s; if (e.stat === "speed") f.buffSpd = Math.min(.5, e.amt); else f.buffDef = Math.min(.5, e.amt);
+        this.ring(f.x, f.y - 26, f.col.l, 26); this.sfx("charge"); break;
+      case "debuff": f.debuffNext = { eff: e.eff, amt: e.amt, s: e.s }; break;
+      case "trap": { const x = e.seal ? clamp(f.x + f.face * 34, this.minX(), this.maxX()) : o.x; this.haz.push({ kind: "trap", owner: f, x, t: 0, delay: .3, dmg: e.dmg, w: 26, done: false, sx: 0, life: e.s + .3 }); this.sfx("charge"); break; }
+      case "summon": this.haz.push({ kind: "summon", owner: f, x: clamp(f.x + f.face * 20, this.minX(), this.maxX()), t: 0, delay: .2, dmg: e.dmg, w: 22, done: false, sx: f.face, life: e.s + .5, hits: e.hits, every: e.s / e.hits, acc: 0 }); this.sfx("charge"); break;
+      case "float": if (Math.abs(o.x - f.x) < 150 && this.strike(f, o, { dmg: 3, kb: 20, stun: .3, hs: 4, launch: 190, unb: true }) === "hit") { o.floatT = e.s; this.popup(o.x, o.y - 62, "FLOAT!", f.col.l); } break;
+      case "tstop":
+        if (o.inv <= 0 && o.state !== "ko" && !o.falling && this.phase === "fight") { o.stopT = e.s; this.flashA = Math.max(this.flashA, .3); this.flashC = "200,200,255"; this.popup(o.x, o.y - 62, "TIME STOP!", "#c9b8ff"); this.sfx("ult"); }
+        break;
+      case "inv": f.inv = Math.max(f.inv, e.s); break;
+      case "ultgo": this.ultGo(f, o, e.reach); break;
+    }
+  }
+
+  /** The ultimate's opening lands, is guarded, or misses. If it lands the world stops for the fighter's animated ultimate. */
+  private ultGo(f: Fighter, o: Fighter, reach: Extract<Ev, { k: "ultgo" }>["reach"]) {
+    const pk = f.ch.pack; f.inv = 0;
+    if (!pk) return;
+    const dx = (o.x - f.x) * f.face, dy = Math.abs(o.y - f.y);
+    const inReach = reach === "line" ? dx > -8 && dy < 44 : reach === "rush" ? dx > -12 && dx < 64 && dy < 50 : reach === "area" ? Math.abs(o.x - f.x) < 120 && dy < 70 : true;
+    if (!inReach || o.inv > 0 || o.state === "ko" || o.falling || this.phase !== "fight") {
+      this.popup(f.x + f.face * 20, f.y - 62, "MISSED", "#c9b8ff"); this.ring(f.x + f.face * 30, f.y - 26, f.col.l, 40); this.burst(f.x + f.face * 30, f.y - 26, 18, f.col.l, 200); this.sfx("blast");
+      return;
+    }
+    if (o.grounded && (o.state === "block" || o.state === "back")) { this.strike(f, o, { dmg: ultDamage(pk.g.ult), kb: 230, stun: .5, heavy: true, chip: .2, hs: 8 }); this.popup(o.x, o.y - 62, "GUARDED", "#9fe8ff"); return; }
+    const scale = Math.max(.55, 1 - o.gotHit * .05), ms = pk.u.ms, dur = animLen(ms) / 1000;
+    const imp = pk.u.imp.length ? pk.u.imp.map((x) => Math.min(dur - .1, x / 1000)) : [dur * .6];
+    this.beams = this.beams.filter((b) => b.owner !== o); if (this.domain?.owner === o) this.domain = null;
+    o.move = null; o.active = []; o.dashT = 0; o.parryT = 0; o.counterT = 0; o.aura = 0; o.state = "hit"; o.stun = 99; o.vx = 0; o.t = 0;
+    this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg: ultDamage(pk.g.ult) * f.ch.power * scale * (1 - o.buffDef), imp, next: 0 };
+    this.flashA = .8; this.flashC = "255,255,255"; this.sfx("boom");
+  }
+  private updateCine(dt: number) {
+    const c = this.cine!; c.t += dt;
+    if (c.kind === "anim") {
+      while (c.next! < c.imp!.length && c.t >= c.imp![c.next!]) { c.next!++; this.ultImpact(c, c.next === c.imp!.length); }
+      if (c.t >= c.dur) this.endUlt(c);
+      return;
+    }
+    if (c.t < c.dur) return;
+    this.cine = null;
+    if (c.kind === "form") { this.flashA = .6; this.shake = Math.max(this.shake, 3); this.sfx("boom"); this.burst(c.f.x, c.f.y - 26, 30, c.f.col.l, 220); this.ring(c.f.x, c.f.y - 26, c.f.col.l, 44); }
+    else { this.flashA = .7; this.shake = Math.max(this.shake, 2); this.sfx("boom"); }
+  }
+  /** One hit of the animated ultimate: its share of the damage, but nobody is finished off until the last one. */
+  private ultImpact(c: NonNullable<Match["cine"]>, last: boolean) {
+    const f = c.f, v = c.v!, share = c.dmg! / c.imp!.length;
+    if (v.gotHit === 0) f.comboDmg = 0;
+    v.hp = last ? Math.max(0, v.hp - share) : Math.max(1, v.hp - share); f.comboDmg += share; v.gotHit++; f.combo = v.gotHit; f.comboT = 2.2; f.comboPop = .12;
+    v.meter = Math.min(100, v.meter + share * .5);
+    this.flashA = Math.max(this.flashA, .55); this.flashC = "255,255,255"; this.shake = Math.max(this.shake, 4); this.sfx("heavy"); if (last) this.sfx("boom");
+  }
+  private endUlt(c: NonNullable<Match["cine"]>) {
+    this.cine = null;
+    const f = c.f, v = c.v!, dir: 1 | -1 = v.x >= f.x ? 1 : -1;
+    while (c.next! < c.imp!.length) { c.next!++; this.ultImpact(c, c.next === c.imp!.length); }
+    this.endMove(f); f.inv = .25;
+    v.stun = 0; v.state = "air"; v.y = Math.min(v.y, GROUND - 1); v.vy = -240; v.vx = dir * 210; v.slam = false; v.juggle = Math.max(v.juggle, 6); v.t = 0;
+    // the hit lands in the arena too: anything breakable near it takes the blow, and the heaviest ultimates can take a cliff edge with them
+    const si = f.ch.pack?.g.ult.stage_impact, rad = (si?.radius ?? 40) + 16;
+    for (const p of this.props) if (Math.abs(p.d.x + p.d.width / 2 - v.x) < rad + p.d.width / 2) this.damageProp(p, si?.force ?? 30, f, !!si?.allowCollapse);
+    this.flashA = .8; this.flashC = "255,255,255"; this.shake = Math.max(this.shake, 5); this.hitstop = Math.max(this.hitstop, 8 / 60);
+    this.burst(v.x, v.y - 26, 30, f.col.l, 240); this.ring(v.x, v.y - 26, "#fff", 46);
+    if (v.hp <= 0 && this.phase === "fight") this.knockout(v, f, dir);
+  }
+  /** One-on-one, the tag key spends half a super bar to transform into the character's next form (until the round ends). */
+  private transform(f: Fighter): boolean {
+    if (this.team[f.pl].length > 1 || this.phase !== "fight" || !f.grounded || f.meter < 50) return false;
+    const nx = nextForm(f.ch);
+    if (!nx) return false;
+    f.inp.buf.tag = 0; f.meter -= 50;
+    const frac = f.hp / f.maxHp;
+    f.setChar(nx); f.maxHp = Math.round(nx.hp); f.hp = Math.min(f.maxHp, f.maxHp * frac + 6); f.ghost = f.hp;
+    this.cancelMove(f); f.state = "idle"; f.t = 0; f.vx = 0; f.inv = .3; f.ki = Math.min(100, f.ki + 25); f.aura = .8;
+    this.cine = { f, t: 0, dur: 1.0, kind: "form" }; this.sfx("ult"); this.flashA = .45; this.flashC = "255,255,255";
+    this.popup(f.x, f.y - 66, (nx.form ?? "").toUpperCase().slice(0, 22) + "!", f.col.l);
+    return true;
+  }
+
+  // ---------------------------------------------------------------- stage props -------------------------------------------
+  private inProp(p: Prop, x: number, y: number, r: number) { const d = p.d; return x + r > d.x && x - r < d.x + d.width && y + r > d.y && y - r < d.y + d.height; }
+  private updateProps(dt: number) {
+    if (!this.props.length) return;
+    for (const p of this.props) p.shake = Math.max(0, p.shake - dt);
+    // a fighter flung into a prop smashes into it; shots crash into whatever is in their way
+    for (const f of this.fs) {
+      if (!(f.state === "air" || f.state === "hit" || f.falling) || Math.abs(f.vx) < 110) continue;
+      for (const p of this.props) if (!p.broken && !p.d.collapse && this.inProp(p, f.x, f.y - 20, 8)) { this.damageProp(p, 10 + Math.abs(f.vx) / 40, this.other(f), false); f.vx *= .6; }
+    }
+    for (const q of this.projs) if (q.life > 0) for (const p of this.props) if (!p.broken && !p.d.collapse && this.inProp(p, q.x, q.y, q.r)) { this.damageProp(p, q.dmg, q.owner, false); if (!q.pierce) q.life = -1; }
+  }
+  /** Damage a prop (more from its weak element). Cliff lips only give way to an ultimate, and take the floor with them. */
+  private damageProp(p: Prop, dmg: number, by: Fighter | null, collapse: boolean) {
+    if (p.broken || (p.d.collapse && !collapse)) return;
+    p.hp -= dmg * (by && by.ch.elem.id === p.d.weakness ? 1.35 : 1); p.shake = .15;
+    if (p.hp > 0) return;
+    p.broken = true;
+    const d = p.d, cx = d.x + d.width / 2, cy = d.y + d.height / 2;
+    for (let i = 0; i < 26; i++) this.parts.push({ x: cx + (rnd() - .5) * d.width, y: cy + (rnd() - .5) * d.height, vx: (rnd() - .5) * 160, vy: -rnd(160), life: .7 + rnd(.5), max: 1.2, c: d.debrisColors[i % d.debrisColors.length] ?? "#888", s: 1 + (i % 2), g: 420 });
+    this.sfx("heavy"); this.shake = Math.max(this.shake, 3); this.dust(cx, GROUND, 8);
+    if (d.collapse && this.fx.edge !== "wall") {
+      const [c0, c1] = d.collapse;
+      if (c0 <= this.edgeL + 2) this.edgeL = Math.max(this.edgeL, c1 + 1); else if (c1 >= this.edgeR - 2) this.edgeR = Math.min(this.edgeR, c0 - 1);
+      this.popup(cx, GROUND - 40, "THE EDGE BROKE!", "#ff9f5c");
+      for (const f of this.fs) if (!f.falling && f.grounded && this.overVoid(f) && this.phase === "fight") this.startFall(f);
     }
   }
 
   // ---------------------------------------------------------------- physics -----------------------------------------------
-  private overVoid(f: Fighter) { return this.fx.edge !== "wall" && (f.x < EDGE_L - 2 || f.x > EDGE_R + 2); }
+  private overVoid(f: Fighter) { return this.fx.edge !== "wall" && (f.x < this.edgeL - 2 || f.x > this.edgeR + 2); }
   private canFall(f: Fighter) { return f.state === "hit" || f.state === "air" || f.state === "down" || f.state === "ko"; }
   private startFall(f: Fighter) {
     f.falling = true; f.state = "air"; f.t = 0; f.move = null; f.active = []; f.dashT = 0; f.vy = Math.max(f.vy, 40); f.aura = 0;
@@ -484,7 +638,7 @@ export class Match {
     const fall = this.phase === "fight" && edge && this.canFall(f);
     const hover = f.state === "dash" && !f.grounded && f.dashT > 0;
     if (!f.grounded || f.vy < 0) {
-      if (!hover) f.vy += G * (f.juggle > 0 && f.state === "air" ? .8 : 1) * dt;
+      if (!hover) f.vy += G * (f.juggle > 0 && f.state === "air" ? .8 : 1) * (f.floatT > 0 ? .12 : 1) * dt;
       f.y += f.vy * dt;
       if (f.y >= GROUND) {
         if (fall && this.overVoid(f)) { this.startFall(f); return; }
@@ -493,7 +647,7 @@ export class Match {
     } else if (fall && this.overVoid(f)) { this.startFall(f); return; }
     if (f.grounded && !f.free) f.vx = shrink(f.vx, (this.fx.ice ? 150 : 900) * dt);
     // edges: walls keep you in; on a cliff you stay on the floor unless something knocks you off it
-    const lo = edge ? (this.canFall(f) ? -14 : EDGE_L) : WALL_L, hi = edge ? (this.canFall(f) ? 334 : EDGE_R) : WALL_R;
+    const lo = edge ? (this.canFall(f) ? -14 : this.edgeL) : WALL_L, hi = edge ? (this.canFall(f) ? 334 : this.edgeR) : WALL_R;
     if (!edge && f.state === "air" && !f.wallBounced && this.phase === "fight" && Math.abs(f.vx) > 110 && (f.x <= lo || f.x >= hi)) this.wallBounce(f, f.x <= lo ? 1 : -1);
     f.x = clamp(f.x, lo, hi);
   }
@@ -556,6 +710,8 @@ export class Match {
     const fromUlt = a.state === "ult", dir: 1 | -1 = v.x >= a.x ? 1 : -1, px = (a.x + v.x) / 2 + dir * 3, py = v.y - 14 - rnd(22);
     // PARRY: guard in the last instant, and the attack is turned back on its owner. Ultimates and throws cannot be parried.
     if (v.parryT > 0 && v.free && v.grounded && !fromUlt && !d.throw) { this.parry(a, v, px, py); return "parry"; }
+    // a counter stance catches the attack and answers it (ultimates and throws go straight through)
+    if (v.counterT > 0 && v.counterEv && !fromUlt && !d.throw && !d.trade) { this.reversal(a, v); return "parry"; }
     // crouching blocks mid and low, standing (holding away) blocks mid and high
     const guard = !d.unb && v.grounded && ((v.state === "block" && d.ht !== "high") || (v.state === "back" && d.ht !== "low"));
     if (guard) {
@@ -567,11 +723,18 @@ export class Match {
       this.hitstop = Math.max(this.hitstop, 2 / 60);
       return "block";
     }
+    // super armour: takes the damage but not the stagger
+    if (v.armor > 0 && v.armorT > 0 && !d.throw && !fromUlt) {
+      v.armor--; const dmg = d.dmg * a.ch.power * .8 * (1 - v.buffDef);
+      v.hp = Math.max(1, v.hp - dmg); v.flash = .08; v.flashCol = "#ffd86b"; a.connected = true; a.meter = Math.min(100, a.meter + dmg * .5);
+      this.popup(v.x, v.y - 62, "ARMOR", "#ffd86b"); this.sfx("block"); this.burst(px, py, 8, "#ffd86b", 110); this.hitstop = Math.max(this.hitstop, 4 / 60);
+      return "block";
+    }
     if (d.ht && v.grounded && (v.state === "block" || v.state === "back")) this.popup(v.x, v.y - 62, d.ht === "high" ? "OVERHEAD!" : "LOW!", "#ffb15c");
     const stunned = v.state === "hit" || v.state === "air" || !v.grounded;
     const counter = !stunned && !d.throw && !d.trade && !fromUlt && !!v.move && v.state !== "ult" && v.evI < v.move.ev.length;
     const scale = fromUlt || d.noScale ? 1 : Math.max(.3, 1 - v.gotHit * .05);
-    const dmg = d.dmg * a.ch.power * scale * (counter ? 1.25 : 1);
+    const dmg = d.dmg * a.ch.power * scale * (counter ? 1.25 : 1) * (1 - v.buffDef);
     if (v.gotHit === 0) a.comboDmg = 0;
     v.hp = Math.max(0, v.hp - dmg); a.comboDmg += dmg;
     if (d.drain) a.hp = Math.min(a.maxHp, a.hp + d.drain);
@@ -592,6 +755,11 @@ export class Match {
       else if (v.juggle >= 9 && v.hp > 0) { v.vy = 230; v.vx = dir * d.kb * .6; v.slam = false; }
       else { v.vy = -lift; v.vx = dir * d.kb * (wasAir ? .6 : 1); v.slam = false; }
     } else { v.state = "hit"; v.stun = d.stun + (counter ? .12 : 0); v.vx = dir * d.kb; }
+    if (a.debuffNext && !d.trade) {
+      const b = a.debuffNext; a.debuffNext = null; v.dot = { eff: b.eff, amt: b.amt, t: 0, max: Math.max(.6, b.s) };
+      if (b.eff === "freeze" && v.state === "hit") v.stun += .3;
+      this.popup(v.x, v.y - 70, b.eff.toUpperCase() + "!", DOT_COL[b.eff] ?? "#fff");
+    }
     if (a.grounded && !a.dashT && a.state !== "ult" && (v.x <= this.minX() + 2 || v.x >= this.maxX() - 2)) a.vx = -dir * d.kb * .5;
     this.sfx(d.heavy ? "heavy" : "hit");
     this.burst(px, py, d.heavy ? 14 : 8, a.col.l, d.heavy ? 150 : 100);
@@ -603,6 +771,18 @@ export class Match {
     return "hit";
   }
 
+  /** The defender's counter stance caught a hit: the attacker is stunned and the defender steps in with the stance's answer. */
+  private reversal(a: Fighter, v: Fighter) {
+    const then = v.counterEv!; v.counterT = 0; v.counterEv = null;
+    if (a.move || a.state === "ult") this.beams = this.beams.filter((b) => b.owner !== a);
+    a.move = null; a.active = []; a.dashT = 0; a.state = "hit"; a.stun = .5; a.t = 0; a.vx = 0; a.flash = .08; a.flashCol = "#aef4ff";
+    this.ghost(v);
+    const side = Math.sign(v.x - a.x) || 1;
+    v.x = clamp(a.x + side * 20, this.minX(), this.maxX()); v.face = a.x >= v.x ? 1 : -1;
+    this.start(v, { name: "reversal", state: "special", dur: Math.max(.4, ...then.map((e) => e.t)) + .25, cost: 0, ev: then }, 0);
+    this.popup(v.x, v.y - 62, "REVERSAL!", "#aef4ff"); this.ring(v.x, v.y - 26, "#aef4ff", 30); this.sfx("block"); this.sfx("select");
+    this.hitstop = Math.max(this.hitstop, 8 / 60); this.flashA = Math.max(this.flashA, .2); this.flashC = "150,235,255"; this.ghost(v);
+  }
   private parry(a: Fighter, v: Fighter, px: number, py: number) {
     v.parryT = 0; v.parryCd = .12; v.ki = Math.min(100, v.ki + 12); v.meter = Math.min(100, v.meter + 9); v.glow = .35; v.flash = .1; v.flashCol = "#aef4ff"; v.state = "idle"; v.t = 0;
     const dir = v.x >= a.x ? 1 : -1;
@@ -673,9 +853,9 @@ export class Match {
 
   // ---------------------------------------------------------------- ring out, tag, hazards --------------------------------
   private ringOut(f: Fighter) {
-    const a = this.other(f), lava = this.fx.edge === "lava", ex = f.x < 160 ? EDGE_L : EDGE_R, dir = f.x < 160 ? 1 : -1;
+    const a = this.other(f), lava = this.fx.edge === "lava", ex = f.x < 160 ? this.edgeL : this.edgeR, dir = f.x < 160 ? 1 : -1;
     f.falling = false; f.vx = 0; f.vy = 0; f.move = null; f.dashT = 0;
-    if (this.phase !== "fight") { f.x = f.x < 160 ? EDGE_L + 10 : EDGE_R - 10; f.y = GROUND; f.state = "down"; f.t = 0; return; }
+    if (this.phase !== "fight") { f.x = f.x < 160 ? this.edgeL + 10 : this.edgeR - 10; f.y = GROUND; f.state = "down"; f.t = 0; return; }
     a.meter = Math.min(100, a.meter + 20); a.combo = 0;
     this.sfx("heavy"); this.sfx(lava ? "boom" : "ko"); this.shake = Math.max(this.shake, 4); this.flashA = Math.max(this.flashA, .25); this.flashC = lava ? "255,140,40" : "255,255,255";
     this.burst(ex, GROUND - 2, 24, lava ? "#ff9a3a" : "#fff", 190); this.ring(ex, GROUND - 6, lava ? "#ff9a3a" : "#aef4ff", 40);
@@ -719,7 +899,7 @@ export class Match {
   private spawnEnv(dt: number) {
     const k = this.fx.haz; if (!k || this.phase !== "fight") return;
     this.envT -= dt; if (this.envT > 0) return;
-    const lo = EDGE_L + 16, hi = EDGE_R - 16, rx = () => lo + rnd(hi - lo);
+    const lo = this.edgeL + 16, hi = this.edgeR - 16, rx = () => lo + rnd(hi - lo);
     const mk = (kind: Haz["kind"], x: number, delay: number, dmg: number, w: number) => this.haz.push({ kind, owner: null, x, t: 0, delay, dmg, w, done: false, sx: Math.random() < .5 ? -1 : 1 });
     if (k === "bolt") { mk("bolt", rx(), 1.0, 9, 22); this.envT = 5 + rnd(4); }
     else if (k === "geyser") { const t = this.fs[Math.floor(Math.random() * 2)]; mk("geyser", clamp(t.x + (rnd() - .5) * 40, lo, hi), 1.1, 6, 26); this.envT = 5 + rnd(3); }
@@ -784,6 +964,8 @@ export class Match {
           this.strike(f, o, { dmg: b.dmg, kb: 40, stun: .22, hs: 1, chip: .35 });
         }
         if (Math.random() < .5) this.parts.push({ x: f.x + f.face * (14 + rnd(eff)), y: f.y + b.oy + (rnd() - .5) * b.h, vx: (rnd() - .5) * 60, vy: (rnd() - .5) * 60, life: .3, max: .3, c: f.col.l, s: 1, g: 0 });
+        const by = f.y + b.oy, bx0 = f.face > 0 ? f.x : f.x - eff, bx1 = f.face > 0 ? f.x + eff : f.x;
+        for (const p of this.props) if (!p.broken && !p.d.collapse && by + b.h / 2 > p.d.y && by - b.h / 2 < p.d.y + p.d.height && bx1 > p.d.x && bx0 < p.d.x + p.d.width) this.damageProp(p, b.dmg, f, false);
       }
     }
     this.beams = this.beams.filter((b) => b.t < 90);
@@ -792,6 +974,7 @@ export class Match {
   private updateHaz(dt: number) {
     for (const h of this.haz) {
       h.t += dt;
+      if (h.kind === "trap" || h.kind === "summon") { this.updateSetup(h, dt); continue; }
       if (h.done || h.t < h.delay) continue;
       h.done = true;
       const own = h.owner, tint = this.fx.tint, c = own ? own.col.l : tint;
@@ -814,7 +997,24 @@ export class Match {
         }
       }
     }
-    this.haz = this.haz.filter((h) => h.t < h.delay + .5);
+    this.haz = this.haz.filter((h) => (h.life !== undefined ? h.t < h.life : h.t < h.delay + .5));
+  }
+  /** Traps wait on the floor for them to step in; summoned spirits drift after them and strike a few times. */
+  private updateSetup(h: Haz, dt: number) {
+    const own = h.owner!, o = this.other(own);
+    if (h.t < h.delay || this.phase !== "fight") return;
+    if (h.kind === "trap") {
+      if (h.done || Math.abs(o.x - h.x) > h.w / 2 + 6 || o.y < GROUND - 20 || o.inv > 0 || o.falling) return;
+      h.done = true; h.life = Math.min(h.life ?? 0, h.t + .35);
+      if (this.strike(own, o, { dmg: h.dmg, kb: 60, stun: .6, hs: 8, heavy: true, launch: 190, unb: true })) { this.ring(h.x, GROUND - 6, own.col.l, 34); this.burst(h.x, GROUND - 8, 20, own.col.l, 180); this.popup(h.x, GROUND - 60, "TRAPPED!", own.col.l); }
+      return;
+    }
+    h.acc = (h.acc ?? 0) + dt; h.x += clamp(o.x - h.x, -90 * dt, 90 * dt);
+    if (h.acc >= (h.every ?? .3) && (h.hits ?? 0) > 0) {
+      h.acc = 0; h.hits = (h.hits ?? 1) - 1; const fin = h.hits === 0;
+      if (Math.abs(o.x - h.x) < 30 && o.y > GROUND - 70) this.strike(own, o, { dmg: h.dmg, kb: fin ? 180 : 30, stun: .35, hs: 3, heavy: fin, launch: fin ? 120 : undefined, unb: true });
+      this.burst(h.x, GROUND - 30, 8, own.col.l, 100); this.sfx("slash");
+    }
   }
 
   // ---------------------------------------------------------------- effects ----------------------------------------------
@@ -825,12 +1025,12 @@ export class Match {
   /** The frame to draw for a fighter right now: from their pixel-art sheet if they have one, otherwise the drawn one. */
   private frameOf(f: Fighter, win = false): HTMLCanvasElement {
     const st = win ? "win" : this.poseState(f), p = this.poseP(f), t = f.state === "run" ? f.t * 1.7 : f.t;
-    if (hasSheet(f.ch.name)) {
+    if (f.ch.slug) {
       let s = st; const n = f.move?.name;
       if (f.state === "dodge" && f.dashV * f.face > 0) s = "roll";
       else if ((f.state === "punch" || f.state === "kick") && !f.grounded && n !== "dive kick" && n !== "spike") s = f.state === "punch" ? "airpunch" : "airkick";
-      const fr = sheetFrame(f.ch.name, cellFor(s, t, p, f.vy, f.grounded));
-      if (fr) return fr;
+      else if (f.state === "block" && f.counterT > 0) s = "parry";
+      return sheetFrame(f.ch.slug, cellFor(s, t, p, f.vy, f.grounded)) ?? empty();
     }
     return fighterFrame(f.ch, poseFor(st, t, p, f.vy));
   }
@@ -861,7 +1061,8 @@ export class Match {
     ][lv];
     for (const a of Object.keys(I.held) as (keyof Inp["held"])[]) { I.held[a] = false; I.edge[a] = false; I.buf[a] = Math.max(0, I.buf[a] - dt); }
     const toward = f.face === 1 ? "right" : "left", away = f.face === 1 ? "left" : "right", dist = Math.abs(o.x - f.x);
-    const press = (a: keyof Inp["held"]) => { I.buf[a] = BUFFER; };
+    // a special press is the second special (DOWN + SPECIAL) four times in ten, when there is ki for it
+    const press = (a: keyof Inp["held"]) => { I.buf[a] = BUFFER; if (a === "special" && Math.random() < .4 && f.ki >= f.mv.special2.cost) I.held.down = true; };
     if (ai.block > 0) { ai.block -= dt; I.held.down = true; }
     // a move just connected: keep the combo going (mix of strings, launchers, jump cancels and specials)
     if (f.move && f.connected && f.state !== "ult" && this.phase === "fight") {
@@ -883,6 +1084,8 @@ export class Match {
     }
     const bn = this.bench[f.pl];
     if (bn && bn.hp > 0 && f.tagCd <= 0 && f.free && f.hp / f.maxHp < .35 && Math.random() < .02 * (lv + 1)) { press("tag"); return; }
+    // one-on-one the CPU powers up into its next form now and then (it would rather save a full bar for the ultimate when close)
+    if (!bn && f.free && f.grounded && f.meter >= 50 && f.meter < 95 && dist > 60 && nextForm(f.ch) && Math.random() < .006 * (lv + 1)) { press("tag"); return; }
     const attacking = ["punch", "kick", "blast", "special", "throw"].includes(o.state);
     // react to the start of an attack: parry, block or sidestep
     if (attacking && o.serial !== ai.seen && f.free && f.grounded && dist < 70) {
@@ -972,8 +1175,10 @@ export class Match {
   draw(g: CanvasRenderingContext2D) {
     g.imageSmoothingEnabled = false;
     const sh = this.st.shake && this.shake > 0 ? this.shake : 0, ox = Math.round((rnd(2) - 1) * sh), oy = Math.round((rnd(2) - 1) * sh);
+    if (this.cine?.kind === "anim") { this.drawUltAnim(g, ox, oy); return; }
     g.save(); g.translate(ox, oy);
     g.drawImage(stageArt(this.o.stage) ?? this.stage.img, 0, 0);
+    this.drawProps(g);
     for (const e of this.embers) { g.fillStyle = `rgb(${this.stage.ember.join(",")})`; g.globalAlpha = clamp(e.life / 2, 0, .8); g.fillRect(Math.round(e.x), Math.round(e.y), 1, 1); }
     g.globalAlpha = 1;
     this.drawArena(g);
@@ -998,6 +1203,32 @@ export class Match {
     if (this.cine) this.drawCine(g);
   }
 
+  private drawProps(g: CanvasRenderingContext2D) {
+    for (const p of this.props) {
+      const im = propArt(this.o.stage, p.broken ? p.d.broken : p.d.intact);
+      if (im) g.drawImage(im, p.d.x + (p.shake > 0 ? Math.round(rnd(2) - 1) : 0), p.d.y);
+    }
+  }
+  /** The animated ultimate, full screen at 2x over the frozen arena. The art faces right, so a fighter facing left gets it mirrored. */
+  private drawUltAnim(g: CanvasRenderingContext2D, ox: number, oy: number) {
+    const c = this.cine!, f = c.f, pk = f.ch.pack!;
+    g.save(); g.translate(ox, oy);
+    g.drawImage(stageArt(this.o.stage) ?? this.stage.img, 0, 0); this.drawProps(g);
+    g.fillStyle = "rgba(8,4,20,.35)"; g.fillRect(0, 0, SW, SH);
+    if (!drawAnim(g, f.ch.slug!, "ult", frameAt(pk.u.ms, c.t * 1000), pk.u.c, 160, 90, 0, 0, 2, f.face < 0)) {
+      const art = cutinArt(f.ch.slug); if (art) g.drawImage(art, 0, 0, 160, 90, 0, 0, 320, 180);
+    }
+    g.restore();
+    if (this.flashA > 0) { g.fillStyle = `rgba(${this.flashC},${Math.min(1, this.flashA) * .7})`; g.fillRect(0, 0, SW, SH); }
+    // the move's name, briefly, in the corner of the caster's side
+    if (c.t < 1.8) {
+      const nm = f.ch.ult.toUpperCase().slice(0, 30), w = textW(nm), x = f.pl === 0 ? 6 : SW - 6 - w, a = Math.min(1, c.t / .15, (1.8 - c.t) / .3);
+      g.globalAlpha = a; g.fillStyle = "rgba(18,10,34,.8)"; g.fillRect(x - 4, 6, w + 8, 12); g.fillStyle = f.col.b; g.fillRect(x - 4, 17, w + 8, 1);
+      text(g, nm, x, 8, "#fff3a0", 1, "#120a22"); g.globalAlpha = 1;
+    }
+    const dealt = Math.round(f.comboDmg);
+    if (c.next! > 0 && dealt > 0) { const s = `${dealt} DMG`; text(g, s, f.pl === 0 ? SW - 8 - textW(s) : 8, SH - 14, "#fff", 1, "#120a22"); }
+  }
   private drawClash(g: CanvasRenderingContext2D) {
     const c = this.clash!, cx = Math.round((c.a.x + c.b.x) / 2), cy = GROUND - 26, T = c.t;
     // radial shock lines and a white-hot core where the blows meet
@@ -1019,7 +1250,7 @@ export class Match {
   }
 
   private drawShadow(g: CanvasRenderingContext2D, f: Fighter) {
-    if (f.falling || (this.fx.edge !== "wall" && (f.x < EDGE_L || f.x > EDGE_R))) return;
+    if (f.falling || (this.fx.edge !== "wall" && (f.x < this.edgeL || f.x > this.edgeR))) return;
     const w = Math.max(6, 20 - (GROUND - f.y) * .12), x = Math.round(f.x);
     g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(x - w / 2, GROUND, w, 2); g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(x - w / 2 - 2, GROUND + 1, w + 4, 1);
   }
@@ -1028,8 +1259,14 @@ export class Match {
     g.drawImage(silhouette(gh.img, "#9fd8ff"), -OX, -OY); g.restore(); g.globalAlpha = 1;
   }
   private drawFighter(g: CanvasRenderingContext2D, f: Fighter) {
+    // round one opens with each fighter's own entrance
+    const pk = f.ch.pack;
+    if (pk && this.phase === "intro" && this.pt < this.entrLen) {
+      const e = pk.e, ms = this.pt * 1000, flip = f.face < 0;
+      if (ms < animLen(e.ms) && drawAnim(g, f.ch.slug!, "entr", frameAt(e.ms, ms), e.c, e.w, e.h, Math.round(f.x) - (flip ? e.w - e.a[0] : e.a[0]), Math.round(f.y) - e.a[1], 1, flip)) return;
+    }
     const win = f.state === "win";
-    const real = hasSheet(f.ch.name), frame = this.frameOf(f, win);
+    const real = !!f.ch.slug, frame = this.frameOf(f, win);
     const x = Math.round(f.x), y = Math.round(f.y);
     let rot = 0, spin = 0;
     if (f.state === "dodge" && f.dashV * f.face > 0) spin = Math.min(1, f.t / f.dodgeDur) * Math.PI * 2;
@@ -1053,7 +1290,11 @@ export class Match {
     else { g.translate(x, y); g.scale(f.face, 1); }
     g.drawImage(frame, -OX, -OY);
     if (f.flash > 0) { g.globalAlpha = .85; g.drawImage(silhouette(frame, f.flashCol), -OX, -OY); }
+    else if (f.stopT > 0) { g.globalAlpha = .55; g.drawImage(silhouette(frame, "#8a8ab0"), -OX, -OY); }
     else if (f.glow > 0) { g.globalAlpha = f.glow * 1.6; g.drawImage(silhouette(frame, "#aef4ff"), -OX, -OY); }
+    else if (f.armorT > 0 && f.armor > 0) { g.globalAlpha = .25 + .2 * Math.sin(this.clock * 30); g.drawImage(silhouette(frame, "#ffd86b"), -OX, -OY); }
+    else if (f.counterT > 0) { g.globalAlpha = .3 + .25 * Math.sin(this.clock * 40); g.drawImage(silhouette(frame, "#aef4ff"), -OX, -OY); }
+    else if (f.dot) { g.globalAlpha = f.dot.eff === "freeze" ? .4 : .18 + .12 * Math.sin(this.clock * 20); g.drawImage(silhouette(frame, DOT_COL[f.dot.eff] ?? "#fff"), -OX, -OY); }
     g.restore(); g.globalAlpha = 1;
   }
 
@@ -1064,6 +1305,17 @@ export class Match {
   }
   private drawHaz(g: CanvasRenderingContext2D) {
     for (const h of this.haz) {
+      if (h.kind === "trap" && h.owner) {
+        const c = h.owner.col, on = h.t >= h.delay;
+        g.globalAlpha = on ? .6 + .3 * Math.sin(this.clock * 12) : .3; g.fillStyle = c.b; g.fillRect(h.x - h.w / 2, GROUND - 1, h.w, 2);
+        g.fillStyle = c.l; for (let i = 0; i < 5; i++) g.fillRect(Math.round(h.x - h.w / 2 + i * h.w / 4) - 1, GROUND - 3 - (i % 2) * 2, 2, 2);
+        g.globalAlpha = 1; continue;
+      }
+      if (h.kind === "summon" && h.owner) {
+        const c = h.owner.col, y = GROUND - 34 + Math.round(Math.sin(this.clock * 6) * 3), x = Math.round(h.x);
+        g.globalAlpha = .75; this.disc(g, x, y, 8, c.d); this.disc(g, x, y, 6, c.b); this.disc(g, x, y - 1, 3, c.w);
+        g.fillStyle = c.l; g.fillRect(x - 1, y + 8, 2, 6); g.globalAlpha = 1; continue;
+      }
       const col = h.owner ? h.owner.col : this.envCol(), blink = Math.floor(h.t * 14) % 2 === 0, hot = h.t >= h.delay, k = hot ? clamp((h.t - h.delay) / .12, 0, 1) : 0, fade = hot ? clamp(1 - (h.t - h.delay - .15) / .35, 0, 1) : 1;
       if (h.kind === "pillar" || h.kind === "geyser") {
         if (!hot) { g.fillStyle = blink ? col.l : col.d; g.fillRect(h.x - h.w / 2, GROUND, h.w, 2); g.fillRect(h.x - h.w / 2 + 3, GROUND + 3, h.w - 6, 1); if (h.kind === "geyser") for (let i = 0; i < 3; i++) g.fillRect(h.x - 6 + i * 6, GROUND - 3 - ((h.t * 30 + i * 4) % 8), 2, 2); continue; }
@@ -1093,7 +1345,7 @@ export class Match {
   /** The empty space past a cliff or lava edge, drawn over the stage floor, plus electric walls and the shine on ice. */
   private drawArena(g: CanvasRenderingContext2D) {
     const e = this.fx, T = this.clock;
-    if (e.edge !== "wall") {
+    if (e.edge !== "wall" && !stageArt(this.o.stage)) { // the painted stages already show their drop
       const lava = e.edge === "lava";
       for (const [x0, x1] of [[0, EDGE_L], [EDGE_R, SW]] as const) {
         const w = x1 - x0;
@@ -1196,7 +1448,8 @@ export class Match {
       g.fillStyle = "#120a22"; g.fillRect(px - 1, 2, 30, 30); g.fillStyle = f.pl === 0 ? "#ff6fae" : "#6fd6ff"; g.fillRect(px, 3, 28, 28);
       g.save(); if (right) { g.translate(px + 28, 3); g.scale(-1, 1); g.drawImage(portrait(f.ch), 0, 0); } else g.drawImage(portrait(f.ch), px, 3); g.restore();
       if (f.hp <= 0) { g.fillStyle = "rgba(0,0,0,.5)"; g.fillRect(px, 3, 28, 28); }
-      const nm = f.ch.name.slice(0, 15), low = frac < .25 && Math.floor(this.clock * 6) % 2 === 0;
+      const fullName = f.ch.form && f.ch.form !== "Base" ? `${f.ch.name} ${f.ch.form}` : f.ch.name;
+      const nm = (fullName.length <= 17 ? fullName : f.ch.form ?? f.ch.name).slice(0, 17), low = frac < .25 && Math.floor(this.clock * 6) % 2 === 0;
       text(g, nm, right ? bx + bw - textW(nm) : bx, 3, "#fff", 1, "#120a22");
       this.bar(g, bx, 12, bw, 9, frac, ghost, low ? "#ff9fb0" : frac > .5 ? "#58d68d" : frac > .25 ? "#f4d03f" : "#ff4d6d", low ? "#fff" : frac > .5 ? "#a9f5c4" : frac > .25 ? "#fff0a0" : "#ff9fb0", right);
       const sx = right ? bx + bw - 70 : bx;
@@ -1204,6 +1457,7 @@ export class Match {
       const full = f.meter >= 100, pulse = full && Math.floor(this.clock * 8) % 2 === 0;
       this.bar(g, sx, 30, 70, 4, f.meter / 100, f.meter / 100, full ? (pulse ? "#fff3a0" : "#ffc83d") : "#ff6fae", full ? "#fff" : "#ffc2dd", right);
       if (full) { const s = "ULT READY"; text(g, s, right ? sx - 4 - textW(s) : sx + 74, 29, pulse ? "#fff3a0" : "#ffc83d", 1, "#120a22"); }
+      else if (f.meter >= 50 && !this.bench[f.pl] && this.team[f.pl].length < 2 && nextForm(f.ch)) { const s = "TRANSFORM"; text(g, s, right ? sx - 4 - textW(s) : sx + 74, 29, "#c9b8ff", 1, "#120a22"); }
       // round pips
       for (let i = 0; i < this.st.rounds; i++) {
         const x = right ? 316 - 5 - i * 8 : 4 + i * 8, won = i < this.wins[f.pl];
@@ -1261,10 +1515,13 @@ export class Match {
   }
 
   private drawCine(g: CanvasRenderingContext2D) {
-    const c = this.cine!, f = c.f, sk = hsl(...SKINS[f.ch.skin]);
+    const c = this.cine!, f = c.f;
+    if (c.kind === "anim") return;
+    if (c.kind === "cut" || c.kind === "form") { this.drawCut(g, c); return; }
+    const sk = hsl(...SKINS[f.ch.skin]);
     drawCutscene(g, { kind: f.ch.ultKind, k: c.t / c.dur, t: c.t, pl: f.pl, col: f.col, port: portrait(f.ch), name: f.ch.name.toUpperCase(), ult: f.ch.ult, skin: css(sk) });
     // a hand-made cut-in, if this fighter has one, takes over the middle of the sequence as a full-screen hero shot
-    const art = cutinArt(f.ch.name), k = c.t / c.dur;
+    const art = cutinArt(f.ch.slug), k = c.t / c.dur;
     if (art && k > .2 && k < .62) {
       const e = Math.min(1, (k - .2) / .06), a = Math.min(e, Math.min(1, (.62 - k) / .05)), dx = Math.round((1 - e) * (f.pl === 0 ? -80 : 80));
       g.save(); g.globalAlpha = a; g.fillStyle = "rgba(8,4,20,.86)"; g.fillRect(0, 0, SW, SH);
@@ -1272,5 +1529,22 @@ export class Match {
       g.drawImage(art, 0, 0, 160, 90, dx, 0, 320, 180);
       g.restore();
     }
+  }
+
+  /** The super flash before an ultimate (or a transformation): the fighter's cut-in slides in full screen over the frozen fight. */
+  private drawCut(g: CanvasRenderingContext2D, c: NonNullable<Match["cine"]>) {
+    const f = c.f, k = c.t / c.dur, art = cutinArt(f.ch.slug), e = Math.min(1, k / .16), a = Math.min(1, (1 - k) / .14), left = f.pl === 0;
+    g.save(); g.globalAlpha = Math.min(e, a);
+    g.fillStyle = "rgba(8,4,20,.82)"; g.fillRect(0, 0, SW, SH);
+    g.fillStyle = f.col.l; for (let i = 0; i < 16; i++) { const y = (i * 37 + 11) % SH, len = 30 + (i * 17) % 70, x = ((c.t * 700 * (1 + (i % 3) * .4) + i * 90) % (SW + 100)) - 50; g.fillRect(left ? Math.round(x) : Math.round(SW - x - len), y, len, 1); }
+    if (art) {
+      const dx = Math.round((1 - e) * (left ? -90 : 90));
+      if (left) g.drawImage(art, 0, 0, 160, 90, dx, 0, 320, 180);
+      else { g.translate(SW + dx, 0); g.scale(-1, 1); g.drawImage(art, 0, 0, 160, 90, 0, 0, 320, 180); g.setTransform(1, 0, 0, 1, 0, 0); }
+    } else g.drawImage(portrait(f.ch), 0, 0, 28, 28, left ? 40 : 224, 50, 56, 56);
+    const nm = (c.kind === "form" ? f.ch.form ?? f.ch.name : f.ch.ult).toUpperCase().slice(0, 30), w = textW(nm), x = left ? 10 : SW - 10 - w;
+    g.fillStyle = "rgba(18,10,34,.85)"; g.fillRect(x - 5, 154, w + 10, 13); g.fillStyle = f.col.b; g.fillRect(x - 5, 166, w + 10, 1);
+    text(g, nm, x, 157, c.kind === "form" ? f.col.w : "#fff3a0", 1, "#120a22");
+    g.restore(); g.globalAlpha = 1;
   }
 }

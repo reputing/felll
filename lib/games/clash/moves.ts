@@ -1,5 +1,5 @@
 // Move scripts: each move is a list of timed events the engine runs while the fighter is in the move's state.
-import type { Arch, Char, UltKind } from "./roster";
+import type { Arch, Char, UltKind, PackEv, PackSlot } from "./roster";
 
 export type Shape = "orb" | "shuriken" | "wave" | "bullet" | "ground" | "arrow" | "curse" | "slice" | "bigwave";
 export type Ev =
@@ -13,8 +13,20 @@ export type Ev =
   | { t: number; k: "strike"; dmg: number; kb: number; stun: number; heavy?: boolean; launch?: number; fx?: "slash" | "punch" | "spark" }
   | { t: number; k: "nova"; r: number; dmg: number; kb: number; heal: number }
   | { t: number; k: "heal"; hp: number }
-  | { t: number; k: "fx"; what: "charge" | "shake" | "flash" | "crack" | "domain" | "dimoff"; a?: number };
-export interface Move { name: string; state: "punch" | "kick" | "blast" | "special" | "ult" | "throw"; dur: number; cost: number; ev: Ev[] }
+  | { t: number; k: "fx"; what: "charge" | "shake" | "flash" | "crack" | "domain" | "dimoff"; a?: number }
+  // from the roster pack: stances, armour, status effects and set-ups
+  | { t: number; k: "counter"; w: number; then: Ev[] }
+  | { t: number; k: "armor"; hits: number; s: number }
+  | { t: number; k: "buff"; stat: string; amt: number; s: number }
+  | { t: number; k: "debuff"; eff: string; amt: number; s: number }
+  | { t: number; k: "trap"; dmg: number; s: number; seal: boolean }
+  | { t: number; k: "summon"; dmg: number; hits: number; s: number }
+  | { t: number; k: "float"; s: number }
+  | { t: number; k: "tstop"; s: number }
+  | { t: number; k: "inv"; s: number }
+  /** an ultimate's opening: if it reaches them (and they are not guarding or invulnerable) the full animated ultimate plays */
+  | { t: number; k: "ultgo"; reach: "line" | "rush" | "area" | "all" };
+export interface Move { name: string; state: "punch" | "kick" | "blast" | "special" | "ult" | "throw"; dur: number; cost: number; ev: Ev[]; air?: boolean }
 
 export const punchMove: Move = { name: "punch", state: "punch", dur: .32, cost: 0, ev: [{ t: .1, k: "hit", range: 24, dmg: 5, kb: 70, stun: .26, hs: 3 }] };
 export const kickMove: Move = { name: "kick", state: "kick", dur: .44, cost: 0, ev: [{ t: .17, k: "hit", range: 32, dmg: 8, kb: 150, stun: .36, hs: 4, heavy: true }] };
@@ -113,4 +125,77 @@ export function ultMove(ch: Char): Move {
     case "wave": ev.push({ t: .1, k: "fx", what: "charge" }, { t: .7, k: "proj", sp: 270, dmg: 38, r: 14, shape: "bigwave", oy: -26, life: 2.2, pierce: true, heavy: true }, { t: .7, k: "fx", what: "shake", a: 3 }); dur = 1.6; break;
   }
   return { name, state: "ult", dur, cost: 100, ev };
+}
+
+// ---- the roster pack's moves ---------------------------------------------------------------------------------------------------
+// Each pack fighter has its own blast, two specials and an ultimate, written as event lists in nearly this engine's own format.
+// Two units differ: the pack's knockback is a distance in pixels (ours is a speed) and its hitstop is in seconds (ours in frames).
+const KB = 7;
+const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : d);
+const SHAPES: Shape[] = ["orb", "curse", "shuriken", "wave", "slice", "bigwave", "bullet", "arrow", "ground"];
+const FXS = ["charge", "shake", "flash", "crack", "domain", "dimoff"] as const;
+function mapEvs(evs: PackEv[], base = 0): Ev[] {
+  const out: Ev[] = [];
+  for (const e of evs) {
+    const t = Math.max(0, num(e.t) + base), kb = num(e.kb) * KB;
+    switch (e.type) {
+      case "hit": out.push({ t, k: "hit", range: num(e.range, 30), dmg: num(e.dmg, 5), kb, stun: num(e.stun, .25), hs: Math.round(num(e.hitstop, .05) * 60) + 1, heavy: !!e.heavy, launch: e.launch ? 200 : undefined, drain: num(e.drain) || undefined, unb: !!e.unblockable || undefined }); break;
+      case "damage": case "decay_contact": out.push({ t, k: "hit", range: Math.min(140, num(e.range, 40)), dmg: num(e.dmg, 8), kb, stun: num(e.stun, .3), hs: 5, heavy: true, launch: kb > 150 ? 170 : undefined, unb: !!e.unblockable || undefined }); break;
+      case "grab": out.push({ t, k: "hit", range: num(e.range, 26), dmg: num(e.dmg, 14), kb: 210, stun: .5, hs: 8, heavy: true, launch: 140, unb: true }); break;
+      case "proj": { const sh = String(e.shape) as Shape; out.push({ t, k: "proj", sp: num(e.speed, 240), dmg: num(e.dmg, 6), r: num(e.radius, 4), shape: SHAPES.includes(sh) ? sh : "orb", oy: num(e.y_offset, -26), life: num(e.life, 1.2), vy: num(e.vy) || undefined, pierce: !!e.pierce, homing: !!e.homing, heavy: num(e.dmg) >= 10 }); break; }
+      case "shoot": { const lane = e.lane === "high" ? -34 : e.lane === "low" ? -14 : -26; out.push({ t, k: "proj", sp: num(e.speed, 420), dmg: num(e.dmg, 6), r: 2, shape: "bullet", oy: lane, life: num(e.life, .9), vy: num(e.drift) * 20 || undefined, pierce: false, heavy: num(e.dmg) >= 10 }); break; }
+      case "dash": out.push({ t, k: "dash", v: Math.max(160, Math.min(480, num(e.speed, 168) * 1.6)), d: num(e.duration, .15) }); break;
+      case "warp": out.push({ t, k: "warp", side: e.side === "front" ? "front" : "behind", dist: num(e.dist, 20) }); break;
+      case "warp_close": out.push({ t, k: "warp", side: e.side === "behind" ? "behind" : "front", dist: num(e.distance, 22) }); break;
+      case "teleport_chain": {
+        const n = Math.max(1, Math.min(8, num(e.hops, 3)));
+        for (let i = 0; i < n; i++) out.push({ t: t + i * .14, k: "warp", side: i % 2 ? "front" : "behind", dist: 20 }, { t: t + i * .14 + .05, k: "strike", dmg: num(e.dmg_each, 6), kb: i === n - 1 ? 260 : 20, stun: .4, heavy: i === n - 1, launch: i === n - 1 ? 160 : undefined, fx: "slash" });
+        break;
+      }
+      case "beam": out.push({ t, k: "beam", len: num(e.length, 220), h: num(e.height, 12), d: num(e.duration, .5), dmg: num(e.dmg_per_tick, 4), tick: Math.max(.05, num(e.tick, .1)), oy: num(e.y_offset, -27) }); break;
+      case "pillar": out.push({ t, k: "pillar", delay: num(e.delay, .5), dmg: num(e.dmg, 15), w: num(e.width, 28) }); break;
+      case "meteor": out.push({ t, k: "meteor", delay: num(e.delay, .5), dmg: num(e.dmg, 6), dx: num(e.x_offset) }); break;
+      case "nova": out.push({ t, k: "nova", r: num(e.radius, 60), dmg: num(e.dmg, 12), kb: Math.max(120, kb), heal: num(e.heal) }); break;
+      case "heal": out.push({ t, k: "heal", hp: num(e.hp, 10) }); break;
+      case "fx": { const w = String(e.what) as (typeof FXS)[number]; if (FXS.includes(w)) out.push({ t, k: "fx", what: w, a: w === "shake" ? 2 : w === "flash" ? .4 : undefined }); break; }
+      case "counter_stance": out.push({ t, k: "counter", w: Math.max(.2, num(e.window, .25)), then: mapEvs((e.then as PackEv[]) ?? []) }); break;
+      case "armor": out.push({ t, k: "armor", hits: Math.max(1, num(e.hits, 1)), s: Math.max(.25, num(e.seconds, .3)) }); break;
+      case "buff": out.push({ t, k: "buff", stat: String(e.stat), amt: num(e.amount, .1), s: num(e.seconds, 1) }); break;
+      case "debuff_on_hit": out.push({ t, k: "debuff", eff: String(e.effect), amt: num(e.amount, 3), s: num(e.seconds, .8) }); break;
+      case "trap": out.push({ t, k: "trap", dmg: num(e.dmg, 12), s: Math.max(1.4, num(e.seconds, 1)), seal: e.kind === "seal" }); break;
+      case "summon": out.push({ t, k: "summon", dmg: num(e.dmg, 6), hits: Math.max(1, Math.min(6, num(e.hits, 3))), s: Math.max(.6, num(e.seconds, 1)) }); break;
+      case "reverse_gravity": out.push({ t, k: "float", s: num(e.seconds, .5) }); break;
+      case "time_stop": out.push({ t, k: "tstop", s: Math.min(1.4, num(e.seconds, 1)) }); break;
+      case "invulnerable": out.push({ t, k: "inv", s: num(e.seconds, .5) }); break;
+      // aiming, cues and the rewind bookkeeping are animation and story beats, not hits: nothing to do here
+    }
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+function packMove(slot: PackSlot, state: Move["state"], cost: number, min: number): Move {
+  const ev = mapEvs(slot.events), last = ev.reduce((m, e) => Math.max(m, e.t), 0);
+  return { name: slot.name, state, dur: Math.max(min, num(slot.duration), last + .28), cost: num(slot.cost_ki, cost), ev, air: !!slot.air };
+}
+/** How much an ultimate's whole animation deals once it connects: the sum of its hits, kept in the range the old ultimates used. */
+export function ultDamage(slot: PackSlot): number {
+  let s = 0;
+  for (const e of slot.events) {
+    const d = num(e.dmg);
+    if (e.type === "beam") s += num(e.dmg_per_tick) * num(e.duration) / Math.max(.05, num(e.tick, .1));
+    else if (e.type === "summon") s += d * num(e.hits, 1);
+    else if (e.type === "teleport_chain") s += num(e.dmg_each) * num(e.hops);
+    else if (["hit", "damage", "decay_contact", "grab", "nova", "pillar", "meteor", "proj", "shoot", "trap"].includes(e.type)) s += d;
+  }
+  return s > 0 ? Math.max(30, Math.min(52, s)) : 34;
+}
+/** Where an ultimate's opening reaches, from its cutscene kind. */
+const REACH: Record<UltKind, Extract<Ev, { k: "ultgo" }>["reach"]> = { beam: "line", wave: "line", barrage: "line", flurry: "rush", fist: "rush", nova: "area", meteors: "all", domain: "all" };
+export function packMoves(ch: Char): { blast: Move; special: Move; special2: Move; ult: Move } | null {
+  const g = ch.pack?.g;
+  if (!g) return null;
+  const reach = REACH[ch.ultKind] ?? "line", rush = reach === "rush";
+  const ult: Move = { name: g.ult.name, state: "ult", dur: rush ? .62 : .55, cost: 100, ev: rush
+    ? [{ t: .02, k: "fx", what: "charge" }, { t: .08, k: "dash", v: 460, d: .2 }, { t: .26, k: "ultgo", reach }]
+    : [{ t: .02, k: "fx", what: "charge" }, { t: .2, k: "ultgo", reach }, { t: .2, k: "fx", what: "flash", a: .5 }] };
+  return { blast: packMove(g.blast, "blast", 10, .36), special: packMove(g.special_1, "special", 30, .5), special2: packMove(g.special_2, "special", 30, .5), ult };
 }

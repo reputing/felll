@@ -6,20 +6,21 @@ import { Input } from "./input";
 import { Screens } from "./screens";
 import { Match } from "./fight";
 import { textC, text, textW } from "./font";
-import type { Char } from "./roster";
+import { loadPack, type Char } from "./roster";
 
 const DT = 1 / 60;
 export interface ClashHandle { destroy(): void; /** the live game object, for tests */ inspect(): unknown }
 
 class Clash {
   settings = loadSettings(); audio = new Audio8(); input = new Input(() => this.settings);
-  g: CanvasRenderingContext2D; screens: Screens; match: Match | null = null;
+  g: CanvasRenderingContext2D; screens: Screens | null = null; match: Match | null = null;
   paused = false; pauseSel = 0; last: { chars: [Char, Char]; cpu: [boolean, boolean]; stage: number; teams?: [Char[], Char[]] } | null = null;
   private raf = 0; private acc = 0; private prev = 0; private t = 0; private dead = false; private unlocked = false;
   constructor(private canvas: HTMLCanvasElement, private onFullscreen: () => void) {
     canvas.width = SW; canvas.height = SH; this.g = canvas.getContext("2d", { alpha: false })!; this.g.imageSmoothingEnabled = false;
     this.audio.setVolumes(this.settings.master, this.settings.music, this.settings.sfx);
-    this.screens = new Screens({ input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s, t) => this.startMatch(c, cpu, s, t), fullscreen: onFullscreen });
+    // the roster (and every fighter's art) comes from /clash/roster.json; the screens are built once it is in
+    void loadPack().then(() => { if (!this.dead) this.screens = new Screens({ input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s, t) => this.startMatch(c, cpu, s, t), fullscreen: onFullscreen }); });
     window.addEventListener("keydown", this.kd); window.addEventListener("keyup", this.ku); window.addEventListener("blur", this.blur);
     document.addEventListener("visibilitychange", this.vis); canvas.addEventListener("pointerdown", this.pd);
     this.prev = performance.now(); this.raf = requestAnimationFrame(this.frame);
@@ -29,7 +30,7 @@ class Clash {
   private ku = (e: KeyboardEvent) => this.input.keyup(e);
   private blur = () => { this.input.blur(); if (this.match && this.match.phase !== "done") this.paused = true; };
   private vis = () => { if (document.hidden) this.blur(); };
-  private pd = () => { this.unlock(); if (this.screens.scr === "title") this.screens.go("menu"); };
+  private pd = () => { this.unlock(); if (this.screens?.scr === "title") this.screens.go("menu"); };
 
   private startMatch(chars: [Char, Char], cpu: [boolean, boolean], stage: number, teams?: [Char[], Char[]]) {
     this.last = { chars, cpu, stage, teams }; this.paused = false; this.pauseSel = 0;
@@ -38,6 +39,7 @@ class Clash {
       chars, teams, cpu, stage, settings: this.settings, audio: this.audio, input: this.input,
       onEnd: (winner) => {
         const m = this.match; this.match = null;
+        if (!this.screens) return;
         this.screens.result = { winner, chars, cpu, stage, teams, star: m && winner >= 0 ? m.fs[winner as 0 | 1].ch : undefined, rounds: m ? [m.wins[0], m.wins[1]] : [0, 0] };
         this.screens.go("result");
       },
@@ -52,7 +54,7 @@ class Clash {
       if (nav.pause && this.match.phase !== "done") { this.paused = !this.paused; this.pauseSel = 0; this.audio.sfx(this.paused ? "back" : "select"); this.input.flush(); }
       else if (this.paused) this.tickPause();
       else this.match.update(DT);
-    } else this.screens.update(DT);
+    } else this.screens?.update(DT);
     this.input.endTick();
   }
   private tickPause() {
@@ -63,8 +65,8 @@ class Clash {
     this.audio.sfx("select");
     if (this.pauseSel === 0) this.paused = false;
     else if (this.pauseSel === 1 && this.last) this.startMatch(this.last.chars, this.last.cpu, this.last.stage, this.last.teams);
-    else if (this.pauseSel === 2) { const solo = this.last?.cpu[1] ?? false; this.match = null; this.paused = false; this.screens.startSelect(solo, !!this.last?.teams); }
-    else { this.match = null; this.paused = false; this.screens.go("menu"); }
+    else if (this.pauseSel === 2) { const solo = this.last?.cpu[1] ?? false; this.match = null; this.paused = false; this.screens?.startSelect(solo, !!this.last?.teams); }
+    else { this.match = null; this.paused = false; this.screens?.go("menu"); }
   }
 
   private frame = (now: number) => {
@@ -77,7 +79,8 @@ class Clash {
     const g = this.g;
     if (this.match) {
       this.match.draw(g); if (this.paused) this.drawPause(g);
-    } else this.screens.draw(g);
+    } else if (this.screens) this.screens.draw(g);
+    else { g.fillStyle = "#120a22"; g.fillRect(0, 0, SW, SH); textC(g, "LOADING FIGHTERS" + ".".repeat(Math.floor(now / 300) % 4), 160, 86, "#ffc2dd", 1, "#120a22"); }
   };
   private drawPause(g: CanvasRenderingContext2D) {
     g.fillStyle = "rgba(10,4,26,.72)"; g.fillRect(0, 0, SW, SH);

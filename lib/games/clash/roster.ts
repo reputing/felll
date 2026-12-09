@@ -1,5 +1,6 @@
-// The roster: 120 original anime-style fighters, generated from a fixed seed so everyone gets the same cast.
-// Nothing here copies an existing character; archetypes are the classic shonen roles (ki fighter, ninja, swordsman, mage...).
+// The roster. The real one is the anime-fighter-roster pack (155 characters, 347 playable forms, each with a hand-made sprite sheet,
+// cut-in, animated ultimate, entrance and home scene), imported into public/clash by scripts/clash-import.py and fetched at boot.
+// Below it is the old code-drawn cast, kept only as the fallback if roster.json cannot be fetched.
 import { mulberry } from "./gfx-core";
 
 export type Arch = "ki" | "ninja" | "sword" | "mage" | "brawler" | "speed" | "dark" | "light" | "gun";
@@ -19,6 +20,61 @@ export interface Char {
   ultKind: UltKind; featured: boolean; from?: string;
   /** costume id for hand-dressed featured fighters (see featuredCostume in gfx.ts); generated fighters dress from outfit + seed */
   look?: string;
+  /** pack fighters: the asset folder, the form's name ("Super Saiyan"), where it sits in the roster, and its data */
+  slug?: string; form?: string; charIdx?: number; pack?: PackForm; special2?: string;
+}
+
+// ---- the pack ------------------------------------------------------------------------------------------------------------------
+export interface PackEv { type: string; t: number; [k: string]: unknown }
+export interface PackSlot { name: string; cost_ki?: number; duration?: number; air?: boolean; events: PackEv[]; cutscene_kind?: UltKind; stage_impact?: { force: number; radius: number; allowCollapse?: boolean } }
+export interface PackForm {
+  s: string; c: number; f: string; n: string; ti: string; cm: string;
+  g: { arch: Arch; element: string; build: string; hp: number; speed: number; power: number; quote: string; passive: { name: string; what: string }; blast: PackSlot; special_1: PackSlot; special_2: PackSlot; ult: PackSlot };
+  /** animations: frame count, grid columns, per-frame ms; the ultimate also has its impact times */
+  u: { n: number; c: number; ms: number[]; imp: number[]; rel: number };
+  e: { n: number; c: number; ms: number[]; w: number; h: number; a: [number, number] };
+  h: { n: number; c: number; ms: number[]; t: string; a: string };
+}
+export interface PackProp { id: string; label: string; x: number; y: number; width: number; height: number; hp: number; weakness: string; collapse?: [number, number]; intact: string; broken: string; debrisColors: string[] }
+export interface PackStage { id: number; name: string; respawn: [number, number]; hazard: string; surface: string; fallDamage: number; objects: PackProp[] }
+/** A character on the select screen: its name, series and its forms (indices into getRoster()). */
+export interface Pick { n: string; src: string; forms: number[] }
+
+let pack: { chars: Pick[]; forms: Char[]; stages: PackStage[] } | null = null;
+const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+function fromPack(f: PackForm, i: number, chars: Pick[]): Char {
+  const g = f.g, el = ELEMS.find((e) => e.id === g.element) ?? ELEMS[0];
+  return {
+    id: i, name: chars[f.c].n, form: f.f, slug: f.s, charIdx: f.c, pack: f, title: f.ti, arch: ARCHS.includes(g.arch) ? g.arch : "ki", elem: el, seed: hash(f.s),
+    skin: 1, hairStyle: 0, hairHue: 0, hairSat: .5, hairL: .3, eyeHue: 0, outfit: 0, c1: [el.hue, .6, .5], c2: [(el.hue + 180) % 360, .4, .3], acc: 0,
+    build: g.build === "heavy" ? 2 : g.build === "slim" ? 0 : 1, hp: g.hp, speed: g.speed, power: g.power,
+    special: g.special_1.name, special2: g.special_2.name, ult: g.ult.name, quote: g.quote, ultKind: g.ult.cutscene_kind ?? DEFAULT_ULT[g.arch] ?? "beam", featured: true, from: chars[f.c].src,
+  };
+}
+let loading: Promise<boolean> | null = null;
+/** Fetches the pack roster once. Resolves false (and the old cast is used) if it cannot be loaded. */
+export function loadPack(): Promise<boolean> {
+  if (loading) return loading;
+  loading = fetch("/clash/roster.json").then((r) => (r.ok ? r.json() : null)).then((d: { chars: { n: string; src: string; forms: number[] }[]; forms: PackForm[]; stages: PackStage[] } | null) => {
+    if (!d?.forms?.length) return false;
+    const chars: Pick[] = d.chars.map((c) => ({ n: c.n, src: c.src, forms: c.forms }));
+    pack = { chars, forms: d.forms.map((f, i) => fromPack(f, i, chars)), stages: d.stages };
+    roster = null;
+    return true;
+  }).catch(() => false);
+  return loading;
+}
+/** The characters as the select screen shows them. Without the pack, every old fighter is a character with one form. */
+export function getChars(): Pick[] {
+  if (pack) return pack.chars;
+  return getRoster().map((c, i) => ({ n: c.name, src: c.from ?? "", forms: [i] }));
+}
+export const packStage = (i: number): PackStage | null => pack?.stages[i] ?? null;
+/** The next form of the same character, for transforming mid-fight. */
+export function nextForm(ch: Char): Char | null {
+  if (!pack || ch.charIdx === undefined) return null;
+  const fs = pack.chars[ch.charIdx].forms, i = fs.indexOf(ch.id);
+  return i >= 0 && i < fs.length - 1 ? pack.forms[fs[i + 1]] : null;
 }
 export const ARCH_NAME: Record<Arch, string> = { ki: "Ki Fighter", ninja: "Ninja", sword: "Swordsman", mage: "Mage", brawler: "Brawler", speed: "Speedster", dark: "Reaper", light: "Hero", gun: "Gunner" };
 export const ARCHS = Object.keys(ARCH_NAME) as Arch[];
@@ -94,6 +150,7 @@ const FEATURED: Omit<Char, "id">[] = [
 export const COUNT = 120;
 let roster: Char[] | null = null;
 export function getRoster(): Char[] {
+  if (pack) return pack.forms;
   if (roster) return roster;
   const rnd = mulberry(20260125), pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
   const used = new Set<string>(FEATURED.map((f) => f.name)), out: Char[] = FEATURED.map((f, i) => ({ ...f, id: i }));

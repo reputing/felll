@@ -1,66 +1,23 @@
-// Optional hand-made pixel art. Every fighter, portrait, ultimate cut-in and stage is drawn in code by default; drop PNGs into
-// public/clash/ (see public/clash/ART_SPEC.md) and they replace the drawn version one by one. Anything that is missing falls back.
-//
-// The art is snapped to the game's pixel grid on load, so a sheet made at any whole multiple of the logical size (1x, 3x, 4x, 8x...)
-// works, and slightly wobbly AI-made sheets are cleaned up by taking the majority colour of each logical pixel.
+// The pixel art: every fighter's sprite sheet, cut-in, animated ultimate, entrance and home scene, the portraits and the stages, from
+// the anime-fighter-roster pack. scripts/clash-import.py stores it all at 1x under public/clash (the pack ships exact 3x upscales) and
+// flattens each animation into a grid of frames. Anything still loading returns null, and callers just try again next frame.
 const FW = 64, FH = 72; // the fighter frame (same as gfx.ts; kept here so gfx can import this file without a cycle)
-
-export type AssetKind = "chars" | "portraits" | "cutins" | "stages";
-export const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, "");
-
-interface Manifest { chars?: string[]; portraits?: string[]; cutins?: string[]; stages?: (number | string)[] }
-let manifest: Manifest | null = null, manifestState: "idle" | "loading" | "done" = "idle";
-const store = new Map<string, HTMLCanvasElement | null>(); // null = known to be missing
-const pending = new Set<string>();
 const BASE = "/clash/";
+/** columns of the portrait atlas (scripts/clash-import.py lays them out 20 to a row, in roster order) */
+const PCOLS = 20;
 
-function loadManifest() {
-  if (manifestState !== "idle" || typeof fetch === "undefined") return;
-  manifestState = "loading";
-  fetch(BASE + "manifest.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((m) => { manifest = m && typeof m === "object" ? m : {}; }).catch(() => { manifest = {}; }).finally(() => { manifestState = "done"; });
-}
-
-/** Cleans a loaded image up to exactly w x h logical pixels: majority colour per pixel, hard alpha. */
-function snap(im: HTMLImageElement, w: number, h: number): HTMLCanvasElement {
-  const sw = im.naturalWidth, sh = im.naturalHeight, src = document.createElement("canvas"); src.width = sw; src.height = sh;
-  const sg = src.getContext("2d", { willReadFrequently: true })!; sg.drawImage(im, 0, 0);
-  const sd = sg.getImageData(0, 0, sw, sh).data, out = document.createElement("canvas"); out.width = w; out.height = h;
-  const og = out.getContext("2d")!, od = og.createImageData(w, h), kx = sw / w, ky = sh / h;
-  const pts: [number, number][] = [[.5, .5], [.3, .3], [.7, .3], [.3, .7], [.7, .7]];
-  const votes = new Map<number, { n: number; r: number; g: number; b: number }>();
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    votes.clear();
-    let best = 0, bn = 0, br = 0, bg = 0, bb = 0;
-    for (const [fx, fy] of pts) {
-      const sx = Math.min(sw - 1, Math.floor((x + fx) * kx)), sy = Math.min(sh - 1, Math.floor((y + fy) * ky)), i = (sy * sw + sx) * 4;
-      const a = sd[i + 3], k = a < 128 ? 0 : 1 + (((sd[i] >> 3) << 10) | ((sd[i + 1] >> 3) << 5) | (sd[i + 2] >> 3));
-      let v = votes.get(k); if (!v) { v = { n: 0, r: sd[i], g: sd[i + 1], b: sd[i + 2] }; votes.set(k, v); }
-      v.n++;
-      if (v.n > bn) { bn = v.n; best = k; br = v.r; bg = v.g; bb = v.b; }
-    }
-    if (best) { const o = (y * w + x) * 4; od.data[o] = br; od.data[o + 1] = bg; od.data[o + 2] = bb; od.data[o + 3] = 255; }
+const imgs = new Map<string, HTMLImageElement | null>();
+/** A loaded image, or null while it loads (or if it failed). Safe to call every frame: the first call starts the download. */
+export function img(path: string): HTMLImageElement | null {
+  const im = imgs.get(path);
+  if (im === undefined) {
+    if (typeof Image === "undefined") return null;
+    const e = new Image(); e.decoding = "async";
+    e.onerror = () => imgs.set(path, null);
+    e.src = BASE + path; imgs.set(path, e);
+    return null;
   }
-  og.putImageData(od, 0, 0);
-  return out;
-}
-
-/** The snapped art for one asset, or null while it loads or if there is none. Safe to call every frame. */
-export function asset(kind: AssetKind, name: string, w: number, h: number): HTMLCanvasElement | null {
-  const k = kind + "/" + name, hit = store.get(k);
-  if (hit !== undefined) return hit;
-  if (typeof document === "undefined") return null;
-  loadManifest();
-  if (!manifest) return null;
-  const list = manifest[kind] as (string | number)[] | undefined;
-  if (!list || !list.map(String).includes(name)) { store.set(k, null); return null; }
-  if (!pending.has(k)) {
-    pending.add(k);
-    const im = new Image();
-    im.onload = () => { try { store.set(k, snap(im, w, h)); } catch { store.set(k, null); } };
-    im.onerror = () => store.set(k, null);
-    im.src = BASE + kind + "/" + name + ".png";
-  }
-  return null;
+  return im && im.complete && im.naturalWidth ? im : null;
 }
 
 // ---- sprite sheet: 8 columns x 6 rows of 64x72 cells --------------------------------------------------------------------------------
@@ -72,11 +29,12 @@ export const CELL = {
 } as const;
 
 const cells = new Map<string, HTMLCanvasElement>();
-/** One 64x72 frame of a fighter's sheet, or null if that fighter has no sheet (yet). Feet stand at (32, 66), facing right, like the drawn frames. */
-export function sheetFrame(name: string, cell: number): HTMLCanvasElement | null {
-  const sheet = asset("chars", slugOf(name), FW * COLS, FH * ROWS);
+/** One 64x72 frame of a fighter's sheet, or null while it loads. Feet stand at (32, 66), facing right, like the drawn frames. */
+export function sheetFrame(slug: string | undefined, cell: number): HTMLCanvasElement | null {
+  if (!slug) return null;
+  const sheet = img(`f/${slug}/sheet.png`);
   if (!sheet) return null;
-  const k = name + "#" + cell;
+  const k = slug + "#" + cell;
   let c = cells.get(k);
   if (!c) {
     c = document.createElement("canvas"); c.width = FW; c.height = FH;
@@ -85,11 +43,48 @@ export function sheetFrame(name: string, cell: number): HTMLCanvasElement | null
   }
   return c;
 }
-export const hasSheet = (name: string) => !!asset("chars", slugOf(name), FW * COLS, FH * ROWS);
+/** Starts loading everything a fighter needs in a match, so the ultimate and entrance are ready when they play. */
+export function preload(slug: string | undefined) {
+  if (!slug) return;
+  for (const f of ["sheet", "cutin", "ult", "entr"]) img(`f/${slug}/${f}.png`);
+}
 
-export const portraitArt = (name: string) => asset("portraits", slugOf(name), 28, 28);
-export const cutinArt = (name: string) => asset("cutins", slugOf(name), 160, 90);
-export const stageArt = (i: number) => asset("stages", String(i), 320, 180);
+const ports = new Map<number, HTMLCanvasElement>();
+/** A 28x28 portrait from the atlas, by roster index. */
+export function portraitArt(idx: number): HTMLCanvasElement | null {
+  const atlas = img("portraits.png");
+  if (!atlas) return null;
+  let c = ports.get(idx);
+  if (!c) {
+    c = document.createElement("canvas"); c.width = 28; c.height = 28;
+    c.getContext("2d")!.drawImage(atlas, (idx % PCOLS) * 28, Math.floor(idx / PCOLS) * 28, 28, 28, 0, 0, 28, 28);
+    ports.set(idx, c);
+  }
+  return c;
+}
+export const cutinArt = (slug: string | undefined) => (slug ? img(`f/${slug}/cutin.png`) : null);
+export const stageArt = (i: number) => img(`stages/${i}/stage.png`);
+export const propArt = (i: number, file: string) => img(`stages/${i}/${file}`);
+
+/** Which frame of an animation is showing `ms` milliseconds in, given each frame's duration. Holds the last frame after the end. */
+export function frameAt(ms: number[], t: number): number {
+  let acc = 0;
+  for (let i = 0; i < ms.length; i++) { acc += ms[i]; if (t < acc) return i; }
+  return ms.length - 1;
+}
+export const animLen = (ms: number[]) => ms.reduce((a, b) => a + b, 0);
+/**
+ * Draws frame `i` of one of a fighter's animations ("ult", "entr" or "home": w x h frames, `cols` to a row) with its top-left at (x, y)
+ * at `scale`, mirrored when `flip`. Returns false while the art is still loading.
+ */
+export function drawAnim(g: CanvasRenderingContext2D, slug: string, kind: "ult" | "entr" | "home", i: number, cols: number, w: number, h: number, x: number, y: number, scale = 1, flip = false): boolean {
+  const im = img(`f/${slug}/${kind}.png`);
+  if (!im) return false;
+  const sx = (i % cols) * w, sy = Math.floor(i / cols) * h;
+  if (flip) { g.save(); g.translate(x + w * scale, y); g.scale(-1, 1); g.drawImage(im, sx, sy, w, h, 0, 0, w * scale, h * scale); g.restore(); }
+  else g.drawImage(im, sx, sy, w, h, x, y, w * scale, h * scale);
+  return true;
+}
 
 /** Which cell of the sheet a pose belongs to. `state` is the engine's pose name; p is progress through the move (0..1). */
 export function cellFor(state: string, t: number, p: number, vy: number, grounded: boolean): number {
@@ -98,6 +93,7 @@ export function cellFor(state: string, t: number, p: number, vy: number, grounde
     case "back": return CELL.back + (Math.floor(t * 11) % 4);
     case "jump": return vy < 0 ? CELL.jumpUp : CELL.jumpDown;
     case "block": return CELL.block;
+    case "crouch": return CELL.crouch;
     case "punch": return CELL.punch + (p < .34 ? 0 : p < .67 ? 1 : 2);
     case "kick": return CELL.kick + (p < .35 ? 0 : p < .7 ? 1 : 2);
     case "uppercut": return CELL.uppercut;
@@ -106,11 +102,13 @@ export function cellFor(state: string, t: number, p: number, vy: number, grounde
     case "airpunch": return CELL.airPunch;
     case "airkick": return CELL.airKick;
     case "blast": case "ki": return p < .45 ? CELL.kiCharge : CELL.kiFire;
+    case "charge": return CELL.kiCharge;
     case "special": return p < .5 ? CELL.specialWind : CELL.specialGo;
     case "ult": return p < .6 ? CELL.ultWind : CELL.ultGo;
     case "throw": return p < .5 ? CELL.throwGrab : CELL.throwToss;
     case "parry": return CELL.parry;
     case "dash": case "rush": return CELL.dash;
+    case "blink": return CELL.blink;
     case "roll": return Math.floor(t * 14) % 2 ? CELL.rollB : CELL.rollA;
     case "hit": return CELL.hit;
     case "air": return CELL.airHit;
