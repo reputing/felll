@@ -12,6 +12,10 @@ import { newInp, BUFFER, type Inp, type Input } from "./input";
 import type { Audio8 } from "./audio";
 
 const G = 900, WALL_L = 14, WALL_R = 306, EDGE_L = 34, EDGE_R = 286;
+/** movement speeds in px/s (times the fighter's speed stat), and how many air hits a juggle takes before it ends in a knockdown */
+const WALK = 88, RUN = 210, DASH = 310, BACKDASH = 250, JUGGLE_MAX = 14;
+/** combo ranks: the hit count each starts at, its name and colour ("" = rainbow) */
+const RANKS: [number, string, string][] = [[3, "NICE", "#c9ffd8"], [6, "GREAT", "#c9ffd8"], [10, "AWESOME", "#fff3a0"], [15, "INSANE", "#ff9f5c"], [20, "CRAZY", "#ff6f8a"], [30, "GODLIKE", ""], [40, "LEGENDARY", ""], [50, "UNREAL", ""]];
 type St = "idle" | "walk" | "back" | "run" | "jump" | "block" | "punch" | "kick" | "blast" | "special" | "ult" | "throw" | "dash" | "dodge" | "hit" | "air" | "down" | "ko" | "win";
 const FREE: St[] = ["idle", "walk", "back", "run", "jump", "block"];
 /** What the arena does to you. Walls bounce you, cliffs and lava let you be kicked off, ice is slippery, and some stages throw things at you. */
@@ -37,17 +41,21 @@ class Fighter {
   state: St = "idle"; t = 0; move: Move | null = null; evI = 0; stun = 0; inv = 0; flash = 0; flashCol = "#fff"; connected = false; serial = 0;
   active: { ev: HitEv; until: number }[] = [];
   dashV = 0; dashT = 0; afterT = 0; dodgeDur = 0;
-  gotHit = 0; combo = 0; comboT = 0; comboPop = 0; comboDmg = 0;
+  gotHit = 0; combo = 0; comboT = 0; comboPop = 0; comboDmg = 0; rankPop = 0;
   healCap = 0; jumps = 0; airDash = true; stall = 3; jumpHold = false; chainP = 0; chainK = 0; juggle = 0; bounced = false; wallBounced = false; slam = false; falling = false; tagCd = 0; assistCd = 0;
   parryT = 0; parryCd = 0; glow = 0; aura = 0;
   /** pack moves: super armour, a counter stance, a timed buff, the status effect the next hit applies, and effects on this fighter */
   armor = 0; armorT = 0; counterT = 0; counterEv: Ev[] | null = null; buffT = 0; buffSpd = 0; buffDef = 0;
   debuffNext: { eff: string; amt: number; s: number } | null = null; dot: { eff: string; amt: number; t: number; max: number } | null = null; floatT = 0; stopT = 0;
   tap = { left: -9, right: -9 };
+  /** a dash that came out of a connected hit: attacks from it carry on the string instead of starting a new one */
+  chase = false;
+  /** the form gauge: fills with time and with damage dealt and taken; full, the form key goes to the next form (each one fills slower) */
+  formG = 0; formTier = 0; nx: Char | null = null;
   ai: AI | null = null; inp: Inp = newInp();
   mv!: { punch: Move; kick: Move; blast: Move; special: Move; special2: Move; ult: Move };
   col!: { b: string; l: string; d: string; w: string };
-  /** the form picked on the select screen; transformations last until the round ends */
+  /** the form picked on the select screen. Transformations last the whole match. */
   base: Char;
   constructor(public ch: Char, public pl: 0 | 1) {
     this.maxHp = this.hp = this.ghost = Math.round(ch.hp * 1.0);
@@ -60,6 +68,7 @@ class Fighter {
     this.mv = pm ? { punch: punchMove, kick: kickMove, ...pm } : { punch: punchMove, kick: kickMove, blast: blastMove(ch), special: sp, special2: sp, ult: ultMove(ch) };
     const c = (l: number, s = 1) => { const r = hsl(ch.elem.hue, Math.min(1, ch.elem.sat * s), l); return `rgb(${r[0]},${r[1]},${r[2]})`; };
     this.col = { b: c(.58), l: c(.8, .8), d: c(.34), w: c(.95, .3) };
+    this.nx = nextForm(ch);
   }
   get grounded() { return this.y >= GROUND; }
   get free() { return FREE.includes(this.state); }
@@ -107,11 +116,10 @@ export class Match {
     this.pendingTag = [0, 0];
     const [a, b] = this.fs;
     for (const f of this.team.flat()) {
-      if (f.ch !== f.base) { f.setChar(f.base); f.maxHp = Math.round(f.base.hp); }
       f.x = f.pl === 0 ? 100 : 220; f.y = GROUND; f.vx = f.vy = 0; f.face = f.pl === 0 ? 1 : -1; f.hp = f.ghost = f.maxHp; f.ki = 100; f.state = "idle"; f.t = 0; f.move = null; f.active = [];
       f.stun = 0; f.inv = 0; f.flash = 0; f.dashT = 0; f.gotHit = 0; f.combo = 0; f.comboT = 0; f.parryT = 0; f.parryCd = 0; f.aura = 0; f.glow = 0;
-      f.jumps = 0; f.airDash = true; f.stall = 3; f.chainP = f.chainK = 0; f.juggle = 0; f.bounced = f.wallBounced = f.slam = f.falling = false; f.comboDmg = 0; f.tagCd = f.assistCd = 0;
-      f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null;
+      f.jumps = 0; f.airDash = true; f.stall = 4; f.chainP = f.chainK = 0; f.juggle = 0; f.bounced = f.wallBounced = f.slam = f.falling = false; f.comboDmg = 0; f.tagCd = f.assistCd = 0;
+      f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null; f.chase = false;
     }
     // the arena is rebuilt every round; the first round opens with both fighters' entrances
     const ps = packStage(this.o.stage);
@@ -191,7 +199,7 @@ export class Match {
   // ---------------------------------------------------------------- fighter step ------------------------------------------
   private step(f: Fighter, o: Fighter, dt: number, ctrl: boolean) {
     f.t += dt; f.inv = Math.max(0, f.inv - dt); f.flash = Math.max(0, f.flash - dt); f.parryT = Math.max(0, f.parryT - dt);
-    f.parryCd = Math.max(0, f.parryCd - dt); f.comboT -= dt; f.comboPop = Math.max(0, f.comboPop - dt); f.glow = Math.max(0, f.glow - dt); f.aura = Math.max(0, f.aura - dt);
+    f.parryCd = Math.max(0, f.parryCd - dt); f.comboT -= dt; f.comboPop = Math.max(0, f.comboPop - dt); f.rankPop = Math.max(0, f.rankPop - dt); f.glow = Math.max(0, f.glow - dt); f.aura = Math.max(0, f.aura - dt);
     f.tagCd = Math.max(0, f.tagCd - dt); f.assistCd = Math.max(0, f.assistCd - dt);
     f.armorT = Math.max(0, f.armorT - dt); f.counterT = Math.max(0, f.counterT - dt); f.floatT = Math.max(0, f.floatT - dt);
     if (f.buffT > 0) { f.buffT -= dt; if (f.buffT <= 0) f.buffSpd = f.buffDef = 0; }
@@ -200,9 +208,12 @@ export class Match {
     if (f.stopT > 0) { f.stopT -= dt; return; }
     if (f.falling) { this.physics(f, o, dt); return; }
     if (f.ai && ctrl) this.think(f, o, dt);
+    if (ctrl && this.phase === "fight") this.formGain(f, 1.5 * dt);
+    if (f.chase && f.grounded && f.state !== "dash") f.chase = false;
+    if (f.free && f.gotHit >= 5) this.comboEnd(o, f);
     if (f.free) { f.gotHit = 0; f.juggle = 0; f.bounced = false; f.wallBounced = false; f.slam = false; f.ki = Math.min(100, f.ki + 7 * dt); }
     if (ctrl || f.move) f.meter = Math.min(100, f.meter + .8 * dt);
-    if (f.grounded && f.state !== "ko") { f.jumps = 0; f.airDash = true; f.stall = 3; }
+    if (f.grounded && f.state !== "ko") { f.jumps = 0; f.airDash = true; f.stall = 4; }
     const toward = f.face === 1 ? "right" : "left";
     switch (f.state) {
       case "idle": case "walk": case "back": case "jump": case "block": case "run":
@@ -212,9 +223,16 @@ export class Match {
       case "dash":
         if (ctrl && f.t > .1) {
           if (f.inp.buf.up > 0 && f.grounded) { f.inp.buf.up = 0; this.cancelMove(f); this.jumpUp(f, false); break; }
-          if (this.tryAttack(f, o, false)) break;
+          if (f.inp.buf.form > 0 && this.transform(f, o)) break;
+          if (this.tryAttack(f, o, f.chase)) break;
         }
-        if (f.t >= .3 && f.state === "dash") { f.state = f.grounded ? (f.dashV * f.face > 0 && f.inp.held[toward] ? "run" : "idle") : "jump"; f.t = 0; }
+        // keep holding: a forward dash turns into a run early, a back dash chains into another one
+        if (ctrl && f.state === "dash" && f.grounded) {
+          const fwd = f.dashV * f.face > 0, away = f.face === 1 ? "left" : "right";
+          if (fwd && f.t >= .2 && f.inp.held[toward]) { f.state = "run"; f.t = 0; f.chase = false; f.vx = f.dashV * .8; break; }
+          if (!fwd && f.t >= .26 && f.inp.held[away] && !f.inp.held[toward] && !f.inp.held.down) { this.startDash(f, -1, true); break; }
+        }
+        if (f.t >= .3 && f.state === "dash") { f.state = f.grounded ? (f.dashV * f.face > 0 && f.inp.held[toward] ? "run" : "idle") : "jump"; f.t = 0; f.chase = false; }
         break;
       case "dodge":
         if (ctrl && f.t > .14 && f.t < f.dodgeDur) this.tryAttack(f, o, false); // roll into an attack
@@ -240,17 +258,20 @@ export class Match {
     if (f.grounded) f.face = o.x >= f.x ? 1 : -1;
     // parry: guard the instant before the hit lands
     if (f.grounded && (I.edge.down || I.edge[away]) && f.parryCd <= 0) { f.parryT = .13; f.parryCd = .5; }
-    if (I.buf.tag > 0 && (this.tag(f, o) || this.transform(f))) return;
+    if (I.buf.tag > 0 && this.tag(f, o)) return;
+    if (I.buf.form > 0 && this.transform(f, o)) return;
     if (I.edge.dodge && this.dodge(f, o)) return;
     if (this.dashTap(f)) return;
     if (this.tryAttack(f, o, false)) return;
-    const sp = 74 * this.spd(f), A = 1500 * dt * (this.fx.ice ? .09 : 1);
+    const sp = WALK * this.spd(f), A = 1500 * dt * (this.fx.ice ? .09 : 1);
     if (f.grounded) {
       if (I.buf.up > 0) { I.buf.up = 0; this.jumpUp(f, false); return; }
       let target = 0;
       if (I.held.down) this.setSt(f, "block");
-      else if (f.state === "run" && I.held[toward]) target = f.face * 170 * this.spd(f);
+      else if (f.state === "run" && I.held[toward]) target = f.face * RUN * this.spd(f);
       else if (I.held[away] && !I.held[toward]) { this.setSt(f, "back"); target = -f.face * sp * .72; }
+      // walking forward for a moment breaks into a run on its own: no double tap needed to get moving
+      else if (I.held[toward] && !I.held[away] && f.state === "walk" && f.t >= .18) { this.setSt(f, "run"); target = f.face * RUN * this.spd(f); this.dust(f.x, GROUND, 3); }
       else if (I.held[toward] && !I.held[away]) { this.setSt(f, "walk"); target = f.face * sp; }
       else this.setSt(f, "idle");
       f.vx += clamp(target - f.vx, -A, A);
@@ -276,8 +297,8 @@ export class Match {
   }
 
   private jumpUp(f: Fighter, high: boolean) {
-    const I = f.inp, sp = 74 * this.spd(f);
-    f.vy = high ? -345 : -312; f.y = GROUND - 1; f.vx = I.held.right ? sp : I.held.left ? -sp : f.vx * .4; f.jumpHold = !high;
+    const I = f.inp, sp = WALK * this.spd(f), carry = Math.max(sp, Math.abs(f.vx) * .85);
+    f.vy = high ? -345 : -312; f.y = GROUND - 1; f.vx = I.held.right ? carry : I.held.left ? -carry : f.vx * .4; f.jumpHold = !high;
     this.setSt(f, "jump"); this.sfx("jump"); this.dust(f.x, GROUND, 5);
   }
   private cancelMove(f: Fighter) {
@@ -297,11 +318,31 @@ export class Match {
     }
     return false;
   }
-  private startDash(f: Fighter, rel: 1 | -1) {
+  /** A ground dash. Only a fresh back dash (double tap) slips through attacks; chained and held ones do not. */
+  private startDash(f: Fighter, rel: 1 | -1, chain = false) {
     this.cancelMove(f);
-    f.state = "dash"; f.t = 0; f.dashV = rel * f.face * (rel > 0 ? 260 : 215); f.dashT = rel > 0 ? .2 : .22; f.vx = 0;
-    if (rel < 0) f.inv = Math.max(f.inv, .16);
-    this.sfx("jump"); this.dust(f.x, GROUND, 4);
+    f.state = "dash"; f.t = 0; f.dashV = rel * f.face * (rel > 0 ? DASH : BACKDASH); f.dashT = rel > 0 ? .2 : .22; f.vx = 0; f.chase = false;
+    if (rel < 0 && !chain) f.inv = Math.max(f.inv, .16);
+    this.sfx("jump"); this.dust(f.x, GROUND, 4); if (chain) this.ghost(f);
+  }
+  private airDashGo(f: Fighter, rel: 1 | -1) {
+    this.cancelMove(f); f.airDash = false; f.state = "dash"; f.t = 0; f.dashV = rel * f.face * 300; f.dashT = .2; f.vy = Math.min(f.vy, -10) * .2; f.vx = 0; f.chase = false;
+    this.sfx("slash"); this.ghost(f);
+  }
+  /**
+   * Hold a direction when an attack ends (or once it has connected and is winding down) and you dash that way at once:
+   * no double tap. Forward keeps going into a run, back keeps back-dashing. After a hit in the air, holding forward air-dashes
+   * after them. A dash out of a hit is a chase: the next button carries on the string.
+   */
+  private holdDash(f: Fighter, o: Fighter, chase: boolean): boolean {
+    if (this.phase !== "fight" || f.hp <= 0) return false;
+    const I = f.inp; if (I.held.down) return false;
+    const face: 1 | -1 = o.x >= f.x ? 1 : -1, toward = face === 1 ? "right" : "left", away = face === 1 ? "left" : "right";
+    const tw = I.held[toward] && !I.held[away], aw = I.held[away] && !I.held[toward];
+    if (!tw && !aw) return false;
+    if (f.grounded) { f.face = face; this.startDash(f, tw ? 1 : -1, true); f.chase = chase && tw; return true; }
+    if (chase && tw && f.airDash) { this.airDashGo(f, 1); f.chase = true; return true; }
+    return false;
   }
 
   /** The dodge key. On the ground: sidestep, roll through them, or back-step (all with brief invulnerability). With DOWN held: blink behind them. In the air: air dash. */
@@ -309,8 +350,7 @@ export class Match {
     const I = f.inp, toward = f.face === 1 ? "right" : "left", away = f.face === 1 ? "left" : "right", tw = I.held[toward], aw = I.held[away];
     if (!f.grounded) {
       if (!f.airDash) return false;
-      this.cancelMove(f); f.airDash = false; f.state = "dash"; f.t = 0; f.dashV = (aw && !tw ? -1 : 1) * f.face * 270; f.dashT = .2; f.vy = Math.min(f.vy, -10) * .2; f.vx = 0;
-      this.sfx("slash"); this.ghost(f); return true;
+      this.airDashGo(f, aw && !tw ? -1 : 1); return true;
     }
     if (I.held.down) { if (f.ki < 25) return false; this.cancelMove(f); this.blink(f, o, 25); return true; }
     this.cancelMove(f);
@@ -342,14 +382,26 @@ export class Match {
   private comboOptions(f: Fighter, o: Fighter): boolean {
     const I = f.inp;
     if (I.buf.tag > 0 && this.tag(f, o)) return true;
+    if (I.buf.form > 0 && this.transform(f, o)) return true;
     if (I.edge.dodge && this.dodge(f, o)) return true;
     if (I.buf.up > 0) {
       if (f.grounded) { I.buf.up = 0; this.cancelMove(f); this.jumpUp(f, true); return true; }
-      if (f.jumps < 1) { I.buf.up = 0; this.cancelMove(f); f.jumps++; f.vy = -295; f.vx = I.held.right ? 74 : I.held.left ? -74 : f.vx; this.setSt(f, "jump"); this.sfx("jump"); this.ring(f.x, f.y - 4, "#fff", 16); return true; }
+      if (f.jumps < 1) { I.buf.up = 0; this.cancelMove(f); f.jumps++; f.vy = -295; f.vx = I.held.right ? WALK : I.held.left ? -WALK : f.vx; this.setSt(f, "jump"); this.sfx("jump"); this.ring(f.x, f.y - 4, "#fff", 16); return true; }
     }
     return this.dashTap(f);
   }
 
+  /**
+   * Launched them and pressed punch or kick again on the ground: jump up after them on your own, and the press becomes the
+   * first air hit. Mashing a string with a launcher in it carries into the air without knowing the jump cancel.
+   */
+  private chaseJump(f: Fighter, o: Fighter): boolean {
+    const I = f.inp;
+    if (!f.grounded || o.state !== "air" || (o.y > GROUND - 18 && o.vy > -100) || o.vy > 60 || Math.abs(o.vx) > 150 || o.slam || I.held.down || !(I.buf.punch > 0 || I.buf.kick > 0)) return false;
+    this.cancelMove(f); this.jumpUp(f, true);
+    const dx = o.x - f.x; f.face = dx >= 0 ? 1 : -1; f.vx = f.face * clamp(Math.abs(dx) * 3, 40, 230); f.chase = true;
+    this.ghost(f); return true; // the press stays buffered and comes out as an air attack next frame
+  }
   /** Choose the normal for a punch or kick press: strings by mashing, launchers and sweeps with DOWN, heavies with FORWARD, air moves in the air. */
   private normal(f: Fighter, kind: "p" | "k", cancel: boolean): Move {
     const I = f.inp, dn = I.held.down, fw = I.held[f.face === 1 ? "right" : "left"], N = NORMALS;
@@ -379,7 +431,12 @@ export class Match {
     this.beams = this.beams.filter((b) => b.owner !== f);
     if (f.grounded) f.vx *= .2;
     else if (m === NORMALS.dive || m === NORMALS.spike) { f.vy = 330; f.vx = f.face * 120; }
-    else if (m === NORMALS.airp || m === NORMALS.airk) { if (f.stall > 0) { f.stall--; f.vy = Math.min(f.vy, -45); } f.vx *= .5; }
+    else if (m === NORMALS.airp || m === NORMALS.airk) {
+      // chasing a juggle: air hits drift in after them (and climb with them while the air stall lasts), so a mashed air string keeps reaching
+      const o = this.other(f), climb = f.chase && o.y < f.y - 10;
+      if (f.stall > 0) { f.stall--; f.vy = Math.min(f.vy, climb ? -150 : -45); } f.vx *= .5;
+      if (f.chase) { const dx = o.x - f.x; if (Math.abs(dx) > 14) { f.vx = Math.sign(dx) * Math.min(210, (Math.abs(dx) - 12) * 7); f.face = dx >= 0 ? 1 : -1; } }
+    }
     return true;
   }
   private startUlt(f: Fighter) {
@@ -406,11 +463,14 @@ export class Match {
       return true;
     });
     if (f.move !== m) return;
-    if (f.t >= m.dur) { this.endMove(f); return; }
+    if (f.t >= m.dur) { const hit = f.connected && m.state !== "ult"; this.endMove(f); if (m.state !== "ult" && m.state !== "throw") this.holdDash(f, o, hit); return; }
     // once a move has connected, almost anything can follow it. That is the whole combo system.
     if (f.connected && m.state !== "ult" && this.phase === "fight" && f.t >= (m.state === "special" ? m.dur * .45 : m.dur * .24)) {
       if (this.comboOptions(f, o)) return;
-      this.tryAttack(f, o, true);
+      if (this.chaseJump(f, o)) return;
+      if (this.tryAttack(f, o, true)) return;
+      // nothing pressed yet: late in the move, a held direction dashes after them
+      if (f.t >= m.dur * .6 && m.state !== "throw") this.holdDash(f, o, true);
     }
     void dt;
   }
@@ -531,7 +591,7 @@ export class Match {
       return;
     }
     if (o.grounded && (o.state === "block" || o.state === "back")) { this.strike(f, o, { dmg: ultDamage(pk.g.ult), kb: 230, stun: .5, heavy: true, chip: .2, hs: 8 }); this.popup(o.x, o.y - 62, "GUARDED", "#9fe8ff"); return; }
-    const scale = Math.max(.55, 1 - o.gotHit * .05), ms = pk.u.ms, dur = animLen(ms) / 1000;
+    const scale = Math.max(.55, 1 - o.gotHit * .035), ms = pk.u.ms, dur = animLen(ms) / 1000;
     const imp = pk.u.imp.length ? pk.u.imp.map((x) => Math.min(dur - .1, x / 1000)) : [dur * .6];
     this.beams = this.beams.filter((b) => b.owner !== o); if (this.domain?.owner === o) this.domain = null;
     o.move = null; o.active = []; o.dashT = 0; o.parryT = 0; o.counterT = 0; o.aura = 0; o.state = "hit"; o.stun = 99; o.vx = 0; o.t = 0;
@@ -571,18 +631,38 @@ export class Match {
     this.burst(v.x, v.y - 26, 30, f.col.l, 240); this.ring(v.x, v.y - 26, "#fff", 46);
     if (v.hp <= 0 && this.phase === "fight") this.knockout(v, f, dir);
   }
-  /** One-on-one, the tag key spends half a super bar to transform into the character's next form (until the round ends). */
-  private transform(f: Fighter): boolean {
-    if (this.team[f.pl].length > 1 || this.phase !== "fight" || !f.grounded || f.meter < 50) return false;
-    const nx = nextForm(f.ch);
-    if (!nx) return false;
-    f.inp.buf.tag = 0; f.meter -= 50;
-    const frac = f.hp / f.maxHp;
-    f.setChar(nx); f.maxHp = Math.round(nx.hp); f.hp = Math.min(f.maxHp, f.maxHp * frac + 6); f.ghost = f.hp;
-    this.cancelMove(f); f.state = "idle"; f.t = 0; f.vx = 0; f.inv = .3; f.ki = Math.min(100, f.ki + 25); f.aura = .8;
+  /** Damage and time fill the form gauge; each form after the first fills it slower. */
+  private formGain(f: Fighter, amt: number) {
+    if (!f.nx || f.formG >= 100) return;
+    f.formG = Math.min(100, f.formG + amt / (1 + f.formTier * .35));
+    if (f.formG >= 100) { this.popup(f.x, f.y - 70, "FORM READY", "#ffd86b"); this.sfx("charge"); this.ring(f.x, f.y - 26, "#ffd86b", 26); }
+  }
+  /** The form key with a full gauge: the next form, its moves, a refill of ki and a little life. Works mid-combo too. */
+  private transform(f: Fighter, o: Fighter): boolean {
+    f.inp.buf.form = 0;
+    if (this.phase !== "fight" || !f.nx || f.formG < 100 || f.hp <= 0) return false;
+    const nx = f.nx, frac = f.hp / f.maxHp, comboing = o.state === "hit" || o.state === "air";
+    f.setChar(nx); f.maxHp = Math.round(nx.hp); f.hp = Math.min(f.maxHp, f.maxHp * frac + f.maxHp * .08); f.ghost = f.hp;
+    f.formG = 0; f.formTier++;
+    this.cancelMove(f); f.state = f.grounded ? "idle" : "jump"; f.t = 0; f.vx = 0; f.inv = .4; f.ki = 100; f.aura = .8; f.glow = .6;
+    // the power-up blows a close opponent back, unless they are already in a combo (then it is a combo extension)
+    if (!comboing && Math.abs(o.x - f.x) < 46 && o.grounded && o.hp > 0 && o.inv <= 0) { const d = o.x >= f.x ? 1 : -1; this.cancelMove(o); o.state = "hit"; o.stun = .3; o.t = 0; o.vx = d * 220; }
     this.cine = { f, t: 0, dur: 1.0, kind: "form" }; this.sfx("ult"); this.flashA = .45; this.flashC = "255,255,255";
     this.popup(f.x, f.y - 66, (nx.form ?? "").toUpperCase().slice(0, 22) + "!", f.col.l);
     return true;
+  }
+
+  /** A combo reaching the next rank: a sting, a ring and a little meter and ki. */
+  private rankUp(a: Fighter, v: Fighter, i: number) {
+    a.meter = Math.min(100, a.meter + 3 + i * 2); a.ki = Math.min(100, a.ki + 6); a.rankPop = .45;
+    this.ring(v.x, v.y - 26, i >= 5 ? "#fff3a0" : RANKS[i][2] as string, 18 + i * 4); this.sfx(i >= 4 ? "charge" : "select");
+    if (i >= 3) { this.flashA = Math.max(this.flashA, .12 + i * .02); this.flashC = "255,240,200"; this.hitstop = Math.max(this.hitstop, (3 + i) / 60); }
+  }
+  /** A finished combo of five or more pays out in meter and ki, and says how long it was. */
+  private comboEnd(a: Fighter, v: Fighter) {
+    const n = v.gotHit; if (a.hp <= 0 || this.phase !== "fight") return;
+    a.meter = Math.min(100, a.meter + Math.min(24, n * .8)); a.ki = Math.min(100, a.ki + Math.min(30, n));
+    this.popup(a.x, a.y - 66, `${n} HIT COMBO!`, n >= 15 ? "#fff3a0" : "#ffd86b");
   }
 
   // ---------------------------------------------------------------- stage props -------------------------------------------
@@ -638,7 +718,7 @@ export class Match {
     const fall = this.phase === "fight" && edge && this.canFall(f);
     const hover = f.state === "dash" && !f.grounded && f.dashT > 0;
     if (!f.grounded || f.vy < 0) {
-      if (!hover) f.vy += G * (f.juggle > 0 && f.state === "air" ? .8 : 1) * (f.floatT > 0 ? .12 : 1) * dt;
+      if (!hover) f.vy += G * (f.juggle > 0 && f.state === "air" ? .72 : 1) * (f.floatT > 0 ? .12 : 1) * dt;
       f.y += f.vy * dt;
       if (f.y >= GROUND) {
         if (fall && this.overVoid(f)) { this.startFall(f); return; }
@@ -733,12 +813,14 @@ export class Match {
     if (d.ht && v.grounded && (v.state === "block" || v.state === "back")) this.popup(v.x, v.y - 62, d.ht === "high" ? "OVERHEAD!" : "LOW!", "#ffb15c");
     const stunned = v.state === "hit" || v.state === "air" || !v.grounded;
     const counter = !stunned && !d.throw && !d.trade && !fromUlt && !!v.move && v.state !== "ult" && v.evI < v.move.ev.length;
-    const scale = fromUlt || d.noScale ? 1 : Math.max(.3, 1 - v.gotHit * .05);
+    const scale = fromUlt || d.noScale ? 1 : Math.max(.22, 1 - v.gotHit * .048);
     const dmg = d.dmg * a.ch.power * scale * (counter ? 1.25 : 1) * (1 - v.buffDef);
     if (v.gotHit === 0) a.comboDmg = 0;
     v.hp = Math.max(0, v.hp - dmg); a.comboDmg += dmg;
     if (d.drain) a.hp = Math.min(a.maxHp, a.hp + d.drain);
     v.gotHit++; a.combo = v.gotHit; a.comboT = 2.2; a.comboPop = .12;
+    this.formGain(a, dmg * .7); this.formGain(v, dmg * .5);
+    const rk = RANKS.findIndex((r) => r[0] === v.gotHit); if (rk >= 0) this.rankUp(a, v, rk);
     if (v.move || v.state === "ult") { this.beams = this.beams.filter((b) => b.owner !== v); if (this.domain?.owner === v) this.domain = null; }
     v.move = null; v.active = []; v.dashT = 0; v.parryT = 0; v.aura = 0; v.flash = .09; v.flashCol = "#fff"; v.t = 0;
     if (!fromUlt) a.meter = Math.min(100, a.meter + dmg * .8);
@@ -747,14 +829,14 @@ export class Match {
     // launching: the first hit lifts, every further hit in the air lifts a little less, and a long enough juggle ends in a knockdown
     const wasAir = !v.grounded || v.state === "air";
     let lift = d.launch ?? 0;
-    if (wasAir) { v.juggle++; lift = Math.max(55, (d.launch ?? 150) - v.juggle * 14); }
+    if (wasAir) { v.juggle++; lift = Math.max(60, (d.launch ?? 150) - v.juggle * 9); }
     if (v.hp <= 0 && lift < 110) lift = 110;
     if (lift > 0 || d.slam || wasAir) {
       v.state = "air"; v.y = Math.min(v.y, GROUND - 1);
       if (d.slam) { v.vy = 340; v.vx = dir * d.kb * .4; v.slam = true; }
-      else if (v.juggle >= 9 && v.hp > 0) { v.vy = 230; v.vx = dir * d.kb * .6; v.slam = false; }
+      else if (v.juggle >= JUGGLE_MAX && v.hp > 0) { v.vy = 230; v.vx = dir * d.kb * .6; v.slam = false; }
       else { v.vy = -lift; v.vx = dir * d.kb * (wasAir ? .6 : 1); v.slam = false; }
-    } else { v.state = "hit"; v.stun = d.stun + (counter ? .12 : 0); v.vx = dir * d.kb; }
+    } else { v.state = "hit"; v.stun = (d.stun + (counter ? .12 : 0)) * Math.max(.5, 1 - Math.max(0, v.gotHit - 10) * .025); v.vx = dir * d.kb; } // long ground strings slowly run out of stun
     if (a.debuffNext && !d.trade) {
       const b = a.debuffNext; a.debuffNext = null; v.dot = { eff: b.eff, amt: b.amt, t: 0, max: Math.max(.6, b.s) };
       if (b.eff === "freeze" && v.state === "hit") v.stun += .3;
@@ -762,7 +844,7 @@ export class Match {
     }
     if (a.grounded && !a.dashT && a.state !== "ult" && (v.x <= this.minX() + 2 || v.x >= this.maxX() - 2)) a.vx = -dir * d.kb * .5;
     this.sfx(d.heavy ? "heavy" : "hit");
-    this.burst(px, py, d.heavy ? 14 : 8, a.col.l, d.heavy ? 150 : 100);
+    this.burst(px, py, (d.heavy ? 14 : 8) + Math.min(12, v.gotHit >> 1), v.gotHit >= 15 ? "#fff3a0" : a.col.l, (d.heavy ? 150 : 100) + Math.min(80, v.gotHit * 3));
     this.fxs.push({ kind: "star", x: px, y: py, t: 0, max: d.heavy ? .22 : .15, a: 0, c: d.heavy ? "#fff3a0" : "#fff" });
     if (counter) { this.popup(v.x, v.y - 62, "COUNTER!", "#ff9f5c"); this.ring(px, py, "#ff9f5c", 22); }
     this.hitstop = Math.max(this.hitstop, ((d.hs ?? (fromUlt ? 0 : 3)) + (counter ? 3 : 0)) / 60);
@@ -1084,8 +1166,8 @@ export class Match {
     }
     const bn = this.bench[f.pl];
     if (bn && bn.hp > 0 && f.tagCd <= 0 && f.free && f.hp / f.maxHp < .35 && Math.random() < .02 * (lv + 1)) { press("tag"); return; }
-    // one-on-one the CPU powers up into its next form now and then (it would rather save a full bar for the ultimate when close)
-    if (!bn && f.free && f.grounded && f.meter >= 50 && f.meter < 95 && dist > 60 && nextForm(f.ch) && Math.random() < .006 * (lv + 1)) { press("tag"); return; }
+    // a full form gauge: the CPU powers up within a second or two, preferably from a distance
+    if (f.free && f.formG >= 100 && f.nx && (dist > 55 || lv >= 1) && Math.random() < .02 * (lv + 1)) { press("form"); return; }
     const attacking = ["punch", "kick", "blast", "special", "throw"].includes(o.state);
     // react to the start of an attack: parry, block or sidestep
     if (attacking && o.serial !== ai.seen && f.free && f.grounded && dist < 70) {
@@ -1448,6 +1530,12 @@ export class Match {
       g.fillStyle = "#120a22"; g.fillRect(px - 1, 2, 30, 30); g.fillStyle = f.pl === 0 ? "#ff6fae" : "#6fd6ff"; g.fillRect(px, 3, 28, 28);
       g.save(); if (right) { g.translate(px + 28, 3); g.scale(-1, 1); g.drawImage(portrait(f.ch), 0, 0); } else g.drawImage(portrait(f.ch), px, 3); g.restore();
       if (f.hp <= 0) { g.fillStyle = "rgba(0,0,0,.5)"; g.fillRect(px, 3, 28, 28); }
+      // the form gauge: a gold strip under the portrait, only for fighters with a next form
+      if (f.nx) {
+        const ready = f.formG >= 100, w = Math.round(28 * f.formG / 100);
+        g.fillStyle = "#120a22"; g.fillRect(px - 1, 32, 30, 3); g.fillStyle = "#3a2d5a"; g.fillRect(px, 33, 28, 1);
+        g.fillStyle = ready ? (Math.floor(this.clock * 8) % 2 ? "#fff3a0" : "#ffc83d") : "#c9a23d"; g.fillRect(right ? px + 28 - w : px, 33, w, 1);
+      }
       const fullName = f.ch.form && f.ch.form !== "Base" ? `${f.ch.name} ${f.ch.form}` : f.ch.name;
       const nm = (fullName.length <= 17 ? fullName : f.ch.form ?? f.ch.name).slice(0, 17), low = frac < .25 && Math.floor(this.clock * 6) % 2 === 0;
       text(g, nm, right ? bx + bw - textW(nm) : bx, 3, "#fff", 1, "#120a22");
@@ -1456,8 +1544,10 @@ export class Match {
       this.bar(g, sx, 24, 70, 3, f.ki / 100, f.ki / 100, "#4aa8ff", "#9fd6ff", right);
       const full = f.meter >= 100, pulse = full && Math.floor(this.clock * 8) % 2 === 0;
       this.bar(g, sx, 30, 70, 4, f.meter / 100, f.meter / 100, full ? (pulse ? "#fff3a0" : "#ffc83d") : "#ff6fae", full ? "#fff" : "#ffc2dd", right);
-      if (full) { const s = "ULT READY"; text(g, s, right ? sx - 4 - textW(s) : sx + 74, 29, pulse ? "#fff3a0" : "#ffc83d", 1, "#120a22"); }
-      else if (f.meter >= 50 && !this.bench[f.pl] && this.team[f.pl].length < 2 && nextForm(f.ch)) { const s = "TRANSFORM"; text(g, s, right ? sx - 4 - textW(s) : sx + 74, 29, "#c9b8ff", 1, "#120a22"); }
+      // what is ready, under the bars (both ready: they take turns)
+      const formReady = !!f.nx && f.formG >= 100, key = f.ai ? "" : keyName(this.st.binds[f.pl].form);
+      const hint = full && (!formReady || Math.floor(this.clock) % 2 === 0) ? "ULT READY" : formReady ? (key && key.length <= 6 ? `FORM UP: ${key}` : "FORM UP") : "";
+      if (hint) { const hy = this.bench[f.pl] ? 49 : 37; text(g, hint, right ? sx + 70 - textW(hint) : sx, hy, hint === "ULT READY" ? (pulse ? "#fff3a0" : "#ffc83d") : "#ffd86b", 1, "#120a22"); }
       // round pips
       for (let i = 0; i < this.st.rounds; i++) {
         const x = right ? 316 - 5 - i * 8 : 4 + i * 8, won = i < this.wins[f.pl];
@@ -1477,12 +1567,14 @@ export class Match {
       }
       // combo
       if (f.combo >= 2 && f.comboT > 0) {
-        const n = f.combo, s = `${n} HITS`, sc = f.comboPop > 0 ? 2 : 1, w = textW(s, sc), x = right ? 312 - w : 8;
-        text(g, s, x, 50, "#ffd86b", sc, "#7a2230");
-        const rank = n >= 25 ? "GODLIKE" : n >= 18 ? "CRAZY" : n >= 13 ? "INSANE" : n >= 9 ? "AWESOME" : n >= 6 ? "GREAT" : n >= 3 ? "NICE" : "";
-        const rc = n >= 25 ? `hsl(${Math.floor(this.clock * 360) % 360},90%,70%)` : n >= 18 ? "#ff6f8a" : n >= 13 ? "#ff9f5c" : n >= 9 ? "#fff3a0" : "#c9ffd8";
-        const sub = `${rank ? rank + "  " : ""}${Math.round(f.comboDmg)} DMG`, w2 = textW(sub), y2 = 50 + (sc * 7) + 3;
-        text(g, sub, right ? 312 - w2 : 8, y2, rank ? rc : "#ffe9c0", 1, "#120a22");
+        // small text that flashes white on every hit and kicks sideways on a new rank
+        const n = f.combo, s = `${n} HITS`, cy = this.bench[f.pl] ? 60 : 50, jig = f.rankPop > 0 ? Math.round(Math.sin(f.rankPop * 60) * 2) : 0;
+        const w = textW(s), x = (right ? 312 - w : 8) + jig;
+        text(g, s, x, cy, f.comboPop > 0 ? "#fff" : "#ffd86b", 1, "#7a2230");
+        let ri = -1; for (let i = 0; i < RANKS.length; i++) if (n >= RANKS[i][0]) ri = i;
+        const rank = ri >= 0 ? RANKS[ri][1] : "", rc = ri < 0 ? "#ffe9c0" : f.rankPop > .3 ? "#fff" : RANKS[ri][2] || `hsl(${Math.floor(this.clock * 360) % 360},90%,70%)`;
+        const sub = `${rank ? rank + "  " : ""}${Math.round(f.comboDmg)} DMG`, w2 = textW(sub);
+        text(g, sub, (right ? 312 - w2 : 8) + jig, cy + 9, rc, 1, "#120a22");
       }
     }
     // timer

@@ -33,7 +33,7 @@ export class Screens {
   menuSel = 0; setSel = 0; rbSel = 0; rbPlayer: 0 | 1 = 0; listening = false; howPage = 0; resSel = 0;
   solo = false; tag = false;
   /** cur: the character under each cursor; form: which of its forms; picks: locked-in forms (roster indices) */
-  sel = { picks: [[], []] as [number[], number[]], cur: [0, 3] as [number, number], form: [0, 0] as [number, number], ready: [false, false] as [boolean, boolean], stage: -1, go: 0, roulette: 0, cpuLocked: false, moved: [0, 0] as [number, number] };
+  sel = { picks: [[], []] as [number[], number[]], cur: [0, 3] as [number, number], form: [0, 0] as [number, number], ready: [false, false] as [boolean, boolean], stage: -1, go: 0, roulette: 0, cpuLocked: false, moved: [0, 0] as [number, number], focus: 0 as 0 | 1, scroll: 0 };
   result: MatchResult | null = null;
   private petals: Petal[] = [];
   private pair: [Char, Char];
@@ -166,13 +166,14 @@ export class Screens {
   }
 
   // --- character select ---
-  static COLS = 15; static CELL = 12; static X0 = 70; static Y0 = 20;
+  // the grid shows the portraits at their real size (a 24px crop of the 28px art), so faces stay readable; it scrolls
+  static COLS = 7; static CELL = 25; static X0 = 73; static Y0 = 20; static VIS = 5;
   private move(p: 0 | 1, dx: number, dy: number) {
     const n = this.chars.length, C = Screens.COLS, rows = Math.ceil(n / C);
     let i = this.sel.cur[p], x = i % C, y = Math.floor(i / C);
     x = (x + dx + C) % C; y = (y + dy + rows) % rows;
     i = y * C + x; if (i >= n) i = dy ? (dy > 0 ? x : (rows - 2) * C + x) : n - 1;
-    this.sel.cur[p] = Math.min(n - 1, i); this.sel.form[p] = 0; this.sfx("select");
+    this.sel.cur[p] = Math.min(n - 1, i); this.sel.form[p] = 0; this.sel.focus = p; this.sfx("select");
   }
   private updSelect(dt: number) {
     const inp = this.c.input.inp, S = this.sel, nav = this.c.input.nav, need = this.tag ? 2 : 1;
@@ -181,7 +182,7 @@ export class Screens {
       const e = inp[p].edge, wasReady = S.ready[p];
       if (!S.ready[p]) {
         if (e.left) this.move(p, -1, 0); if (e.right) this.move(p, 1, 0); if (e.up) this.move(p, 0, -1); if (e.down) this.move(p, 0, 1);
-        if (e.blast) { S.cur[p] = Math.floor(Math.random() * this.chars.length); S.form[p] = Math.floor(Math.random() * this.chars[S.cur[p]].forms.length); this.sfx("select"); }
+        if (e.blast) { S.cur[p] = Math.floor(Math.random() * this.chars.length); S.form[p] = Math.floor(Math.random() * this.chars[S.cur[p]].forms.length); S.focus = p; this.sfx("select"); }
         if (e.special && this.chars[S.cur[p]].forms.length > 1) { S.form[p] = (S.form[p] + 1) % this.chars[S.cur[p]].forms.length; this.sfx("charge"); }
         const f = this.formOf(p);
         if (e.punch && S.picks[p].includes(f)) this.sfx("back");
@@ -204,6 +205,13 @@ export class Screens {
         S.cpuLocked = true; S.ready[1] = true; this.sfx("fight");
       }
     }
+    // the grid follows whoever moved last (a ready player's cursor stops pulling it)
+    if (S.ready[S.focus] && !S.ready[1 - S.focus] && !(this.solo && S.focus === 0)) S.focus = (1 - S.focus) as 0 | 1;
+    const row = Math.floor(S.cur[S.focus] / Screens.COLS), rows = Math.ceil(this.chars.length / Screens.COLS);
+    let top = Math.round(S.scroll);
+    if (row < top) top = row; else if (row > top + Screens.VIS - 1) top = row - Screens.VIS + 1;
+    top = Math.max(0, Math.min(Math.max(0, rows - Screens.VIS), top));
+    S.scroll += (top - S.scroll) * Math.min(1, dt * 16); if (Math.abs(top - S.scroll) < .02) S.scroll = top;
     if (this.solo && !S.ready[0]) { S.roulette = 0; S.cpuLocked = false; S.ready[1] = false; S.picks[1] = []; }
     if (S.ready[0] && S.ready[1]) {
       S.go += dt;
@@ -306,12 +314,12 @@ export class Screens {
       [["PARRY", "TAP GUARD RIGHT BEFORE A HIT. STUNS THEM, REFLECTS SHOTS."], ["THROW", "PUNCH + KICK UP CLOSE. BEATS GUARD, MISSES A DODGE."],
         ["LAUNCHER", "DOWN + PUNCH THROWS THEM INTO THE AIR. JUMP AFTER THEM."], ["JUMP CANCEL", "TAP UP ON A HIT FOR A HIGH JUMP. UP AGAIN: DOUBLE JUMP."],
         ["SWEEP / SMASH", "DOWN + KICK IS LOW. FORWARD + PUNCH IS A SLOW OVERHEAD."], ["DIVE / SPIKE", "DOWN + KICK OR PUNCH IN THE AIR. THE FLOOR BOUNCES THEM."]],
-      [["RUN / DASH", "DOUBLE TAP A DIRECTION. HOLD IT TO RUN. BACK DASH DODGES."], ["DODGE", "SIDESTEP. WITH FORWARD, ROLL THROUGH THEM. IN AIR: AIR DASH."],
+      [["RUN / DASH", "HOLD FORWARD TO RUN. AFTER ANY ATTACK, HOLD A WAY TO DASH."], ["DODGE", "SIDESTEP. WITH FORWARD, ROLL THROUGH THEM. IN AIR: AIR DASH."],
         ["BLINK", "DODGE + DOWN TELEPORTS BEHIND THEM (25 KI). CANCELS HITS."], ["BREAKER", "DODGE WHILE BEING COMBOED (40 KI) TO BLINK OUT OF IT."],
         ["CLASH", "SWING TOGETHER: A TRADE. 1 IN 10 IS A CLASH. MASH TO WIN."], ["COUNTER HIT", "HITTING A MOVE THAT HAS NOT LANDED YET HURTS MORE."]],
       [["WALL BOUNCE", "SLAM THEM INTO THE WALL AT SPEED FOR BONUS DAMAGE."], ["RING OUT", "CLIFF AND LAVA STAGES: KNOCK THEM OFF FOR BIG DAMAGE."],
         ["HAZARDS", "STORMS, GEYSERS, ROCKS AND METEORS HIT BOTH OF YOU."], ["BREAKABLES", "PROPS SMASH. AN ULTIMATE CAN BREAK A CLIFF EDGE OFF."],
-        ["TRANSFORM", "1V1: TAG KEY + HALF A PINK BAR = YOUR NEXT FORM."], ["TAG TEAM", "PICK TWO. THE TAG KEY SWAPS IN YOUR PARTNER WITH A KICK."]],
+        ["TRANSFORM", "GOLD BAR UNDER YOUR FACE FULL: FORM KEY. NEW MOVES."], ["TAG TEAM", "PICK TWO. THE TAG KEY SWAPS IN YOUR PARTNER WITH A KICK."]],
     ];
     if (this.howPage < 4) {
       let y = 30;
@@ -319,8 +327,8 @@ export class Screens {
     } else {
       for (let p = 0; p < 2; p++) {
         const x = p === 0 ? 18 : 168, b = this.c.settings.binds[p];
-        text(g, p === 0 ? "PLAYER 1" : "PLAYER 2", x, 28, p === 0 ? PINK : SKY, 2, INK);
-        ACTIONS.forEach((a, i) => { const y = 46 + i * 9; text(g, ACTION_LABEL[a].toUpperCase(), x, y, LILAC, 1, INK); text(g, keyName(b[a]), x + 80, y, "#fff", 1, INK); });
+        text(g, p === 0 ? "PLAYER 1" : "PLAYER 2", x, 30, p === 0 ? PINK : SKY, 1, INK);
+        ACTIONS.forEach((a, i) => { const y = 42 + i * 9; text(g, ACTION_LABEL[a].toUpperCase(), x, y, LILAC, 1, INK); text(g, keyName(b[a]), x + 86, y, "#fff", 1, INK); });
       }
       textC(g, "CHANGE THESE IN SETTINGS. CONTROLLERS WORK TOO.", 160, 154, MINT, 1, INK);
     }
@@ -348,7 +356,7 @@ export class Screens {
     textC(g, `PLAYER ${p + 1} CONTROLS`, 160, 6, p === 0 ? PINK : SKY, 1, INK);
     panel(g, 60, 16, 200, 150, "rgba(26,14,52,.88)", p === 0 ? PINK : SKY);
     for (let i = 0; i < ACTIONS.length + 2; i++) {
-      const y = Math.round(22 + i * 10.5), on = i === this.rbSel;
+      const y = 22 + i * 10, on = i === this.rbSel;
       if (on) { g.fillStyle = "rgba(255,111,174,.4)"; g.fillRect(62, y - 2, 196, 10); }
       if (i < ACTIONS.length) {
         const a: Action = ACTIONS[i];
@@ -361,29 +369,49 @@ export class Screens {
   }
 
   private drawSelect(g: CanvasRenderingContext2D) {
-    const S = this.sel, C = Screens.COLS, CELL = Screens.CELL;
-    this.backdrop(g, .62); textC(g, this.tag ? "PICK YOUR TEAM OF TWO" : "SELECT FIGHTER", 160, 8, "#fff", 1, "#7a2a6a");
+    const S = this.sel, C = Screens.COLS, CELL = Screens.CELL, L = CELL - 1, X0 = Screens.X0, Y0 = Screens.Y0, VH = Screens.VIS * CELL;
+    const rows = Math.ceil(this.chars.length / C), at = (i: number) => ({ x: X0 + (i % C) * CELL, y: Math.round(Y0 + (Math.floor(i / C) - S.scroll) * CELL) });
+    this.backdrop(g, .62); textC(g, this.tag ? "PICK YOUR TEAM OF TWO" : "SELECT FIGHTER", 160, 2, "#fff", 1, "#7a2a6a");
+    // the series each cursor is on, so you know where a face is from
+    const src0 = shortSrc(this.chars[S.cur[0]].src), src1 = this.solo && !S.ready[0] ? "" : shortSrc(this.chars[S.cur[1]].src);
+    text(g, src0, X0, 11, PINK, 1, INK); text(g, src1, X0 + C * CELL - 1 - textW(src1), 11, SKY, 1, INK);
+    g.save(); g.beginPath(); g.rect(X0 - 2, Y0 - 1, C * CELL + 3, VH + 1); g.clip();
     this.chars.forEach((c, i) => {
-      const x = Screens.X0 + (i % C) * CELL, y = Screens.Y0 + Math.floor(i / C) * CELL, ch = this.roster[c.forms[0]];
-      g.fillStyle = "#2a1b4a"; g.fillRect(x, y, CELL - 1, CELL - 1);
-      g.drawImage(portrait(ch), 0, 0, 28, 28, x, y, CELL - 1, CELL - 1);
-      if (c.forms.length > 1) { g.fillStyle = GOLD; g.fillRect(x + CELL - 3, y, 2, 1); g.fillRect(x + CELL - 2, y, 1, 2); } // has transformations
+      const { x, y } = at(i);
+      if (y < Y0 - CELL || y > Y0 + VH) return;
+      const ch = this.roster[c.forms[0]];
+      g.fillStyle = "#2a1b4a"; g.fillRect(x, y, L, L);
+      g.drawImage(portrait(ch), 2, 0, L, L, x, y, L, L);
+      if (c.forms.length > 1) { g.fillStyle = GOLD; g.fillRect(x + L - 4, y, 4, 1); g.fillRect(x + L - 3, y + 1, 3, 1); g.fillRect(x + L - 2, y + 2, 2, 1); g.fillRect(x + L - 1, y + 3, 1, 1); } // has transformations
     });
     // characters already locked in as a team's first pick keep a coloured tint
-    for (let p = 0; p < 2; p++) for (const f of S.picks[p]) { const i = this.roster[f].charIdx ?? f, x = Screens.X0 + (i % C) * CELL, y = Screens.Y0 + Math.floor(i / C) * CELL; g.fillStyle = p === 0 ? PINK : SKY; g.globalAlpha = .55; g.fillRect(x, y, CELL - 1, CELL - 1); g.globalAlpha = 1; }
+    for (let p = 0; p < 2; p++) for (const f of S.picks[p]) { const { x, y } = at(this.roster[f].charIdx ?? f); g.fillStyle = p === 0 ? PINK : SKY; g.globalAlpha = .45; g.fillRect(x, y, L, L); g.globalAlpha = 1; }
     for (let p = 0; p < 2; p++) {
-      const i = S.cur[p], x = Screens.X0 + (i % C) * CELL, y = Screens.Y0 + Math.floor(i / C) * CELL, col = p === 0 ? PINK : SKY, blink = Math.floor(this.t * 6) % 2 === 0 || S.ready[p];
+      const { x, y } = at(S.cur[p]), col = p === 0 ? PINK : SKY, blink = Math.floor(this.t * 6) % 2 === 0 || S.ready[p];
       if (!blink) continue;
       const o = (S.cur[0] === S.cur[1] && p === 1) ? 1 : 0;
-      g.fillStyle = col; const L = CELL - 1;
+      g.fillStyle = col;
       g.fillRect(x - 1 + o, y - 1 + o, L + 2, 1); g.fillRect(x - 1 + o, y + L + o, L + 2, 1); g.fillRect(x - 1 + o, y - 1 + o, 1, L + 2); g.fillRect(x + L + o, y - 1 + o, 1, L + 2);
-      if (S.ready[p]) { g.globalAlpha = .35; g.fillRect(x, y, L, L); g.globalAlpha = 1; }
+      if (S.ready[p]) { g.globalAlpha = .3; g.fillRect(x, y, L, L); g.globalAlpha = 1; }
+    }
+    g.restore();
+    // a cursor scrolled out of view: a little arrow at the edge, in its colour
+    for (let p = 0; p < 2; p++) {
+      const { x, y } = at(S.cur[p]); if (this.solo && p === 1 && !S.ready[0]) continue;
+      g.fillStyle = p === 0 ? PINK : SKY; const ax = x + (L >> 1) - 2 + p;
+      if (y < Y0) { g.fillRect(ax + 1, Y0 - 2, 2, 1); g.fillRect(ax, Y0 - 1, 4, 1); }
+      else if (y > Y0 + VH - CELL) { g.fillRect(ax, Y0 + VH, 4, 1); g.fillRect(ax + 1, Y0 + VH + 1, 2, 1); }
+    }
+    // scrollbar
+    if (rows > Screens.VIS) {
+      const sx = X0 + C * CELL + 1, th = Math.max(8, Math.round(VH * Screens.VIS / rows)), ty = Y0 + Math.round((VH - th) * S.scroll / (rows - Screens.VIS));
+      g.fillStyle = "#2a1b4a"; g.fillRect(sx, Y0, 2, VH); g.fillStyle = LILAC; g.fillRect(sx, ty, 2, th);
     }
     this.drawSide(g, 0, 1); this.drawSide(g, 1, 253);
     const sn = S.stage < 0 ? "RANDOM" : getStage(S.stage).name.toUpperCase();
-    textC(g, `STAGE: ${sn}`.slice(0, 30), 160, 155, MINT, 1, INK);
-    textC(g, "SPECIAL FORM  ULT STAGE", 160, 164, "#8a78b8", 1, INK);
-    textC(g, "PUNCH OK  KICK BACK  BLAST RND", 160, 172, "#8a78b8", 1, INK);
+    textC(g, `STAGE: ${sn}`.slice(0, 30), 160, 148, MINT, 1, INK);
+    textC(g, "SPECIAL FORM  ULT STAGE", 160, 157, "#8a78b8", 1, INK);
+    textC(g, "PUNCH OK  KICK BACK  BLAST RND", 160, 166, "#8a78b8", 1, INK);
     if (S.ready[0] && S.ready[1]) { const s = "GET READY!"; g.fillStyle = "rgba(18,8,40,.7)"; g.fillRect(0, 76, SW, 28); textC(g, s, 160, 83, GOLD, 2, "#7a2a6a"); }
   }
   private drawSide(g: CanvasRenderingContext2D, p: 0 | 1, x0: number) {
@@ -425,3 +453,9 @@ export class Screens {
   }
 }
 void SH;
+/** A series name short enough for the select screen, in characters the pixel font has. */
+function shortSrc(s: string): string {
+  let t = (s || "").replace(/\s*\(.*?\)/g, "").split(":")[0].replace(/×/g, "X").replace(/[’‘]/g, "'").replace(/[^\x20-\x7e]/g, "").toUpperCase().trim();
+  if (t.length > 15) { const cut = t.slice(0, 16).lastIndexOf(" "); t = cut > 5 ? t.slice(0, cut) : t.slice(0, 15); }
+  return t;
+}

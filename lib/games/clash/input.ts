@@ -38,7 +38,7 @@ export class Input {
     const b = (n: number) => !!gp.buttons[n]?.pressed, ax = gp.axes;
     return {
       left: (ax[0] ?? 0) < -.5 || b(14), right: (ax[0] ?? 0) > .5 || b(15), up: (ax[1] ?? 0) < -.5 || b(12), down: (ax[1] ?? 0) > .5 || b(13),
-      punch: b(2), kick: b(0), blast: b(1), special: b(3), ult: b(6) || b(7), dodge: b(4), tag: b(5),
+      punch: b(2), kick: b(0), blast: b(1), special: b(3), ult: b(6), form: b(7) || b(11), dodge: b(4), tag: b(5),
     };
   }
   private padStart(): boolean {
