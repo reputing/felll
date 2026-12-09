@@ -2,7 +2,7 @@
 import { SW, SH, GROUND, STAGE_COUNT, getStage, frameFor, portrait, OX, OY } from "./gfx";
 import { text, textC, textW } from "./font";
 import { getRoster, getChars, ARCH_NAME, type Char, type Pick } from "./roster";
-import { drawAnim, frameAt, animLen, img, stageArt } from "./assets";
+import { drawAnim, frameAt, animLen, img, stageArt, drawIcon } from "./assets";
 import { ACTIONS, ACTION_LABEL, DEFAULT_SETTINGS, DEFAULT_BINDS, keyName, type Action, type Settings } from "./settings";
 import type { Input } from "./input";
 import type { Audio8 } from "./audio";
@@ -316,7 +316,7 @@ export class Screens {
         ["SWEEP / SMASH", "DOWN + KICK IS LOW. FORWARD + PUNCH IS A SLOW OVERHEAD."], ["DIVE / SPIKE", "DOWN + KICK OR PUNCH IN THE AIR. THE FLOOR BOUNCES THEM."]],
       [["RUN / DASH", "HOLD FORWARD TO RUN. AFTER ANY ATTACK, HOLD A WAY TO DASH."], ["DODGE", "SIDESTEP. WITH FORWARD, ROLL THROUGH THEM. IN AIR: AIR DASH."],
         ["BLINK", "DODGE + DOWN TELEPORTS BEHIND THEM (25 KI). CANCELS HITS."], ["BREAKER", "DODGE WHILE BEING COMBOED (40 KI) TO BLINK OUT OF IT."],
-        ["CLASH", "SWING TOGETHER: A TRADE. 1 IN 10 IS A CLASH. MASH TO WIN."], ["COUNTER HIT", "HITTING A MOVE THAT HAS NOT LANDED YET HURTS MORE."]],
+        ["BURST", "GUARD RIGHT AS A COMBO'S NEXT HIT LANDS TO BREAK IT."], ["BLITZ", "HIT THEM WHILE THEY ARE DOWN (TWICE) TO KEEP IT GOING."]],
       [["WALL BOUNCE", "SLAM THEM INTO THE WALL AT SPEED FOR BONUS DAMAGE."], ["RING OUT", "CLIFF AND LAVA STAGES: KNOCK THEM OFF FOR BIG DAMAGE."],
         ["HAZARDS", "STORMS, GEYSERS, ROCKS AND METEORS HIT BOTH OF YOU."], ["BREAKABLES", "PROPS SMASH. AN ULTIMATE CAN BREAK A CLIFF EDGE OFF."],
         ["TRANSFORM", "GOLD BAR UNDER YOUR FACE FULL: FORM KEY. NEW MOVES."], ["TAG TEAM", "PICK TWO. THE TAG KEY SWAPS IN YOUR PARTNER WITH A KICK."]],
@@ -381,7 +381,8 @@ export class Screens {
       if (y < Y0 - CELL || y > Y0 + VH) return;
       const ch = this.roster[c.forms[0]];
       g.fillStyle = "#2a1b4a"; g.fillRect(x, y, L, L);
-      g.drawImage(portrait(ch), 2, 0, L, L, x, y, L, L);
+      const shown = S.cur[0] === i ? this.formOf(0) : S.cur[1] === i ? this.formOf(1) : c.forms[0];
+      if (!drawIcon(g, shown, x, y)) g.drawImage(portrait(ch), 2, 0, L, L, x, y, L, L);
       if (c.forms.length > 1) { g.fillStyle = GOLD; g.fillRect(x + L - 4, y, 4, 1); g.fillRect(x + L - 3, y + 1, 3, 1); g.fillRect(x + L - 2, y + 2, 2, 1); g.fillRect(x + L - 1, y + 3, 1, 1); } // has transformations
     });
     // characters already locked in as a team's first pick keep a coloured tint

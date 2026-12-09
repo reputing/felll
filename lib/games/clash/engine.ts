@@ -7,6 +7,7 @@ import { Screens } from "./screens";
 import { Match } from "./fight";
 import { textC, text, textW } from "./font";
 import { loadPack, type Char } from "./roster";
+import { loadIcons, img } from "./assets";
 
 const DT = 1 / 60;
 export interface ClashHandle { destroy(): void; /** the live game object, for tests */ inspect(): unknown }
@@ -20,6 +21,7 @@ class Clash {
     canvas.width = SW; canvas.height = SH; this.g = canvas.getContext("2d", { alpha: false })!; this.g.imageSmoothingEnabled = false;
     this.audio.setVolumes(this.settings.master, this.settings.music, this.settings.sfx);
     // the roster (and every fighter's art) comes from /clash/roster.json; the screens are built once it is in
+    loadIcons(); img("fx.png");
     void loadPack().then(() => { if (!this.dead) this.screens = new Screens({ input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s, t) => this.startMatch(c, cpu, s, t), fullscreen: onFullscreen }); });
     window.addEventListener("keydown", this.kd); window.addEventListener("keyup", this.ku); window.addEventListener("blur", this.blur);
     document.addEventListener("visibilitychange", this.vis); canvas.addEventListener("pointerdown", this.pd);

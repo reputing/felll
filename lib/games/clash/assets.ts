@@ -51,6 +51,32 @@ export function preload(slug: string | undefined) {
 
 const ports = new Map<number, HTMLCanvasElement>();
 /** A 28x28 portrait from the atlas, by roster index. */
+// ---- head icons (scripts/clash-icons.py): cell i of icons.png is form i; icons.json lists the forms that have one
+let icons: { size: number; cols: number; have: Set<number> } | null = null;
+export function loadIcons() {
+  fetch("/clash/icons.json").then((r) => (r.ok ? r.json() : null)).then((d: { size: number; cols: number; have: number[] } | null) => {
+    if (d?.have?.length) { icons = { size: d.size, cols: d.cols, have: new Set(d.have) }; img("icons.png"); }
+  }).catch(() => { /* no icons yet: the pack portraits stand in */ });
+}
+/** Draws form idx's head icon with its top-left at x, y (mirrored when flip). False when it has none (or it is still loading). */
+export function drawIcon(g: CanvasRenderingContext2D, idx: number, x: number, y: number, flip = false): boolean {
+  const a = icons?.have.has(idx) ? img("icons.png") : null;
+  if (!a || !icons) return false;
+  const S = icons.size, sx = (idx % icons.cols) * S, sy = Math.floor(idx / icons.cols) * S;
+  if (flip) { g.save(); g.translate(x + S, y); g.scale(-1, 1); g.drawImage(a, sx, sy, S, S, 0, 0, S, S); g.restore(); }
+  else g.drawImage(a, sx, sy, S, S, x, y, S, S);
+  return true;
+}
+/** Hit effects (fx.png): rows 0 spark, 1 slash, 2 blast, 3 flame; 4 frames each, a big (40px) and a small (26px) set. */
+export const FX_ROW = { spark: 0, slash: 1, blast: 2, flame: 3 } as const;
+export function drawFxSprite(g: CanvasRenderingContext2D, row: number, frame: number, big: boolean, cx: number, cy: number, flip = false): boolean {
+  const a = img("fx.png"); if (!a) return false;
+  const sz = big ? 40 : 26, sx = frame * 40, sy = ((big ? 0 : 4) + row) * 40, x = Math.round(cx - sz / 2), y = Math.round(cy - sz / 2);
+  if (flip) { g.save(); g.translate(x + sz, y); g.scale(-1, 1); g.drawImage(a, sx, sy, sz, sz, 0, 0, sz, sz); g.restore(); }
+  else g.drawImage(a, sx, sy, sz, sz, x, y, sz, sz);
+  return true;
+}
+
 export function portraitArt(idx: number): HTMLCanvasElement | null {
   const atlas = img("portraits.png");
   if (!atlas) return null;
