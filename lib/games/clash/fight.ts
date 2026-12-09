@@ -3,6 +3,7 @@
 import { GROUND, SW, SH, getStage, fighterFrame, poseFor, portrait, silhouette, OX, OY, type Stage } from "./gfx";
 import { hsl, css } from "./gfx-core";
 import { SKINS, packStage, nextForm, type Char, type PackProp } from "./roster";
+import { traits, BAR_COLS, type Traits } from "./traits";
 import { drawCutscene } from "./cutscenes";
 import { sheetFrame, cellFor, cutinArt, stageArt, propArt, preload, drawAnim, frameAt, animLen, drawFxSprite, FX_ROW } from "./assets";
 import { text, textC, textW } from "./font";
@@ -59,9 +60,14 @@ class Fighter {
   col!: { b: string; l: string; d: string; w: string };
   /** the form picked on the select screen. Transformations last the whole match. */
   base: Char;
+  /** speed, damage, health bars and what happens on a knockout (traits.ts) */
+  tr!: Traits;
+  /** revives left this match, whether the death form has been used, the health bar they are on */
+  revives = 0; deathUsed = false; layer = 0;
   constructor(public ch: Char, public pl: 0 | 1) {
-    this.maxHp = this.hp = this.ghost = Math.round(ch.hp * 1.0);
     this.base = ch; this.setChar(ch);
+    this.maxHp = this.hp = this.ghost = Math.round(ch.hp * this.tr.hpMul);
+    this.revives = this.tr.revive?.[0] ?? 0;
   }
   /** Moves and colours for a character (also used when transforming into another form mid-fight). */
   setChar(ch: Char) {
@@ -71,6 +77,7 @@ class Fighter {
     const c = (l: number, s = 1) => { const r = hsl(ch.elem.hue, Math.min(1, ch.elem.sat * s), l); return `rgb(${r[0]},${r[1]},${r[2]})`; };
     this.col = { b: c(.58), l: c(.8, .8), d: c(.34), w: c(.95, .3) };
     this.nx = nextForm(ch);
+    this.tr = traits(ch);
   }
   get grounded() { return this.y >= GROUND; }
   get free() { return FREE.includes(this.state); }
@@ -118,7 +125,7 @@ export class Match {
     this.pendingTag = [0, 0];
     const [a, b] = this.fs;
     for (const f of this.team.flat()) {
-      f.x = f.pl === 0 ? 100 : 220; f.y = GROUND; f.vx = f.vy = 0; f.face = f.pl === 0 ? 1 : -1; f.hp = f.ghost = f.maxHp; f.ki = 100; f.state = "idle"; f.t = 0; f.move = null; f.active = [];
+      f.x = f.pl === 0 ? 100 : 220; f.y = GROUND; f.vx = f.vy = 0; f.face = f.pl === 0 ? 1 : -1; f.hp = f.ghost = f.maxHp; f.layer = f.tr.bars; f.ki = 100; f.state = "idle"; f.t = 0; f.move = null; f.active = [];
       f.stun = 0; f.inv = 0; f.flash = 0; f.dashT = 0; f.gotHit = 0; f.combo = 0; f.comboT = 0; f.parryT = 0; f.parryCd = 0; f.aura = 0; f.glow = 0;
       f.jumps = 0; f.airDash = true; f.stall = 4; f.chainP = f.chainK = 0; f.juggle = 0; f.bounced = f.wallBounced = f.slam = f.falling = false; f.comboDmg = 0; f.tagCd = f.assistCd = 0;
       f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null; f.chase = false;
@@ -155,7 +162,9 @@ export class Match {
       if (this.pt > t0 + 1.95) { this.phase = "fight"; this.pt = 0; }
     }
     const ctrl = this.phase === "fight";
-    for (const f of this.fs) this.step(f, this.other(f), sdt, ctrl);
+    // a speedster's own clock runs fast (moving, swinging, recovering from their own moves) but not while
+    // they are being hit: their opponent's hitstun stays normal, so they get far more hits in a combo
+    for (const f of this.fs) this.step(f, this.other(f), sdt * (f.tr.quick > 1 && f.stopT <= 0 && !this.canFall(f) ? f.tr.quick : 1), ctrl);
     this.pushApart();
     this.updateProjs(sdt); this.updateBeams(sdt); this.updateHaz(sdt); this.spawnEnv(sdt); this.updateProps(sdt);
     this.clashCd = Math.max(0, this.clashCd - dt);
@@ -164,7 +173,13 @@ export class Match {
       if (bn && bn.hp > 0 && bn.hp < bn.healCap) { bn.hp = Math.min(bn.healCap, bn.hp + 3 * sdt); bn.ghost = bn.hp; } // the partner on the bench slowly recovers
       if (this.pendingTag[i] > 0 && this.phase === "fight") { this.pendingTag[i] -= sdt; if (this.pendingTag[i] <= 0) this.swapIn(i, this.fs[i], true); }
     }
-    for (const f of this.fs) { f.ghost = f.ghost > f.hp ? Math.max(f.hp, f.ghost - 18 * sdt) : f.hp; if (f.comboT <= 0) f.combo = 0; }
+    for (const f of this.fs) {
+      f.ghost = f.ghost > f.hp ? Math.max(f.hp, f.ghost - 18 * sdt) : f.hp; if (f.comboT <= 0) f.combo = 0;
+      // breaking one of the stacked health bars: a crack of shards in the bar's colour
+      const layer = Math.max(0, Math.ceil(f.hp / (f.maxHp / f.tr.bars) - 1e-6));
+      if (layer < f.layer && f.hp > 0) { const c = BAR_COLS[Math.min(5, f.layer - 1)][0]; this.burst(f.x, f.y - 30, 10, c, 120); this.sfx("block"); }
+      f.layer = layer;
+    }
     this.ambient(sdt);
 
     if (this.phase === "fight" && this.st.time > 0) {
@@ -599,7 +614,7 @@ export class Match {
     const imp = pk.u.imp.length ? pk.u.imp.map((x) => Math.min(dur - .1, x / 1000)) : [dur * .6];
     this.beams = this.beams.filter((b) => b.owner !== o); if (this.domain?.owner === o) this.domain = null;
     o.move = null; o.active = []; o.dashT = 0; o.parryT = 0; o.counterT = 0; o.aura = 0; o.state = "hit"; o.stun = 99; o.vx = 0; o.t = 0;
-    this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg: ultDamage(pk.g.ult) * f.ch.power * scale * (1 - o.buffDef), imp, next: 0 };
+    this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg: ultDamage(pk.g.ult) * f.ch.power * f.tr.dmg * scale * (1 - o.buffDef), imp, next: 0 };
     this.flashA = .8; this.flashC = "255,255,255"; this.sfx("boom");
   }
   private updateCine(dt: number) {
@@ -646,7 +661,7 @@ export class Match {
     f.inp.buf.form = 0;
     if (this.phase !== "fight" || !f.nx || f.formG < 100 || f.hp <= 0) return false;
     const nx = f.nx, frac = f.hp / f.maxHp, comboing = o.state === "hit" || o.state === "air";
-    f.setChar(nx); f.maxHp = Math.round(nx.hp); f.hp = Math.min(f.maxHp, f.maxHp * frac + f.maxHp * .08); f.ghost = f.hp;
+    f.setChar(nx); f.maxHp = Math.round(nx.hp * f.tr.hpMul); f.hp = Math.min(f.maxHp, f.maxHp * frac + f.maxHp * .08); f.ghost = f.hp;
     f.formG = 0; f.formTier++;
     this.cancelMove(f); f.state = f.grounded ? "idle" : "jump"; f.t = 0; f.vx = 0; f.inv = .4; f.ki = 100; f.aura = .8; f.glow = .6;
     // the power-up blows a close opponent back, unless they are already in a combo (then it is a combo extension)
@@ -803,7 +818,7 @@ export class Match {
     // crouching blocks mid and low, standing (holding away) blocks mid and high
     const guard = !d.unb && v.grounded && ((v.state === "block" && d.ht !== "high") || (v.state === "back" && d.ht !== "low"));
     if (guard) {
-      const dmg = d.dmg * a.ch.power * (d.chip ?? .12);
+      const dmg = d.dmg * a.ch.power * a.tr.dmg * (d.chip ?? .12);
       v.hp = Math.max(1, v.hp - dmg); v.vx = dir * Math.min(d.kb, 140) * .55; v.ki = Math.min(100, v.ki + 3); v.glow = .1;
       a.connected = true; a.meter = Math.min(100, a.meter + dmg * .4);
       if (a.grounded && !a.dashT && a.state !== "ult" && (v.x <= this.minX() + 2 || v.x >= this.maxX() - 2)) a.vx = -dir * Math.min(d.kb, 140) * .5;
@@ -813,7 +828,7 @@ export class Match {
     }
     // super armour: takes the damage but not the stagger
     if (v.armor > 0 && v.armorT > 0 && !d.throw && !fromUlt) {
-      v.armor--; const dmg = d.dmg * a.ch.power * .8 * (1 - v.buffDef);
+      v.armor--; const dmg = d.dmg * a.ch.power * a.tr.dmg * .8 * (1 - v.buffDef);
       v.hp = Math.max(1, v.hp - dmg); v.flash = .08; v.flashCol = "#ffd86b"; a.connected = true; a.meter = Math.min(100, a.meter + dmg * .5);
       this.popup(v.x, v.y - 62, "ARMOR", "#ffd86b"); this.sfx("block"); this.burst(px, py, 8, "#ffd86b", 110); this.hitstop = Math.max(this.hitstop, 4 / 60);
       return "block";
@@ -822,7 +837,7 @@ export class Match {
     const stunned = v.state === "hit" || v.state === "air" || !v.grounded;
     const counter = !stunned && !d.throw && !d.trade && !fromUlt && !!v.move && v.state !== "ult" && v.evI < v.move.ev.length;
     const scale = fromUlt || d.noScale ? 1 : Math.max(.22, 1 - v.gotHit * .048);
-    const dmg = d.dmg * a.ch.power * scale * (counter ? 1.25 : 1) * (otg ? .7 : 1) * (1 - v.buffDef);
+    const dmg = d.dmg * a.ch.power * a.tr.dmg * scale * (counter ? 1.25 : 1) * (otg ? .7 : 1) * (1 - v.buffDef);
     if (v.gotHit === 0) a.comboDmg = 0;
     v.hp = Math.max(0, v.hp - dmg); a.comboDmg += dmg;
     if (d.drain) a.hp = Math.min(a.maxHp, a.hp + d.drain);
@@ -901,7 +916,41 @@ export class Match {
     this.hitstop = Math.max(this.hitstop, 9 / 60); this.flashA = Math.max(this.flashA, .22); this.flashC = "150,235,255";
   }
 
+  /** Before a knockout counts: a death form takes over, or a revive gets them back up. True if they are still in it. */
+  private lastStand(v: Fighter, a: Fighter): boolean {
+    if (this.phase !== "fight") return false;
+    const df = v.tr.deathForm, rv = v.tr.revive;
+    const getUp = () => {
+      if (a.state === "ult" || a.move) this.endMove(a);
+      this.beams = this.beams.filter((b) => b.owner !== a); if (this.domain && this.domain.owner === a) this.domain = null;
+      this.cancelMove(v); v.state = "idle"; v.t = 0; v.vx = v.vy = 0; v.y = GROUND; v.falling = false; v.stun = 0;
+      v.gotHit = 0; v.juggle = 0; v.otg = 0; v.inv = 1.2; v.ki = 100; v.aura = .8; v.glow = .6; v.layer = v.tr.bars;
+      a.combo = 0; a.comboT = 0;
+    };
+    if (df && !v.deathUsed) {
+      v.deathUsed = true; v.setChar(df); v.formTier++; v.formG = 0;
+      v.maxHp = Math.round(df.hp * v.tr.hpMul); v.hp = v.ghost = v.maxHp * .6;
+      getUp();
+      this.cine = { f: v, t: 0, dur: 1.2, kind: "form" }; this.sfx("ult"); this.slowT = Math.max(this.slowT, .6);
+      this.flashA = .8; this.flashC = "255,255,255"; this.shake = Math.max(this.shake, 5);
+      this.popup(v.x, v.y - 66, (df.form ?? "").toUpperCase().slice(0, 22) + "!", v.col.l);
+      return true;
+    }
+    if (rv && v.revives > 0) {
+      v.revives--; v.hp = v.ghost = v.maxHp * rv[1];
+      getUp();
+      // return by death rewinds: everyone back where the round began
+      if (v.ch.name === "Subaru") { for (const f of this.fs) { f.x = f.pl === 0 ? 100 : 220; f.y = GROUND; f.vx = f.vy = 0; f.face = f.pl === 0 ? 1 : -1; } this.cancelMove(a); a.state = "idle"; a.t = 0; this.flashC = "40,0,60"; this.flashA = 1; }
+      else { this.flashC = "255,255,255"; this.flashA = .6; }
+      this.slowT = Math.max(this.slowT, .5); this.sfx("charge"); this.ring(v.x, v.y - 26, "#c9b8ff", 34);
+      this.popup(v.x, v.y - 66, `${rv[2]}${v.revives ? ` (${v.revives} LEFT)` : ""}`, "#c9b8ff");
+      return true;
+    }
+    return false;
+  }
+
   private knockout(v: Fighter, a: Fighter, dir: number) {
+    if (this.lastStand(v, a)) return;
     const bn = this.bench[v.pl];
     if (bn && bn.hp > 0) {
       // a tag team round only ends when the whole team is down: the partner jumps in
@@ -1542,8 +1591,9 @@ export class Match {
   }
 
   // ---------------------------------------------------------------- HUD ---------------------------------------------------
-  private bar(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, frac: number, ghost: number, mainC: string, hiC: string, right: boolean) {
-    g.fillStyle = "#120a22"; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = "#2b2146"; g.fillRect(x, y, w, h);
+  private bar(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, frac: number, ghost: number, mainC: string, hiC: string, right: boolean, under = false) {
+    // under: a stacked health bar, so the bar below already shows through the empty part
+    if (!under) { g.fillStyle = "#120a22"; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = "#2b2146"; g.fillRect(x, y, w, h); }
     const fw = Math.round(w * clamp(frac, 0, 1)), gw = Math.round(w * clamp(ghost, 0, 1));
     if (gw > fw) { g.fillStyle = "#ffffff"; g.globalAlpha = .75; g.fillRect(right ? x + w - gw : x, y, gw, h); g.globalAlpha = 1; }
     g.fillStyle = mainC; g.fillRect(right ? x + w - fw : x, y, fw, h);
@@ -1567,7 +1617,13 @@ export class Match {
       const fullName = f.ch.form && f.ch.form !== "Base" ? `${f.ch.name} ${f.ch.form}` : f.ch.name;
       const nm = (fullName.length <= 17 ? fullName : f.ch.form ?? f.ch.name).slice(0, 17), low = frac < .25 && Math.floor(this.clock * 6) % 2 === 0;
       text(g, nm, right ? bx + bw - textW(nm) : bx, 3, "#fff", 1, "#120a22");
-      this.bar(g, bx, 12, bw, 9, frac, ghost, low ? "#ff9fb0" : frac > .5 ? "#58d68d" : frac > .25 ? "#f4d03f" : "#ff4d6d", low ? "#fff" : frac > .5 ? "#a9f5c4" : frac > .25 ? "#fff0a0" : "#ff9fb0", right);
+      // stacked health bars: the bar they are on, drawn over the colour of the one under it (the colours say how many are left)
+      const nb = f.tr.bars, per = f.maxHp / nb, li = Math.max(0, Math.ceil(f.hp / per - 1e-6)), cur = Math.max(0, li - 1);
+      const lf = li ? (f.hp - cur * per) / per : 0, gl = Math.min(1, Math.max(lf, (f.ghost - cur * per) / per));
+      const [mc, hc] = BAR_COLS[Math.min(5, cur)];
+      if (cur > 0) { const [uc] = BAR_COLS[Math.min(5, cur - 1)]; g.fillStyle = "#120a22"; g.fillRect(bx - 1, 11, bw + 2, 11); g.fillStyle = uc; g.fillRect(bx, 12, bw, 9); }
+      this.bar(g, bx, 12, bw, 9, lf, gl, low ? "#ff9fb0" : mc, low ? "#fff" : hc, right, cur > 0);
+      if (f.revives > 0) { const tx = `+${f.revives}`; text(g, tx, right ? bx + bw - 73 - textW(tx) : bx + 73, 22, "#c9b8ff", 1, "#120a22"); }
       const sx = right ? bx + bw - 70 : bx;
       this.bar(g, sx, 24, 70, 3, f.ki / 100, f.ki / 100, "#4aa8ff", "#9fd6ff", right);
       const full = f.meter >= 100, pulse = full && Math.floor(this.clock * 8) % 2 === 0;

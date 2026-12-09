@@ -70,6 +70,8 @@ export function getChars(): Pick[] {
   return getRoster().map((c, i) => ({ n: c.name, src: c.from ?? "", forms: [i] }));
 }
 export const packStage = (i: number): PackStage | null => pack?.stages[i] ?? null;
+/** A pack form by its slug (death forms name their target this way). */
+export function formBySlug(slug: string): Char | null { return pack?.forms.find((f) => f.slug === slug) ?? null; }
 /** The next form of the same character, for transforming mid-fight. */
 export function nextForm(ch: Char): Char | null {
   if (!pack || ch.charIdx === undefined) return null;
