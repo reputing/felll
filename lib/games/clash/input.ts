@@ -1,4 +1,4 @@
-// Keyboard and gamepad input for two players. Each player has held / edge / buffered state per action, so a tap that lands
+// Keyboard and gamepad input for up to three players. Each player has held / edge / buffered state per action, so a tap that lands
 // during a recovery still registers a moment later (the buffer), which is what makes the game feel fair at 60 Hz.
 import { ACTIONS, type Action, type Settings } from "./settings";
 
@@ -12,13 +12,13 @@ export interface Nav { up: boolean; down: boolean; left: boolean; right: boolean
 export class Input {
   keys = new Set<string>();
   private down = new Set<string>(); // pressed since the last tick, so a very short tap is never lost
-  inp: [Inp, Inp] = [newInp(), newInp()];
+  inp: Inp[] = [newInp(), newInp(), newInp()];
   nav: Nav = { up: false, down: false, left: false, right: false, ok: false, back: false, pause: false, any: false };
   /** While set, the next key press goes here (key rebinding). Return true to consume it. */
   capture: ((code: string) => boolean) | null = null;
   /** In a one-player match the first player may use either set of keys. */
   soloMode = false;
-  private padPrev: boolean[] = [false, false];
+  private padPrev: boolean[] = [false, false, false];
   constructor(private settings: () => Settings) {}
 
   keydown(e: KeyboardEvent): boolean {
@@ -44,14 +44,14 @@ export class Input {
   private padStart(): boolean {
     let on = false;
     const list = typeof navigator !== "undefined" && navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
-    for (let i = 0; i < 2; i++) { const gp = list[i]; const now = !!gp?.buttons[9]?.pressed; if (now && !this.padPrev[i]) on = true; this.padPrev[i] = now; }
+    for (let i = 0; i < 3; i++) { const gp = list[i]; const now = !!gp?.buttons[9]?.pressed; if (now && !this.padPrev[i]) on = true; this.padPrev[i] = now; }
     return on;
   }
 
   /** Call once at the start of every simulation tick. */
   tick(dt: number) {
     const s = this.settings();
-    for (let pl = 0; pl < 2; pl++) {
+    for (let pl = 0; pl < 3; pl++) {
       const me = this.inp[pl], binds = s.binds[pl], alt = this.soloMode && pl === 0 ? s.binds[1] : null, pad = this.pad(pl);
       for (const a of ACTIONS) {
         const was = me.held[a];
@@ -71,7 +71,7 @@ export class Input {
     n.ok = e("Enter", "Space", "NumpadEnter") || a[0].edge.punch || a[1].edge.punch;
     n.back = e("Escape", "Backspace") || a[0].edge.kick || a[1].edge.kick;
     n.pause = e("Escape", "KeyP") || this.padStart();
-    n.any = d.size > 0 || ACTIONS.some((x) => a[0].edge[x] || a[1].edge[x]);
+    n.any = d.size > 0 || ACTIONS.some((x) => a.some((p) => p.edge[x]));
   }
   /** Call once after the tick has run, so edges last exactly one tick. */
   endTick() { this.down.clear(); }

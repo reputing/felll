@@ -64,7 +64,9 @@ class Fighter {
   tr!: Traits;
   /** revives left this match, whether the death form has been used, the health bar they are on */
   revives = 0; deathUsed = false; layer = 0;
-  constructor(public ch: Char, public pl: 0 | 1) {
+  /** knocked out of a three-way round: the others fight on */
+  out = false;
+  constructor(public ch: Char, public pl: number) {
     this.base = ch; this.setChar(ch);
     this.maxHp = this.hp = this.ghost = Math.round(ch.hp * this.tr.hpMul);
     this.revives = this.tr.revive?.[0] ?? 0;
@@ -79,6 +81,10 @@ class Fighter {
     this.nx = nextForm(ch);
     this.tr = traits(ch);
   }
+  /** Damage out: the trait's, plus 6% for every form reached this match (up to four). */
+  get pow() { return this.tr.dmg * (1 + Math.min(4, this.formTier) * .06); }
+  /** Damage in: 3% less for every form reached (up to four). Stronger, never untouchable. */
+  get guard() { return 1 - Math.min(4, this.formTier) * .03; }
   get grounded() { return this.y >= GROUND; }
   get free() { return FREE.includes(this.state); }
 }
@@ -92,25 +98,26 @@ interface Part { x: number; y: number; vx: number; vy: number; life: number; max
 interface Fx { kind: "slash" | "ring" | "star" | "text" | "spr"; x: number; y: number; t: number; max: number; a: number; c: string; r?: number; s?: string; row?: number; big?: boolean; flip?: boolean }
 interface Ghost { img: HTMLCanvasElement; x: number; y: number; face: number; t: number; max: number }
 
-export interface MatchOpts { chars: [Char, Char]; /** tag team: two fighters per side, the first one starts */ teams?: [Char[], Char[]]; cpu: [boolean, boolean]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: -1 | 0 | 1) => void }
+export interface MatchOpts { chars: Char[]; /** tag team: two fighters per side, the first one starts. Three sides is the 1v1v1 free-for-all. */ teams?: Char[][]; cpu: boolean[]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: number) => void }
 
 export class Match {
-  fs: [Fighter, Fighter]; bench: [Fighter | null, Fighter | null] = [null, null]; team: [Fighter[], Fighter[]]; pendingTag: [number, number] = [0, 0];
+  fs: Fighter[]; bench: (Fighter | null)[] = []; team: Fighter[][]; pendingTag: number[] = [];
   projs: Proj[] = []; beams: Beam[] = []; haz: Haz[] = []; parts: Part[] = []; fxs: Fx[] = []; ghosts: Ghost[] = [];
-  phase: "intro" | "fight" | "ko" | "roundend" | "done" = "intro"; pt = 0; round = 1; wins: [number, number] = [0, 0];
+  phase: "intro" | "fight" | "ko" | "roundend" | "done" = "intro"; pt = 0; round = 1; wins: number[] = [];
   timer: number; clock = 0; hitstop = 0; slow = 1; slowT = 0; shake = 0; flashA = 0; flashC = "255,255,255";
   fx: StageFx = STAGE_FX[0]; clash: { a: Fighter; b: Fighter; t: number; bar: number; dur: number; seed: number } | null = null; clashCd = 0; envT = 5;
   /** an ultimate on screen: "cut" is the cut-in flash before it (or the old drawn cutscene), "anim" the animated ultimate itself */
   cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number } | null = null;
   props: Prop[] = []; edgeL = EDGE_L; edgeR = EDGE_R; entrLen = 0; domain: { owner: Fighter; t: number } | null = null; crack: { x: number; y: number; t: number } | null = null;
-  roundWinner: -1 | 0 | 1 | 2 = -1; banner = ""; bannerT = 0; stage: Stage; matchWinner: -1 | 0 | 1 = -1; ended = false; sfxFlag = 0;
+  /** a side, -1 none yet, -2 a draw */
+  roundWinner = -1; banner = ""; bannerT = 0; stage: Stage; matchWinner = -1; ended = false; sfxFlag = 0;
   private embers: Part[] = [];
 
   constructor(public o: MatchOpts) {
-    const teams = o.teams ?? [[o.chars[0]], [o.chars[1]]];
-    this.team = [teams[0].slice(0, 2).map((c) => new Fighter(c, 0)), teams[1].slice(0, 2).map((c) => new Fighter(c, 1))];
-    for (let i = 0; i < 2; i++) for (const f of this.team[i]) { if (o.cpu[i]) f.ai = { think: .5, dir: 0, block: 0, seen: -1, jumpWait: 0, chain: 0, mash: 0 }; else f.inp = o.input.inp[i]; }
-    this.fs = [this.team[0][0], this.team[1][0]]; this.bench = [this.team[0][1] ?? null, this.team[1][1] ?? null];
+    const sides = o.teams ?? o.chars.map((c) => [c]);
+    this.team = sides.map((t, i) => t.slice(0, 2).map((c) => new Fighter(c, i)));
+    for (let i = 0; i < this.team.length; i++) for (const f of this.team[i]) { if (o.cpu[i]) f.ai = { think: .5, dir: 0, block: 0, seen: -1, jumpWait: 0, chain: 0, mash: 0 }; else f.inp = o.input.inp[i]; }
+    this.fs = this.team.map((t) => t[0]); this.bench = this.team.map((t) => t[1] ?? null); this.wins = this.team.map(() => 0);
     for (const f of this.team.flat()) { preload(f.ch.slug); for (let c = nextForm(f.ch); c; c = nextForm(c)) preload(c.slug); } stageArt(o.stage);
     this.stage = getStage(o.stage); this.fx = STAGE_FX[o.stage] ?? STAGE_FX[0]; this.timer = o.settings.time || 99;
     for (let i = 0; i < 40; i++) this.embers.push({ x: rnd(SW), y: rnd(SH), vx: (rnd() - .5) * 8, vy: -4 - rnd(10), life: rnd(5), max: 5, c: "", s: 1, g: 0 });
@@ -118,14 +125,32 @@ export class Match {
   }
   private get st() { return this.o.settings; }
   private sfx = (n: Parameters<Audio8["sfx"]>[0]) => this.o.audio.sfx(n);
-  private other(f: Fighter) { return this.fs[1 - f.pl]; }
+  /** Who a fighter is up against: the other one, or in a three-way the nearest one still standing. */
+  private other(f: Fighter) {
+    if (this.fs.length === 2) return this.fs[1 - f.pl];
+    let best: Fighter | null = null, bd = 1e9;
+    for (const o of this.fs) if (o !== f && !o.out) { const d = Math.abs(o.x - f.x) + Math.abs(o.y - f.y) * .5; if (d < bd) { bd = d; best = o; } }
+    return best ?? this.fs.find((o) => o !== f)!;
+  }
+  /** Everyone a blow can land on, nearest first. */
+  private foes(f: Fighter) { return this.fs.length === 2 ? [this.fs[1 - f.pl]] : this.fs.filter((o) => o !== f && !o.out).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x)); }
+  /** A blow lands on its target, or in a three-way on whoever else is in the way. */
+  private hitAny(f: Fighter, o: Fighter, e: HitEv) {
+    if (this.tryHit(f, o, e)) return true;
+    if (this.fs.length < 3) return false;
+    for (const x of this.foes(f)) if (x !== o && this.tryHit(f, x, e)) return true;
+    return false;
+  }
+  /** Where each side starts a round, facing the middle. */
+  private startX(pl: number) { return this.fs.length === 3 ? [70, 160, 250][pl] : pl === 0 ? 100 : 220; }
+  private startFace(pl: number) { return this.fs.length === 3 ? (pl === 2 ? -1 : 1) : pl === 0 ? 1 : -1; }
 
   resetRound() {
-    for (let i = 0; i < 2; i++) { this.fs[i] = this.team[i][0]; this.bench[i] = this.team[i][1] ?? null; }
-    this.pendingTag = [0, 0];
+    for (let i = 0; i < this.team.length; i++) { this.fs[i] = this.team[i][0]; this.bench[i] = this.team[i][1] ?? null; }
+    this.pendingTag = this.team.map(() => 0);
     const [a, b] = this.fs;
     for (const f of this.team.flat()) {
-      f.x = f.pl === 0 ? 100 : 220; f.y = GROUND; f.vx = f.vy = 0; f.face = f.pl === 0 ? 1 : -1; f.hp = f.ghost = f.maxHp; f.layer = f.tr.bars; f.ki = 100; f.state = "idle"; f.t = 0; f.move = null; f.active = [];
+      f.x = this.startX(f.pl); f.y = GROUND; f.vx = f.vy = 0; f.face = this.startFace(f.pl); f.out = false; f.hp = f.ghost = f.maxHp; f.layer = f.tr.bars; f.ki = 100; f.state = "idle"; f.t = 0; f.move = null; f.active = [];
       f.stun = 0; f.inv = 0; f.flash = 0; f.dashT = 0; f.gotHit = 0; f.combo = 0; f.comboT = 0; f.parryT = 0; f.parryCd = 0; f.aura = 0; f.glow = 0;
       f.jumps = 0; f.airDash = true; f.stall = 4; f.chainP = f.chainK = 0; f.juggle = 0; f.bounced = f.wallBounced = f.slam = f.falling = false; f.comboDmg = 0; f.tagCd = f.assistCd = 0;
       f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null; f.chase = false;
@@ -168,7 +193,7 @@ export class Match {
     this.pushApart();
     this.updateProjs(sdt); this.updateBeams(sdt); this.updateHaz(sdt); this.spawnEnv(sdt); this.updateProps(sdt);
     this.clashCd = Math.max(0, this.clashCd - dt);
-    for (let i = 0 as 0 | 1; i < 2; i = (i + 1) as 0 | 1) {
+    for (let i = 0; i < this.team.length; i++) {
       const bn = this.bench[i];
       if (bn && bn.hp > 0 && bn.hp < bn.healCap) { bn.hp = Math.min(bn.healCap, bn.hp + 3 * sdt); bn.ghost = bn.hp; } // the partner on the bench slowly recovers
       if (this.pendingTag[i] > 0 && this.phase === "fight") { this.pendingTag[i] -= sdt; if (this.pendingTag[i] <= 0) this.swapIn(i, this.fs[i], true); }
@@ -189,16 +214,17 @@ export class Match {
     if (this.phase === "ko" && this.pt > 2.3) {
       this.phase = "roundend"; this.pt = 0;
       const w = this.roundWinner;
-      if (w === 2) { this.wins[0]++; this.wins[1]++; } else if (w >= 0) this.wins[w as 0 | 1]++;
-      for (const f of this.fs) if (w === 2 || f.pl === w) { if (f.state !== "ko") { f.state = "win"; f.t = 0; f.move = null; f.vx = 0; } }
+      if (w === -2) this.wins = this.wins.map((n) => n + 1); else if (w >= 0) this.wins[w]++;
+      for (const f of this.fs) if (w === -2 || f.pl === w) { if (f.state !== "ko") { f.state = "win"; f.t = 0; f.move = null; f.vx = 0; } }
       const need = this.st.rounds;
-      if (this.wins[0] >= need || this.wins[1] >= need) {
-        this.matchWinner = this.wins[0] === this.wins[1] ? -1 : this.wins[0] > this.wins[1] ? 0 : 1;
-        this.banner = this.matchWinner < 0 ? "DRAW GAME" : `${this.fs[this.matchWinner as 0 | 1].ch.name} WINS`; this.bannerT = 0;
-      } else { this.banner = w === 2 || w < 0 ? "DRAW" : `${this.fs[w as 0 | 1].ch.name} TAKES IT`; this.bannerT = 0; }
+      if (this.wins.some((n) => n >= need)) {
+        const top = Math.max(...this.wins), lead = this.wins.flatMap((n, i) => (n === top ? [i] : []));
+        this.matchWinner = lead.length > 1 ? -1 : lead[0];
+        this.banner = this.matchWinner < 0 ? "DRAW GAME" : `${this.fs[this.matchWinner].ch.name} WINS`; this.bannerT = 0;
+      } else { this.banner = w < 0 ? "DRAW" : `${this.fs[w].ch.name} TAKES IT`; this.bannerT = 0; }
     }
     if (this.phase === "roundend") {
-      const over = this.wins[0] >= this.st.rounds || this.wins[1] >= this.st.rounds;
+      const over = this.wins.some((n) => n >= this.st.rounds);
       if (this.pt > (over ? 3 : 2.1)) {
         if (over) { this.phase = "done"; if (!this.ended) { this.ended = true; this.o.onEnd(this.matchWinner); } }
         else { this.round++; this.resetRound(); }
@@ -207,8 +233,9 @@ export class Match {
   }
 
   private timeUp() {
-    const frac = (i: 0 | 1) => this.team[i].reduce((n, f) => n + f.hp, 0) / this.team[i].reduce((n, f) => n + f.maxHp, 0), pa = frac(0), pb = frac(1);
-    this.roundWinner = Math.abs(pa - pb) < .002 ? 2 : pa > pb ? 0 : 1;
+    const frac = this.team.map((t, i) => (this.fs[i].out ? -1 : t.reduce((n, f) => n + f.hp, 0) / t.reduce((n, f) => n + f.maxHp, 0)));
+    const top = Math.max(...frac), lead = frac.flatMap((v, i) => (top - v < .002 ? [i] : []));
+    this.roundWinner = lead.length > 1 ? -2 : lead[0];
     this.phase = "ko"; this.pt = 0; this.banner = "TIME UP"; this.bannerT = 0; this.sfx("ko");
     for (const f of this.fs) { f.move = null; f.active = []; this.beams = this.beams.filter((x) => x.owner !== f); }
   }
@@ -225,7 +252,7 @@ export class Match {
     if (f.stopT > 0) { f.stopT -= dt; return; }
     if (f.falling) { this.physics(f, o, dt); return; }
     if (f.ai && ctrl) this.think(f, o, dt);
-    if (ctrl && this.phase === "fight") this.formGain(f, 1.5 * dt);
+    if (ctrl && this.phase === "fight") this.formGain(f, 2.6 * dt);
     if (f.chase && f.grounded && f.state !== "dash") f.chase = false;
     if (f.free && f.gotHit >= 5) this.comboEnd(o, f);
     if (f.free) { f.otg = 0; f.gotHit = 0; f.juggle = 0; f.bounced = false; f.wallBounced = false; f.slam = false; f.ki = Math.min(100, f.ki + 7 * dt); }
@@ -478,7 +505,7 @@ export class Match {
     if (f.move !== m) return;
     f.active = f.active.filter((w) => {
       if (f.t > w.until || f.move !== m) return false;
-      if (this.tryHit(f, o, w.ev)) { if (f.move === m) f.connected = true; return false; }
+      if (this.hitAny(f, o, w.ev)) { if (f.move === m) f.connected = true; return false; }
       return true;
     });
     if (f.move !== m) return;
@@ -532,7 +559,7 @@ export class Match {
   private fire(f: Fighter, o: Fighter, e: Ev) {
     const fy = f.y;
     switch (e.k) {
-      case "hit": f.active.push({ ev: e, until: f.t + .09 }); if (this.tryHit(f, o, e)) { f.connected = true; f.active.pop(); } else this.sfx(e.heavy ? "slash" : "jump"); break;
+      case "hit": f.active.push({ ev: e, until: f.t + .09 }); if (this.hitAny(f, o, e)) { f.connected = true; f.active.pop(); } else this.sfx(e.heavy ? "slash" : "jump"); break;
       case "proj": {
         const ground = e.shape === "ground";
         this.projs.push({ owner: f, x: f.x + f.face * 14, y: ground ? GROUND - 4 : fy + e.oy, vx: f.face * e.sp, vy: e.vy ?? 0, dmg: e.dmg, r: e.r, shape: e.shape, life: e.life, pierce: !!e.pierce, homing: !!e.homing, heavy: !!e.heavy, hit: false, t: 0, ult: f.state === "ult" });
@@ -614,7 +641,7 @@ export class Match {
     const imp = pk.u.imp.length ? pk.u.imp.map((x) => Math.min(dur - .1, x / 1000)) : [dur * .6];
     this.beams = this.beams.filter((b) => b.owner !== o); if (this.domain?.owner === o) this.domain = null;
     o.move = null; o.active = []; o.dashT = 0; o.parryT = 0; o.counterT = 0; o.aura = 0; o.state = "hit"; o.stun = 99; o.vx = 0; o.t = 0;
-    this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg: ultDamage(pk.g.ult) * f.ch.power * f.tr.dmg * scale * (1 - o.buffDef), imp, next: 0 };
+    this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg: ultDamage(pk.g.ult) * f.ch.power * f.pow * scale * (1 - o.buffDef) * o.guard, imp, next: 0 };
     this.flashA = .8; this.flashC = "255,255,255"; this.sfx("boom");
   }
   private updateCine(dt: number) {
@@ -653,7 +680,7 @@ export class Match {
   /** Damage and time fill the form gauge; each form after the first fills it slower. */
   private formGain(f: Fighter, amt: number) {
     if (!f.nx || f.formG >= 100) return;
-    f.formG = Math.min(100, f.formG + amt / (1 + f.formTier * .35));
+    f.formG = Math.min(100, f.formG + amt / (1 + f.formTier * .2));
     if (f.formG >= 100) { this.popup(f.x, f.y - 70, "FORM READY", "#ffd86b"); this.sfx("charge"); this.ring(f.x, f.y - 26, "#ffd86b", 26); }
   }
   /** The form key with a full gauge: the next form, its moves, a refill of ki and a little life. Works mid-combo too. */
@@ -786,7 +813,10 @@ export class Match {
     else if ((f.move === NORMALS.dive || f.move === NORMALS.spike) && f.state !== "hit") { f.vx = 0; this.shake = Math.max(this.shake, 1.2); }
   }
   private pushApart() {
-    const [a, b] = this.fs;
+    const live = this.fs.filter((f) => !f.out);
+    for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) this.pushPair(live[i], live[j]);
+  }
+  private pushPair(a: Fighter, b: Fighter) {
     if (!a.grounded && !b.grounded) return;
     if (a.falling || b.falling) return;
     if (Math.abs(a.y - b.y) > 34) return;
@@ -818,7 +848,7 @@ export class Match {
     // crouching blocks mid and low, standing (holding away) blocks mid and high
     const guard = !d.unb && v.grounded && ((v.state === "block" && d.ht !== "high") || (v.state === "back" && d.ht !== "low"));
     if (guard) {
-      const dmg = d.dmg * a.ch.power * a.tr.dmg * (d.chip ?? .12);
+      const dmg = d.dmg * a.ch.power * a.pow * v.guard * (d.chip ?? .12);
       v.hp = Math.max(1, v.hp - dmg); v.vx = dir * Math.min(d.kb, 140) * .55; v.ki = Math.min(100, v.ki + 3); v.glow = .1;
       a.connected = true; a.meter = Math.min(100, a.meter + dmg * .4);
       if (a.grounded && !a.dashT && a.state !== "ult" && (v.x <= this.minX() + 2 || v.x >= this.maxX() - 2)) a.vx = -dir * Math.min(d.kb, 140) * .5;
@@ -828,7 +858,7 @@ export class Match {
     }
     // super armour: takes the damage but not the stagger
     if (v.armor > 0 && v.armorT > 0 && !d.throw && !fromUlt) {
-      v.armor--; const dmg = d.dmg * a.ch.power * a.tr.dmg * .8 * (1 - v.buffDef);
+      v.armor--; const dmg = d.dmg * a.ch.power * a.pow * v.guard * .8 * (1 - v.buffDef);
       v.hp = Math.max(1, v.hp - dmg); v.flash = .08; v.flashCol = "#ffd86b"; a.connected = true; a.meter = Math.min(100, a.meter + dmg * .5);
       this.popup(v.x, v.y - 62, "ARMOR", "#ffd86b"); this.sfx("block"); this.burst(px, py, 8, "#ffd86b", 110); this.hitstop = Math.max(this.hitstop, 4 / 60);
       return "block";
@@ -837,12 +867,12 @@ export class Match {
     const stunned = v.state === "hit" || v.state === "air" || !v.grounded;
     const counter = !stunned && !d.throw && !d.trade && !fromUlt && !!v.move && v.state !== "ult" && v.evI < v.move.ev.length;
     const scale = fromUlt || d.noScale ? 1 : Math.max(.22, 1 - v.gotHit * .048);
-    const dmg = d.dmg * a.ch.power * a.tr.dmg * scale * (counter ? 1.25 : 1) * (otg ? .7 : 1) * (1 - v.buffDef);
+    const dmg = d.dmg * a.ch.power * a.pow * v.guard * scale * (counter ? 1.25 : 1) * (otg ? .7 : 1) * (1 - v.buffDef);
     if (v.gotHit === 0) a.comboDmg = 0;
     v.hp = Math.max(0, v.hp - dmg); a.comboDmg += dmg;
     if (d.drain) a.hp = Math.min(a.maxHp, a.hp + d.drain);
     v.gotHit++; a.combo = v.gotHit; a.comboT = 2.2; a.comboPop = .12;
-    this.formGain(a, dmg * .7); this.formGain(v, dmg * .5);
+    this.formGain(a, dmg * 1.1); this.formGain(v, dmg * .8);
     const rk = RANKS.findIndex((r) => r[0] === v.gotHit); if (rk >= 0) this.rankUp(a, v, rk);
     if (v.move || v.state === "ult") { this.beams = this.beams.filter((b) => b.owner !== v); if (this.domain?.owner === v) this.domain = null; }
     v.move = null; v.active = []; v.dashT = 0; v.parryT = 0; v.aura = 0; v.flash = .09; v.flashCol = "#fff"; v.t = 0;
@@ -940,7 +970,7 @@ export class Match {
       v.revives--; v.hp = v.ghost = v.maxHp * rv[1];
       getUp();
       // return by death rewinds: everyone back where the round began
-      if (v.ch.name === "Subaru") { for (const f of this.fs) { f.x = f.pl === 0 ? 100 : 220; f.y = GROUND; f.vx = f.vy = 0; f.face = f.pl === 0 ? 1 : -1; } this.cancelMove(a); a.state = "idle"; a.t = 0; this.flashC = "40,0,60"; this.flashA = 1; }
+      if (v.ch.name === "Subaru") { for (const f of this.fs) if (!f.out) { f.x = this.startX(f.pl); f.y = GROUND; f.vx = f.vy = 0; f.face = this.startFace(f.pl); } this.cancelMove(a); a.state = "idle"; a.t = 0; this.flashC = "40,0,60"; this.flashA = 1; }
       else { this.flashC = "255,255,255"; this.flashA = .6; }
       this.slowT = Math.max(this.slowT, .5); this.sfx("charge"); this.ring(v.x, v.y - 26, "#c9b8ff", 34);
       this.popup(v.x, v.y - 66, `${rv[2]}${v.revives ? ` (${v.revives} LEFT)` : ""}`, "#c9b8ff");
@@ -962,6 +992,17 @@ export class Match {
       return;
     }
     v.state = "ko"; v.t = 0; v.vy = -240; v.vx = dir * 170; v.y = Math.min(v.y, GROUND - 1); v.move = null;
+    if (this.fs.length > 2) {
+      // three-way: they are out, and the round goes on until one is left
+      v.out = true; v.active = []; v.aura = 0; this.beams = this.beams.filter((b) => b.owner !== v);
+      const left = this.fs.filter((f) => !f.out);
+      if (left.length > 1) {
+        this.popup(v.x, v.y - 62, "OUT!", "#ff6f8a"); this.burst(v.x, v.y - 24, 24, "#fff", 220);
+        this.slowT = Math.max(this.slowT, .5); this.sfx("ko"); this.shake = Math.max(this.shake, 4); this.flashA = Math.max(this.flashA, .5); this.flashC = "255,255,255";
+        return;
+      }
+      a = left[0] ?? a;
+    }
     this.phase = "ko"; this.pt = 0; this.roundWinner = a.pl; this.slowT = 1.15; this.banner = "K.O."; this.bannerT = 0;
     this.sfx("ko"); this.shake = Math.max(this.shake, 5); this.flashA = .9; this.flashC = "255,255,255";
     if (a.state === "ult" || a.move) this.endMove(a);
@@ -1030,7 +1071,7 @@ export class Match {
     this.swapIn(pl, f, false, emergency);
     void o; return true;
   }
-  private swapIn(pl: 0 | 1, out: Fighter, auto: boolean, emergency = false) {
+  private swapIn(pl: number, out: Fighter, auto: boolean, emergency = false) {
     const inn = this.bench[pl]; if (!inn) return;
     this.ghost(out); this.burst(out.x, out.y - 24, 14, out.col.l, 130); this.ring(out.x, out.y - 24, out.col.l, 24);
     out.healCap = out.hp > 0 ? out.hp + (out.maxHp - out.hp) * .5 : 0; out.ghost = out.hp; out.move = null; out.active = []; out.dashT = 0; out.aura = 0; out.vx = 0;
@@ -1058,8 +1099,8 @@ export class Match {
     const lo = this.edgeL + 16, hi = this.edgeR - 16, rx = () => lo + rnd(hi - lo);
     const mk = (kind: Haz["kind"], x: number, delay: number, dmg: number, w: number) => this.haz.push({ kind, owner: null, x, t: 0, delay, dmg, w, done: false, sx: Math.random() < .5 ? -1 : 1 });
     if (k === "bolt") { mk("bolt", rx(), 1.0, 9, 22); this.envT = 5 + rnd(4); }
-    else if (k === "geyser") { const t = this.fs[Math.floor(Math.random() * 2)]; mk("geyser", clamp(t.x + (rnd() - .5) * 40, lo, hi), 1.1, 6, 26); this.envT = 5 + rnd(3); }
-    else if (k === "rock") { const t = this.fs[Math.floor(Math.random() * 2)]; mk("rock", clamp(t.x + (rnd() - .5) * 50, lo, hi), .9, 8, 20); this.envT = 6 + rnd(4); }
+    else if (k === "geyser") { const t = this.fs[Math.floor(Math.random() * this.fs.length)]; mk("geyser", clamp(t.x + (rnd() - .5) * 40, lo, hi), 1.1, 6, 26); this.envT = 5 + rnd(3); }
+    else if (k === "rock") { const t = this.fs[Math.floor(Math.random() * this.fs.length)]; mk("rock", clamp(t.x + (rnd() - .5) * 50, lo, hi), .9, 8, 20); this.envT = 6 + rnd(4); }
     else { for (let i = 0; i < 3; i++) mk("meteor", rx(), .9 + i * .35, 7, 24); this.envT = 9 + rnd(4); }
     this.sfx("charge");
   }
@@ -1084,6 +1125,8 @@ export class Match {
       if (p.shape === "orb" || p.shape === "curse" || p.shape === "bigwave") { if (Math.random() < .6) this.parts.push({ x: p.x - Math.sign(p.vx) * p.r, y: p.y + (rnd() - .5) * p.r, vx: 0, vy: (rnd() - .5) * 10, life: .25, max: .25, c: p.owner.col.l, s: 1, g: 0 }); }
       if (p.x < -24 || p.x > SW + 24 || p.life <= 0) { p.life = -1; continue; }
       if (p.hit) continue;
+      for (const t of this.foes(p.owner)) {
+      if (p.hit || p.life < 0) break;
       if (t.state === "ko" || t.state === "down" || t.inv > 0) continue;
       if (p.shape === "ground" && t.y < GROUND - 14) continue;
       if (Math.abs(p.x - t.x) < p.r + 8 && p.y > t.y - 56 - p.r && p.y < t.y + p.r) {
@@ -1096,6 +1139,7 @@ export class Match {
         }
         const r = this.strike(p.owner, t, { dmg: p.dmg, kb: p.heavy ? 170 : 60, stun: .3, hs: p.heavy ? 5 : 2, heavy: p.heavy, launch: p.heavy && p.dmg > 12 ? 100 : 0, chip: .25 });
         if (r !== false) { p.hit = true; if (!p.pierce) p.life = -1; else p.hit = true; }
+      }
       }
     }
     // opposing shots cancel out
@@ -1114,10 +1158,10 @@ export class Match {
       b.acc += dt;
       while (b.acc >= b.tick) {
         b.acc -= b.tick;
-        const o = this.other(f), eff = Math.min(b.len, (b.t / .12) * b.len), dx = (o.x - f.x) * f.face;
-        if (dx > 0 && dx < eff + 8 && Math.abs(o.y - 26 - (f.y + b.oy)) < b.h / 2 + 28) {
-          if (o.parryT > 0 && o.free && f.state !== "ult") { /* beams can be parried by a perfect guard: it just soaks the hit */ }
-          this.strike(f, o, { dmg: b.dmg, kb: 40, stun: .22, hs: 1, chip: .35 });
+        const eff = Math.min(b.len, (b.t / .12) * b.len);
+        for (const o of this.foes(f)) {
+          const dx = (o.x - f.x) * f.face;
+          if (dx > 0 && dx < eff + 8 && Math.abs(o.y - 26 - (f.y + b.oy)) < b.h / 2 + 28) this.strike(f, o, { dmg: b.dmg, kb: 40, stun: .22, hs: 1, chip: .35 });
         }
         if (Math.random() < .5) this.parts.push({ x: f.x + f.face * (14 + rnd(eff)), y: f.y + b.oy + (rnd() - .5) * b.h, vx: (rnd() - .5) * 60, vy: (rnd() - .5) * 60, life: .3, max: .3, c: f.col.l, s: 1, g: 0 });
         const by = f.y + b.oy, bx0 = f.face > 0 ? f.x : f.x - eff, bx1 = f.face > 0 ? f.x + eff : f.x;
@@ -1599,8 +1643,26 @@ export class Match {
     g.fillStyle = mainC; g.fillRect(right ? x + w - fw : x, y, fw, h);
     g.fillStyle = hiC; g.fillRect(right ? x + w - fw : x, y, fw, Math.max(1, Math.floor(h / 3)));
   }
+  /** The third fighter's HUD in a three-way: a compact block under the timer. */
+  private drawHud3(g: CanvasRenderingContext2D, f: Fighter) {
+    const bx = 116, bw = 88, frac = f.hp / f.maxHp, MINT = "#7dffb0";
+    g.fillStyle = "#120a22"; g.fillRect(bx - 15, 34, 14, 14); g.fillStyle = MINT; g.fillRect(bx - 14, 35, 12, 12);
+    g.drawImage(portrait(f.ch), 1, 2, 26, 24, bx - 14, 35, 12, 12);
+    if (f.out) { g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(bx - 14, 35, 12, 12); }
+    const nm = f.ch.name.slice(0, 14); text(g, nm, bx, 34, "#fff", 1, "#120a22");
+    const nb = f.tr.bars, per = f.maxHp / nb, li = Math.max(0, Math.ceil(f.hp / per - 1e-6)), cur = Math.max(0, li - 1);
+    const lf = li ? (f.hp - cur * per) / per : 0, gl = Math.min(1, Math.max(lf, (f.ghost - cur * per) / per)), [mc, hc] = BAR_COLS[Math.min(5, cur)];
+    if (cur > 0) { g.fillStyle = "#120a22"; g.fillRect(bx - 1, 42, bw + 2, 7); g.fillStyle = BAR_COLS[Math.min(5, cur - 1)][0]; g.fillRect(bx, 43, bw, 5); }
+    this.bar(g, bx, 43, bw, 5, lf, gl, frac < .25 && Math.floor(this.clock * 6) % 2 === 0 ? "#ff9fb0" : mc, hc, false, cur > 0);
+    this.bar(g, bx, 50, bw, 2, f.ki / 100, f.ki / 100, "#4aa8ff", "#9fd6ff", false);
+    const full = f.meter >= 100; this.bar(g, bx, 54, bw, 2, f.meter / 100, f.meter / 100, full ? "#ffc83d" : "#ff6fae", full ? "#fff" : "#ffc2dd", false);
+    for (let i = 0; i < this.st.rounds; i++) { const x = bx + bw + 3 + i * 6, won = i < this.wins[f.pl]; g.fillStyle = "#120a22"; g.fillRect(x - 1, 42, 6, 6); g.fillStyle = won ? "#ffd86b" : "#3a2d5a"; g.fillRect(x, 43, 4, 4); }
+    if (f.nx) { const w = Math.round(12 * f.formG / 100); g.fillStyle = f.formG >= 100 ? "#fff3a0" : "#c9a23d"; g.fillRect(bx - 14, 48, w, 1); }
+    if (f.combo >= 2 && f.comboT > 0) { const sTxt = `${f.combo} HITS  ${Math.round(f.comboDmg)} DMG`; textC(g, sTxt, 160, 60, f.comboPop > 0 ? "#fff" : MINT, 1, "#120a22"); }
+  }
   private drawHud(g: CanvasRenderingContext2D) {
     for (const f of this.fs) {
+      if (f.pl === 2) { this.drawHud3(g, f); continue; }
       const right = f.pl === 1, frac = f.hp / f.maxHp, ghost = f.ghost / f.maxHp;
       const bx = right ? 182 : 34, bw = 104;
       // portrait
@@ -1662,9 +1724,11 @@ export class Match {
       }
     }
     // timer
-    const tm = this.st.time > 0 ? String(Math.ceil(this.timer)).padStart(2, "0") : "--";
+    const sec = Math.ceil(this.timer), long = this.st.time > 0 && sec > 99;
+    const tm = this.st.time <= 0 ? "--" : long ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : String(sec).padStart(2, "0");
     g.fillStyle = "#120a22"; g.fillRect(143, 3, 34, 20); g.fillStyle = "#2b2146"; g.fillRect(144, 4, 32, 18);
-    textC(g, tm, 160, 6, this.timer <= 10 && this.st.time > 0 && Math.floor(this.clock * 4) % 2 === 0 ? "#ff6f8a" : "#fff", 2, "#120a22");
+    // past 99 seconds the clock reads in minutes, small enough to fit the box
+    textC(g, tm, 160, long ? 10 : 6, this.timer <= 10 && this.st.time > 0 && Math.floor(this.clock * 4) % 2 === 0 ? "#ff6f8a" : "#fff", long ? 1 : 2, "#120a22");
     textC(g, `ROUND ${this.round}`, 160, 26, "#c9b8ff", 1, "#120a22");
     // banners
     if (this.phase === "intro" || this.phase === "ko" || this.phase === "roundend") {
@@ -1695,7 +1759,7 @@ export class Match {
     if (c.kind === "anim") return;
     if (c.kind === "cut" || c.kind === "form") { this.drawCut(g, c); return; }
     const sk = hsl(...SKINS[f.ch.skin]);
-    drawCutscene(g, { kind: f.ch.ultKind, k: c.t / c.dur, t: c.t, pl: f.pl, col: f.col, port: portrait(f.ch), name: f.ch.name.toUpperCase(), ult: f.ch.ult, skin: css(sk) });
+    drawCutscene(g, { kind: f.ch.ultKind, k: c.t / c.dur, t: c.t, pl: f.pl === 0 ? 0 : 1, col: f.col, port: portrait(f.ch), name: f.ch.name.toUpperCase(), ult: f.ch.ult, skin: css(sk) });
     // a hand-made cut-in, if this fighter has one, takes over the middle of the sequence as a full-screen hero shot
     const art = cutinArt(f.ch.slug), k = c.t / c.dur;
     if (art && k > .2 && k < .62) {

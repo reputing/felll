@@ -8,8 +8,8 @@ import type { Input } from "./input";
 import type { Audio8 } from "./audio";
 
 export type Screen = "title" | "menu" | "how" | "settings" | "rebind" | "select" | "result";
-export interface Ctx { input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: [Char, Char], cpu: [boolean, boolean], stage: number, teams?: [Char[], Char[]]): void; fullscreen(): void }
-export interface MatchResult { winner: -1 | 0 | 1; chars: [Char, Char]; cpu: [boolean, boolean]; stage: number; rounds: [number, number]; teams?: [Char[], Char[]]; star?: Char }
+export interface Ctx { input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]): void; fullscreen(): void }
+export interface MatchResult { winner: number; chars: Char[]; cpu: boolean[]; stage: number; rounds: number[]; teams?: Char[][]; star?: Char }
 
 const PINK = "#ff6fae", MINT = "#7fe8c8", GOLD = "#ffd86b", SKY = "#6fd6ff", INK = "#120a22", PLUM = "#2a1b4a", LILAC = "#c9b8ff";
 const wrap = (s: string, w: number, max = 9): string[] => {
@@ -30,10 +30,13 @@ type Row = { label: string; kind: "num" | "opt" | "bool" | "act"; key?: keyof Se
 
 export class Screens {
   scr: Screen = "title"; t = 0;
-  menuSel = 0; setSel = 0; rbSel = 0; rbPlayer: 0 | 1 = 0; listening = false; howPage = 0; resSel = 0;
+  menuSel = 0; setSel = 0; rbSel = 0; rbPlayer = 0; listening = false; howPage = 0; resSel = 0;
   solo = false; tag = false;
+  /** the 1v1v1 free-for-all: a third cursor, and with solo on both others are CPUs */
+  three = false;
+  private get np() { return this.three ? 3 : 2; }
   /** cur: the character under each cursor; form: which of its forms; picks: locked-in forms (roster indices) */
-  sel = { picks: [[], []] as [number[], number[]], cur: [0, 3] as [number, number], form: [0, 0] as [number, number], ready: [false, false] as [boolean, boolean], stage: -1, go: 0, roulette: 0, cpuLocked: false, moved: [0, 0] as [number, number], focus: 0 as 0 | 1, scroll: 0 };
+  sel = { picks: [[], [], []] as number[][], cur: [0, 3, 6], form: [0, 0, 0], ready: [false, false, false], stage: -1, go: 0, roulette: 0, cpuLocked: false, moved: [0, 0, 0], focus: 0, scroll: 0 };
   result: MatchResult | null = null;
   private petals: Petal[] = [];
   private pair: [Char, Char];
@@ -53,15 +56,15 @@ export class Screens {
     let a = r(), b = r(); while (b === a && this.chars.length > 1) b = r();
     return [a, b];
   }
-  private formOf(p: 0 | 1) { const c = this.chars[this.sel.cur[p]]; return c.forms[this.sel.form[p] % c.forms.length]; }
+  private formOf(p: number) { const c = this.chars[this.sel.cur[p]]; return c.forms[this.sel.form[p] % c.forms.length]; }
   go(s: Screen) {
     this.scr = s; this.t = 0; this.c.input.flush(); this.c.input.capture = null; this.listening = false;
     this.c.audio.playMusic(s === "select" ? 3 : s === "result" ? 5 : 7);
-    if (s === "select") { this.sel.ready = [false, false]; this.sel.picks = [[], []]; this.sel.go = 0; this.sel.roulette = 0; this.sel.cpuLocked = false; }
+    if (s === "select") { this.sel.ready = [false, false, false]; this.sel.picks = [[], [], []]; this.sel.go = 0; this.sel.roulette = 0; this.sel.cpuLocked = false; }
     if (s === "result") this.resSel = 0;
     this.c.input.soloMode = false;
   }
-  startSelect(solo: boolean, tag = false) { this.solo = solo; this.tag = tag; this.c.input.soloMode = solo; this.go("select"); this.c.input.soloMode = solo; }
+  startSelect(solo: boolean, tag = false, three = false) { this.solo = solo; this.tag = tag; this.three = three; this.c.input.soloMode = solo; this.go("select"); this.c.input.soloMode = solo; }
   private sfx = (n: Parameters<Audio8["sfx"]>[0]) => this.c.audio.sfx(n);
 
   // --------------------------------------------------------------- update ----------------------------------------------------
@@ -74,7 +77,7 @@ export class Screens {
     switch (this.scr) {
       case "title": if (nav.any || nav.ok) { this.sfx("fight"); this.go("menu"); } break;
       case "menu": {
-        const items = 6;
+        const items = 8;
         if (nav.up) { this.menuSel = (this.menuSel + items - 1) % items; this.sfx("select"); }
         if (nav.down) { this.menuSel = (this.menuSel + 1) % items; this.sfx("select"); }
         if (nav.back) { this.sfx("back"); this.go("title"); }
@@ -84,7 +87,9 @@ export class Screens {
           else if (this.menuSel === 1) this.startSelect(true);
           else if (this.menuSel === 2) this.startSelect(false, true);
           else if (this.menuSel === 3) this.startSelect(true, true);
-          else if (this.menuSel === 4) { this.setSel = 0; this.go("settings"); }
+          else if (this.menuSel === 4) this.startSelect(false, false, true);
+          else if (this.menuSel === 5) this.startSelect(true, false, true);
+          else if (this.menuSel === 6) { this.setSel = 0; this.go("settings"); }
           else { this.howPage = 0; this.go("how"); }
         }
         break;
@@ -102,7 +107,7 @@ export class Screens {
         if (nav.ok && this.t > .5) {
           this.sfx("select"); const r = this.result;
           if (this.resSel === 0 && r) { this.c.input.soloMode = r.cpu[1]; this.c.start(r.chars, r.cpu, r.stage, r.teams); }
-          else if (this.resSel === 1) this.startSelect(this.result?.cpu[1] ?? false, !!this.result?.teams);
+          else if (this.resSel === 1) this.startSelect(this.result?.cpu[1] ?? false, !!this.result?.teams, this.result?.chars.length === 3);
           else this.go("menu");
         }
         break;
@@ -115,11 +120,11 @@ export class Screens {
     void s;
     return [
       { label: "MASTER VOLUME", kind: "num", key: "master" }, { label: "MUSIC", kind: "num", key: "music" }, { label: "SOUND FX", kind: "num", key: "sfx" },
-      { label: "ROUND TIME", kind: "opt", key: "time", opts: [30, 60, 90, 99, 0], fmt: (v) => (v ? String(v) : "INFINITE") },
+      { label: "ROUND TIME", kind: "opt", key: "time", opts: [30, 60, 90, 99, 120, 180, 240, 300, 0], fmt: (v) => (!v ? "INFINITE" : v >= 120 ? `${v / 60} MIN` : String(v)) },
       { label: "ROUNDS TO WIN", kind: "opt", key: "rounds", opts: [1, 2, 3, 4], fmt: String },
       { label: "CPU LEVEL", kind: "opt", key: "difficulty", opts: [0, 1, 2, 3], fmt: (v) => ["EASY", "NORMAL", "HARD", "INSANE"][v] },
       { label: "SCREEN SHAKE", kind: "bool", key: "shake" }, { label: "CONTROL HINTS", kind: "bool", key: "hints" },
-      { label: "PLAYER 1 CONTROLS", kind: "act", act: "p1" }, { label: "PLAYER 2 CONTROLS", kind: "act", act: "p2" },
+      { label: "PLAYER 1 CONTROLS", kind: "act", act: "p1" }, { label: "PLAYER 2 CONTROLS", kind: "act", act: "p2" }, { label: "PLAYER 3 CONTROLS", kind: "act", act: "p3" },
       { label: "RESET ALL", kind: "act", act: "reset" }, { label: "BACK", kind: "act", act: "back" },
     ];
   }
@@ -138,8 +143,8 @@ export class Screens {
     }
     if (nav.ok && row.kind === "act") {
       this.sfx("select");
-      if (row.act === "p1" || row.act === "p2") { this.rbPlayer = row.act === "p1" ? 0 : 1; this.rbSel = 0; this.go("rebind"); }
-      else if (row.act === "reset") { Object.assign(s, { ...DEFAULT_SETTINGS, binds: [{ ...DEFAULT_BINDS[0] }, { ...DEFAULT_BINDS[1] }] }); this.applyAudio(); this.c.save(); }
+      if (row.act === "p1" || row.act === "p2" || row.act === "p3") { this.rbPlayer = Number(row.act[1]) - 1; this.rbSel = 0; this.go("rebind"); }
+      else if (row.act === "reset") { Object.assign(s, { ...DEFAULT_SETTINGS, binds: DEFAULT_BINDS.map((d) => ({ ...d })) }); this.applyAudio(); this.c.save(); }
       else this.go("menu");
     } else if (nav.ok && row.kind === "bool" && row.key) { rec[row.key] = !rec[row.key]; this.c.save(); }
     if (nav.back || nav.pause) { this.sfx("back"); this.go("menu"); }
@@ -168,7 +173,7 @@ export class Screens {
   // --- character select ---
   // the grid shows the portraits at their real size (a 24px crop of the 28px art), so faces stay readable; it scrolls
   static COLS = 7; static CELL = 25; static X0 = 73; static Y0 = 20; static VIS = 5;
-  private move(p: 0 | 1, dx: number, dy: number) {
+  private move(p: number, dx: number, dy: number) {
     const n = this.chars.length, C = Screens.COLS, rows = Math.ceil(n / C);
     let i = this.sel.cur[p], x = i % C, y = Math.floor(i / C);
     x = (x + dx + C) % C; y = (y + dy + rows) % rows;
@@ -177,8 +182,8 @@ export class Screens {
   }
   private updSelect(dt: number) {
     const inp = this.c.input.inp, S = this.sel, nav = this.c.input.nav, need = this.tag ? 2 : 1;
-    for (let p = 0 as 0 | 1; p < 2; p = (p + 1) as 0 | 1) {
-      if (this.solo && p === 1) break;
+    for (let p = 0; p < this.np; p++) {
+      if (this.solo && p >= 1) break;
       const e = inp[p].edge, wasReady = S.ready[p];
       if (!S.ready[p]) {
         if (e.left) this.move(p, -1, 0); if (e.right) this.move(p, 1, 0); if (e.up) this.move(p, 0, -1); if (e.down) this.move(p, 0, 1);
@@ -190,7 +195,7 @@ export class Screens {
       } else if (e.kick) { S.ready[p] = false; S.picks[p].pop(); this.sfx("back"); }
       if (!wasReady && e.kick) {
         if (S.picks[p].length > 0) { S.picks[p].pop(); this.sfx("back"); }
-        else if (!S.ready[1 - p]) { this.sfx("back"); this.go("menu"); return; }
+        else if (!S.ready.some((r, i) => r && i !== p && i < this.np)) { this.sfx("back"); this.go("menu"); return; }
       }
       if (e.ult) { S.stage = ((S.stage + 2) % (STAGE_COUNT + 1)) - 1; this.sfx("select"); }
     }
@@ -198,29 +203,28 @@ export class Screens {
     // in a one-player game the CPU picks its fighter(s) with a little roulette once you lock yours in
     if (this.solo && S.ready[0] && !S.cpuLocked) {
       S.roulette += dt;
-      if (Math.floor(S.roulette * 18) !== Math.floor((S.roulette - dt) * 18)) { S.cur[1] = Math.floor(Math.random() * this.chars.length); S.form[1] = Math.floor(Math.random() * this.chars[S.cur[1]].forms.length); this.sfx("select"); }
+      if (Math.floor(S.roulette * 18) !== Math.floor((S.roulette - dt) * 18)) { for (let p = 1; p < this.np; p++) { S.cur[p] = Math.floor(Math.random() * this.chars.length); S.form[p] = Math.floor(Math.random() * this.chars[S.cur[p]].forms.length); } this.sfx("select"); }
       if (S.roulette > 1.3) {
         const pick = (avoid: number[]) => { let i = Math.floor(Math.random() * this.roster.length); while (avoid.includes(i)) i = Math.floor(Math.random() * this.roster.length); return i; };
-        S.picks[1] = [this.formOf(1)]; if (this.tag) S.picks[1].push(pick(S.picks[1]));
-        S.cpuLocked = true; S.ready[1] = true; this.sfx("fight");
+        for (let p = 1; p < this.np; p++) { S.picks[p] = [this.formOf(p)]; if (this.tag) S.picks[p].push(pick(S.picks[p])); S.ready[p] = true; }
+        S.cpuLocked = true; this.sfx("fight");
       }
     }
     // the grid follows whoever moved last (a ready player's cursor stops pulling it)
-    if (S.ready[S.focus] && !S.ready[1 - S.focus] && !(this.solo && S.focus === 0)) S.focus = (1 - S.focus) as 0 | 1;
+    if (S.ready[S.focus] && !(this.solo && S.focus === 0)) { const nf = [0, 1, 2].find((p) => p < this.np && !S.ready[p]); if (nf !== undefined) S.focus = nf; }
     const row = Math.floor(S.cur[S.focus] / Screens.COLS), rows = Math.ceil(this.chars.length / Screens.COLS);
     let top = Math.round(S.scroll);
     if (row < top) top = row; else if (row > top + Screens.VIS - 1) top = row - Screens.VIS + 1;
     top = Math.max(0, Math.min(Math.max(0, rows - Screens.VIS), top));
     S.scroll += (top - S.scroll) * Math.min(1, dt * 16); if (Math.abs(top - S.scroll) < .02) S.scroll = top;
-    if (this.solo && !S.ready[0]) { S.roulette = 0; S.cpuLocked = false; S.ready[1] = false; S.picks[1] = []; }
-    if (S.ready[0] && S.ready[1]) {
+    if (this.solo && !S.ready[0]) { S.roulette = 0; S.cpuLocked = false; for (let p = 1; p < 3; p++) { S.ready[p] = false; S.picks[p] = []; } }
+    if (S.ready.slice(0, this.np).every(Boolean)) {
       S.go += dt;
       if (S.go > .9) {
         const stage = S.stage < 0 ? Math.floor(Math.random() * STAGE_COUNT) : S.stage;
         this.c.input.soloMode = this.solo;
-        const team = (p: 0 | 1) => S.picks[p].map((i) => this.roster[i]);
-        const t0 = team(0), t1 = team(1);
-        this.c.start([t0[0], t1[0]], [false, this.solo], stage, this.tag ? [t0, t1] : undefined);
+        const teams = S.picks.slice(0, this.np).map((ps) => ps.map((i) => this.roster[i]));
+        this.c.start(teams.map((t) => t[0]), teams.map((_, p) => p > 0 && this.solo), stage, this.tag ? teams : undefined);
       }
     } else S.go = 0;
   }
@@ -292,7 +296,7 @@ export class Screens {
       }
       case "menu": {
         this.backdrop(g, .5); this.logo(g, 10, false);
-        this.menuList(g, ["VERSUS  2P", "VS CPU  1P", "TAG TEAM  2P", "TAG VS CPU  1P", "SETTINGS", "HOW TO PLAY"], this.menuSel, 48, 17);
+        this.menuList(g, ["VERSUS  2P", "VS CPU  1P", "TAG TEAM  2P", "TAG VS CPU  1P", "1V1V1  3P", "1V1V1 VS 2 CPU", "SETTINGS", "HOW TO PLAY"], this.menuSel, 46, 13);
         textC(g, "$ MADE BY JAH $", 160, 168, GOLD, 1, INK);
         break;
       }
@@ -339,8 +343,8 @@ export class Screens {
     const rows = this.rows(), s = this.c.settings as unknown as Record<string, number | boolean>;
     panel(g, 34, 22, 252, 150);
     rows.forEach((r, i) => {
-      const y = 28 + i * 12, on = i === this.setSel;
-      if (on) { g.fillStyle = "rgba(255,111,174,.4)"; g.fillRect(36, y - 2, 248, 11); }
+      const y = 28 + i * 11, on = i === this.setSel;
+      if (on) { g.fillStyle = "rgba(255,111,174,.4)"; g.fillRect(36, y - 2, 248, 10); }
       text(g, r.label, 44, y, on ? "#fff" : LILAC, 1, INK);
       if (r.kind === "num" && r.key) {
         const v = s[r.key] as number; for (let k = 0; k < 10; k++) { g.fillStyle = k < v ? PINK : "#3a2d5a"; g.fillRect(180 + k * 8, y, 6, 6); } text(g, String(v), 264, y, "#fff", 1, INK);
@@ -353,7 +357,7 @@ export class Screens {
   }
   private drawRebind(g: CanvasRenderingContext2D) {
     this.backdrop(g, .65); const p = this.rbPlayer, b = this.c.settings.binds[p];
-    textC(g, `PLAYER ${p + 1} CONTROLS`, 160, 6, p === 0 ? PINK : SKY, 1, INK);
+    textC(g, `PLAYER ${p + 1} CONTROLS`, 160, 6, [PINK, SKY, MINT][p], 1, INK);
     panel(g, 60, 16, 200, 150, "rgba(26,14,52,.88)", p === 0 ? PINK : SKY);
     for (let i = 0; i < ACTIONS.length + 2; i++) {
       const y = 22 + i * 10, on = i === this.rbSel;
@@ -381,25 +385,26 @@ export class Screens {
       if (y < Y0 - CELL || y > Y0 + VH) return;
       const ch = this.roster[c.forms[0]];
       g.fillStyle = "#2a1b4a"; g.fillRect(x, y, L, L);
-      const shown = S.cur[0] === i ? this.formOf(0) : S.cur[1] === i ? this.formOf(1) : c.forms[0];
+      const on = [0, 1, 2].find((p) => p < this.np && S.cur[p] === i), shown = on !== undefined ? this.formOf(on) : c.forms[0];
       if (!drawIcon(g, shown, x, y)) g.drawImage(portrait(ch), 2, 0, L, L, x, y, L, L);
       if (c.forms.length > 1) { g.fillStyle = GOLD; g.fillRect(x + L - 4, y, 4, 1); g.fillRect(x + L - 3, y + 1, 3, 1); g.fillRect(x + L - 2, y + 2, 2, 1); g.fillRect(x + L - 1, y + 3, 1, 1); } // has transformations
     });
     // characters already locked in as a team's first pick keep a coloured tint
-    for (let p = 0; p < 2; p++) for (const f of S.picks[p]) { const { x, y } = at(this.roster[f].charIdx ?? f); g.fillStyle = p === 0 ? PINK : SKY; g.globalAlpha = .45; g.fillRect(x, y, L, L); g.globalAlpha = 1; }
-    for (let p = 0; p < 2; p++) {
-      const { x, y } = at(S.cur[p]), col = p === 0 ? PINK : SKY, blink = Math.floor(this.t * 6) % 2 === 0 || S.ready[p];
+    const PC = [PINK, SKY, MINT];
+    for (let p = 0; p < this.np; p++) for (const f of S.picks[p]) { const { x, y } = at(this.roster[f].charIdx ?? f); g.fillStyle = PC[p]; g.globalAlpha = .45; g.fillRect(x, y, L, L); g.globalAlpha = 1; }
+    for (let p = 0; p < this.np; p++) {
+      const { x, y } = at(S.cur[p]), col = PC[p], blink = Math.floor(this.t * 6) % 2 === 0 || S.ready[p];
       if (!blink) continue;
-      const o = (S.cur[0] === S.cur[1] && p === 1) ? 1 : 0;
+      const o = [0, 1, 2].filter((q) => q < p && S.cur[q] === S.cur[p]).length; // shared cell: each later cursor sits a pixel in
       g.fillStyle = col;
       g.fillRect(x - 1 + o, y - 1 + o, L + 2, 1); g.fillRect(x - 1 + o, y + L + o, L + 2, 1); g.fillRect(x - 1 + o, y - 1 + o, 1, L + 2); g.fillRect(x + L + o, y - 1 + o, 1, L + 2);
       if (S.ready[p]) { g.globalAlpha = .3; g.fillRect(x, y, L, L); g.globalAlpha = 1; }
     }
     g.restore();
     // a cursor scrolled out of view: a little arrow at the edge, in its colour
-    for (let p = 0; p < 2; p++) {
-      const { x, y } = at(S.cur[p]); if (this.solo && p === 1 && !S.ready[0]) continue;
-      g.fillStyle = p === 0 ? PINK : SKY; const ax = x + (L >> 1) - 2 + p;
+    for (let p = 0; p < this.np; p++) {
+      const { x, y } = at(S.cur[p]); if (this.solo && p >= 1 && !S.ready[0]) continue;
+      g.fillStyle = PC[p]; const ax = x + (L >> 1) - 2 + p;
       if (y < Y0) { g.fillRect(ax + 1, Y0 - 2, 2, 1); g.fillRect(ax, Y0 - 1, 4, 1); }
       else if (y > Y0 + VH - CELL) { g.fillRect(ax, Y0 + VH, 4, 1); g.fillRect(ax + 1, Y0 + VH + 1, 2, 1); }
     }
@@ -411,9 +416,13 @@ export class Screens {
     this.drawSide(g, 0, 1); this.drawSide(g, 1, 253);
     const sn = S.stage < 0 ? "RANDOM" : getStage(S.stage).name.toUpperCase();
     textC(g, `STAGE: ${sn}`.slice(0, 30), 160, 148, MINT, 1, INK);
-    textC(g, "SPECIAL FORM  ULT STAGE", 160, 157, "#8a78b8", 1, INK);
+    if (this.three) {
+      // no room for a third side panel: player 3's pick reads on one line under the grid
+      const ch = this.roster[this.formOf(2)], who = this.solo ? "CPU" : "P3", line = `${who} ${ch.name.toUpperCase()}${S.ready[2] ? "  READY" : ""}`.slice(0, 30);
+      if (!this.solo || S.ready[0]) textC(g, line, 160, 157, MINT, 1, INK);
+    } else textC(g, "SPECIAL FORM  ULT STAGE", 160, 157, "#8a78b8", 1, INK);
     textC(g, "PUNCH OK  KICK BACK  BLAST RND", 160, 166, "#8a78b8", 1, INK);
-    if (S.ready[0] && S.ready[1]) { const s = "GET READY!"; g.fillStyle = "rgba(18,8,40,.7)"; g.fillRect(0, 76, SW, 28); textC(g, s, 160, 83, GOLD, 2, "#7a2a6a"); }
+    if (S.ready.slice(0, this.np).every(Boolean)) { const s = "GET READY!"; g.fillStyle = "rgba(18,8,40,.7)"; g.fillRect(0, 76, SW, 28); textC(g, s, 160, 83, GOLD, 2, "#7a2a6a"); }
   }
   private drawSide(g: CanvasRenderingContext2D, p: 0 | 1, x0: number) {
     const S = this.sel, c = this.chars[S.cur[p]], ch = this.roster[this.formOf(p)], W = 66, col = p === 0 ? PINK : SKY;
@@ -438,9 +447,9 @@ export class Screens {
   private drawResult(g: CanvasRenderingContext2D) {
     const r = this.result; this.backdrop(g, .55);
     if (!r) return;
-    const w = r.winner, ch = r.winner >= 0 ? (r.star ?? r.chars[r.winner as 0 | 1]) : null;
-    const who = w < 0 ? "DRAW" : r.cpu[w as 0 | 1] ? "CPU WINS" : `PLAYER ${w + 1} WINS`;
-    textC(g, who, 160, 8, w === 1 ? SKY : PINK, 2, INK);
+    const w = r.winner, ch = r.winner >= 0 ? (r.star ?? r.chars[r.winner]) : null;
+    const who = w < 0 ? "DRAW" : r.cpu[w] ? "CPU WINS" : `PLAYER ${w + 1} WINS`;
+    textC(g, who, 160, 8, [PINK, SKY, MINT][w] ?? PINK, 2, INK);
     if (ch) {
       const fr = frameFor(ch, "win", this.t);
       g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(36, GROUND + 6, 90, 3);
@@ -449,7 +458,7 @@ export class Screens {
       panel(g, 140, 40, 172, 40, "rgba(26,14,52,.8)", GOLD);
       wrap(`"${ch.quote}"`, 26, 3).forEach((l, i) => text(g, l, 146, 46 + i * 9, "#fff", 1, INK));
     }
-    textC(g, `ROUNDS  ${r.rounds[0]} - ${r.rounds[1]}`, 226, 90, LILAC, 1, INK);
+    textC(g, `ROUNDS  ${r.rounds.join(" - ")}`, 226, 90, LILAC, 1, INK);
     this.menuList(g, ["REMATCH", "CHARACTER SELECT", "MAIN MENU"], this.resSel, 112, 18);
   }
 }
