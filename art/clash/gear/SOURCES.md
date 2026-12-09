@@ -11,6 +11,9 @@ Swords are rotated the pixel-art way (RotSprite): blown up, turned, and shrunk b
 | ref/hilt.jpg | Blade and Mounting for a Sword (Katana) 4, MET | CC0 | https://commons.wikimedia.org/wiki/File:Blade_and_Mounting_for_a_Sword_(Katana)_4.jpg |
 | ref/cape.jpg | Svart kappa, Skoklosters slott 100453 | public domain | https://commons.wikimedia.org/wiki/File:Svart_kappa_-_Skoklosters_slott_-_100453.tif |
 | ref/skirt.jpg | Skirt, MET 1973.110.2ab (side) | CC0 | https://commons.wikimedia.org/wiki/File:Skirt_MET_1973.110.2ab_S.jpg |
+| ref/sniper.jpg | M24 Rifle (7414626896) | public domain (US Army) | https://commons.wikimedia.org/wiki/File:M24_Rifle_(7414626896).jpg |
 
 Who wears what is in the `CAPE`, `COAT`, `SKIRT` and `LONG_SKIRT` tables in `scripts/clash-kitbash.py`.
 To add gear, drop a CC0 or public-domain photo of it here, add its cut to `cut()`, and hang it in `dress()`.
+
+Pitohui's sniper is `sniper()` in clash-gear.py, written into `lib/games/clash/gearSprites.ts` as pixel rows.

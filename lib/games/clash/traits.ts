@@ -40,7 +40,12 @@ const GUNS: Record<string, Gun> = {
   Pitohui: { name: "KTR-09", dur: 5, rate: 9, dmg: 2.1, sp: 500, spread: 30, cd: 8, col: "#3a3a46", len: 16 },
 };
 
-export interface Traits { quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null }
+/** An aimed shot on the special key: a red laser sits on the target for `aim` seconds, then one round for `dmg`
+ *  (dodge it to make it miss). `cd` seconds before the next. */
+export interface Snipe { aim: number; dmg: number; cd: number }
+const SNIPES: Record<string, Snipe> = { Pitohui: { aim: 2, dmg: 25, cd: 6 } };
+
+export interface Traits { quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
 
 export function traits(ch: Char): Traits {
   const q = QUICK[ch.slug ?? ""] ?? 1, w = WEAK[ch.name] ?? [1, 1];
@@ -49,7 +54,7 @@ export function traits(ch: Char): Traits {
   const ahead = target && ch.id !== undefined && (target.id ?? 0) > ch.id ? target : null;
   // more bars for tougher fighters: 4 to 6. Speedsters are glass, so 4.
   const bars = q > 1 ? 4 : ch.hp >= 107 ? 6 : ch.hp >= 100 ? 5 : 4;
-  return { quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null };
+  return { quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null, snipe: SNIPES[ch.name] ?? null };
 }
 
 /** Layer colours from the last bar up: red last, then orange, yellow, green, blue, violet. */

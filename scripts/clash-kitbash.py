@@ -324,10 +324,18 @@ def put_head(cell, head, icon, face=None, kfix=None):
         # match the icon's face to Goku's face: same width, chin on chin, face centre over face centre
         fw, fcx, chin, ic0 = fit
         gx0, gy0, gx1, gy1 = face
-        k = kfix if kfix else float(np.clip((gx1 - gx0) / fw, k0 * .75, k0 * 1.3))
+        k = kfix if kfix else float(np.clip((gx1 - gx0) / fw, k0 * .95, k0 * 1.3))
         w, h = max(1, round(ic0.width * k)), max(1, round(ic0.height * k))
         ic = ic0.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA")
-        out.alpha_composite(ic, (round((gx0 + gx1) / 2 - fcx * k), round(gy1 - chin * k)))
+        px, py = round((gx0 + gx1) / 2 - fcx * k), round(gy1 - chin * k)
+        # seat it: the chin must reach the top of what is left of the body under the face, or the head floats
+        # over a gap where Goku's neck and jaw were cleared
+        cols = a[:, max(0, int(gx0)):max(1, int(gx1)), 3] > 0
+        rows = np.nonzero(cols[int(gy0):].any(1))[0]
+        if len(rows):
+            neck_top = int(gy0) + rows[0]
+            py += max(0, neck_top - 1 - (py + round(chin * k)))
+        out.alpha_composite(ic, (px, py))
         return out
     w, h = max(1, round(icon.width * k0)), max(1, round(icon.height * k0))
     ic = icon.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA")
@@ -593,7 +601,7 @@ def build(i):
     if fit and fd and hd0:
         bw, bh = hd0[1][2] - hd0[1][0], hd0[1][3] - hd0[1][1]
         k0 = min(bw * 1.05 / ic.width, bh * 1.08 / ic.height)
-        k_idle = float(np.clip((fd[2] - fd[0]) / fit[0], k0 * .8, k0 * 1.25))
+        k_idle = float(np.clip((fd[2] - fd[0]) / fit[0], k0 * .95, k0 * 1.25))
     for k, g in sheets.items():
         mine[k] = {"scale": g["scale"]}
         for rc, c in g.items():

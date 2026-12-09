@@ -105,7 +105,10 @@ def cut():
     sa[(rgb.max(-1) - rgb.min(-1) < 28) & (rgb.mean(-1) > 120), 3] = 0
     s = Image.fromarray(sa, "RGBA"); s = s.crop(s.getbbox())
     s.save(os.path.join(SRC, "skirt.png"))
-    for n in ("blade", "hilt", "cape", "skirt"):
+    # M24 rifle side-on, stock left, muzzle right, on white
+    r = cutout(Image.open(os.path.join(REF, "sniper.jpg")).convert("RGB"), 60)
+    r.save(os.path.join(SRC, "sniper.png"))
+    for n in ("blade", "hilt", "cape", "skirt", "sniper"):
         print(n, Image.open(os.path.join(SRC, n + ".png")).size)
 
 
@@ -267,7 +270,7 @@ def unbend(img, w, h, ramp):
     return out
 
 
-def mode_pal(img, w, h, pal):
+def mode_pal(img, w, h, pal, cover=0):
     """codixel's order for small details: map to the palette at full size, then shrink taking each block's
     commonest colour, so a pattern (the wrap's diamonds) survives instead of averaging into mud."""
     a = np.asarray(img.convert("RGBA")).astype(np.float32); H, W = a.shape[:2]
@@ -277,9 +280,9 @@ def mode_pal(img, w, h, pal):
     out = np.zeros((h, w, 4), np.uint8)
     for y in range(h):
         for x in range(w):
-            blk = idx[y * H // h:(y + 1) * H // h, x * W // w:(x + 1) * W // w].ravel()
+            blk = idx[y * H // h:(y + 1) * H // h, x * W // w:(x + 1) * W // w].ravel(); n = len(blk)
             blk = blk[blk >= 0]
-            if len(blk) < 3: continue
+            if len(blk) < 3 or len(blk) < n * cover: continue
             out[y, x, :3] = P[np.bincount(blk).argmax()]; out[y, x, 3] = 255
     return Image.fromarray(out, "RGBA")
 
@@ -382,6 +385,31 @@ def cloth(name, h, angle, base, flip=False, width=None, anchor="top"):
     res = (out, (rx / pre + 1, ry / pre + 1))
     _cache[key] = res
     return res
+
+
+GUNMETAL = [(14, 14, 22), (34, 34, 46), (58, 58, 74), (92, 92, 112), (140, 140, 162)]
+
+
+def sniper(length=30):
+    """The M24 at pixel size: the photo mapped onto a gunmetal ramp at full size, shrunk by each block's
+    commonest colour (so the scope, bolt and barrel keep their shapes), outlined, plus a lens glint."""
+    im = src("sniper")
+    h = max(5, round(im.height * length / im.width))
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+    lum = a[..., :3] @ np.array([.299, .587, .114])
+    solid = a[..., 3] > 128
+    lo, hi = np.percentile(lum[solid], 4), np.percentile(lum[solid], 98)
+    t = np.clip((lum - lo) / max(1, hi - lo), 0, 1) * (len(GUNMETAL) - 1)
+    rgb = np.array(GUNMETAL, np.float32)[np.rint(t).astype(int)]
+    mapped = Image.fromarray(np.dstack([rgb, a[..., 3]]).astype(np.uint8), "RGBA")
+    px = mode_pal(mapped, length, h, GUNMETAL, cover=.3)
+    # the scope lens catches the light
+    pa = np.asarray(px).copy(); ys, xs = np.nonzero(pa[..., 3] > 0)
+    top = ys.min(); row = np.nonzero(pa[top, :, 3] > 0)[0]
+    if len(row): pa[top, row.max(), :3] = (150, 220, 255)
+    px = Image.fromarray(pa, "RGBA")
+    out = selout(px, GUNMETAL[2], (6, 6, 10))
+    return out
 
 
 def sheet():

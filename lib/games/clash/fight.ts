@@ -4,6 +4,7 @@ import { GROUND, SW, SH, getStage, fighterFrame, poseFor, portrait, silhouette, 
 import { hsl, css } from "./gfx-core";
 import { SKINS, packStage, nextForm, type Char, type PackProp } from "./roster";
 import { traits, BAR_COLS, type Traits, type Gun } from "./traits";
+import { SNIPER } from "./gearSprites";
 import { drawCutscene } from "./cutscenes";
 import { sheetFrame, cellFor, cutinArt, stageArt, propArt, preload, drawAnim, frameAt, animLen, drawFxSprite, FX_ROW } from "./assets";
 import { text, textC, textW } from "./font";
@@ -44,6 +45,8 @@ class Fighter {
   dashV = 0; dashT = 0; afterT = 0; dodgeDur = 0;
   /** the swapped-in gun: seconds of spray left, cooldown, and the fire-rate accumulator */
   gunT = 0; gunCd = 0; gunAcc = 0;
+  /** an aimed shot: seconds of laser left, its target, cooldown */
+  aimT = 0; aimAt: Fighter | null = null; snipeCd = 0;
   gotHit = 0; combo = 0; comboT = 0; comboPop = 0; comboDmg = 0; rankPop = 0;
   healCap = 0; jumps = 0; airDash = true; stall = 3; jumpHold = false; chainP = 0; chainK = 0; juggle = 0; bounced = false; wallBounced = false; slam = false; falling = false; tagCd = 0; assistCd = 0;
   parryT = 0; parryCd = 0; glow = 0; aura = 0;
@@ -256,6 +259,7 @@ export class Match {
     if (f.ai && ctrl) this.think(f, o, dt);
     if (ctrl && this.phase === "fight") this.formGain(f, 2.6 * dt);
     if (f.tr.gun) this.gunTick(f, dt);
+    if (f.tr.snipe) this.snipeTick(f, dt);
     if (f.chase && f.grounded && f.state !== "dash") f.chase = false;
     if (f.free && f.gotHit >= 5) this.comboEnd(o, f);
     if (f.free) { f.otg = 0; f.gotHit = 0; f.juggle = 0; f.bounced = false; f.wallBounced = false; f.slam = false; f.ki = Math.min(100, f.ki + 7 * dt); }
@@ -307,8 +311,10 @@ export class Match {
     if (f.grounded) f.face = o.x >= f.x ? 1 : -1;
     // parry: guard the instant before the hit lands
     if (f.grounded && (I.edge.down || I.edge[away]) && f.parryCd <= 0) { f.parryT = .13; f.parryCd = .5; }
+    if (f.aimT > 0) { f.vx = 0; if (f.grounded) f.state = "idle"; return; } // planted while the laser is on
     if (I.buf.tag > 0 && this.tag(f, o)) return;
     if (I.buf.form > 0 && this.transform(f, o)) return;
+    if (f.tr.snipe && I.buf.special > 0 && f.grounded && this.snipeUp(f, o)) return;
     if (I.edge.dodge && this.dodge(f, o)) return;
     if (this.dashTap(f)) return;
     if (this.tryAttack(f, o, false)) return;
@@ -681,6 +687,34 @@ export class Match {
     if (v.hp <= 0 && this.phase === "fight") this.knockout(v, f, dir);
   }
   /** Damage and time fill the form gauge; each form after the first fills it slower. */
+  private snipeUp(f: Fighter, o: Fighter): boolean {
+    f.inp.buf.special = 0;
+    if (this.phase !== "fight" || f.gunT > 0) return false;
+    if (f.snipeCd > 0) { this.popup(f.x, f.y - 66, `SCOPE ${Math.ceil(f.snipeCd)}s`, "#9a8fb5"); return true; }
+    f.aimT = f.tr.snipe!.aim; f.aimAt = o; f.vx = 0; this.sfx("charge");
+    return true;
+  }
+  /** The laser tracks its target for the whole aim, then the round lands for exactly the listed damage unless
+   *  they dodged through it. Getting hit while aiming spoils the shot. */
+  private snipeTick(f: Fighter, dt: number) {
+    if (f.snipeCd > 0 && f.aimT <= 0) f.snipeCd -= dt;
+    if (f.aimT <= 0) return;
+    const sn = f.tr.snipe!;
+    if (f.state === "hit" || f.state === "air" || f.state === "ko" || f.hp <= 0) { f.aimT = 0; f.snipeCd = sn.cd * .5; return; }
+    const v = f.aimAt && !f.aimAt.out && f.aimAt.hp > 0 ? f.aimAt : this.other(f);
+    f.aimAt = v; f.face = v.x >= f.x ? 1 : -1;
+    f.aimT -= dt;
+    if (f.aimT > 0) return;
+    f.aimT = 0; f.snipeCd = sn.cd;
+    this.shake = Math.max(this.shake, 4); this.sfx("boom"); this.flashA = .25; this.flashC = "255,240,220";
+    const mx = f.x + f.face * 34, my = f.y - 33;
+    this.fxs.push({ kind: "star", x: mx, y: my, t: 0, max: .12, a: 0, c: "#fff3a0", r: 6 });
+    if (v.state === "dodge" || v.inv > 0) { this.popup(v.x, v.y - 60, "MISS", "#c9c3d9"); return; }
+    // the listed damage exactly: strike multiplies by power, form and guard, so divide those back out
+    const k = f.ch.power * f.pow * v.guard * (1 - v.buffDef);
+    const r = this.strike(f, v, { dmg: sn.dmg / Math.max(.01, k), kb: 260, stun: .5, launch: 120, unb: true, heavy: true, hs: 8, noScale: true });
+    if (r === "hit") { this.burst(v.x, v.y - 30, 14, "#ff4d6d", 160); this.popup(v.x, v.y - 64, "HEADSHOT", "#ff4d6d"); }
+  }
   private gunUp(f: Fighter): boolean {
     const g = f.tr.gun!;
     if (this.phase !== "fight" || f.hp <= 0 || f.gunT > 0) return false;
@@ -1421,6 +1455,7 @@ export class Match {
     // the one who is behind in depth draws first so the ult caster is on top
     const order = this.fs.slice().sort((a, b) => (a.state === "ult" ? 1 : 0) - (b.state === "ult" ? 1 : 0));
     for (const f of order) this.drawFighter(g, f);
+    for (const f of this.fs) if (f.aimT > 0 && f.aimAt) this.drawLaser(g, f, f.aimAt);
     for (const b of this.beams) this.drawBeam(g, b);
     for (const p of this.projs) this.drawProj(g, p);
     this.drawFx(g);
@@ -1520,7 +1555,8 @@ export class Match {
     else if (rot) { g.translate(x, y - 4); g.scale(f.face, 1); g.rotate(-rot * Math.PI / 2); g.translate(0, 4); }
     else { g.translate(x, y); g.scale(f.face, 1); }
     g.drawImage(frame, -OX, -OY);
-    if (f.gunT > 0 && f.tr.gun && !spin && !rot && f.state !== "ko") this.drawGun(g, f.tr.gun, f.state === "block" ? 4 : 0, Math.floor(this.clock * 30) % 2);
+    if (f.aimT > 0) this.drawSniper(g);
+    else if (f.gunT > 0 && f.tr.gun && !spin && !rot && f.state !== "ko") this.drawGun(g, f.tr.gun, f.state === "block" ? 4 : 0, Math.floor(this.clock * 30) % 2);
     if (f.flash > 0) { g.globalAlpha = .85; g.drawImage(silhouette(frame, f.flashCol), -OX, -OY); }
     else if (f.stopT > 0) { g.globalAlpha = .55; g.drawImage(silhouette(frame, "#8a8ab0"), -OX, -OY); }
     else if (f.glow > 0) { g.globalAlpha = f.glow * 1.6; g.drawImage(silhouette(frame, "#aef4ff"), -OX, -OY); }
@@ -1543,6 +1579,28 @@ export class Match {
     px(4, 3, 3, 2, metal); px(5, 5, 3, 2, metal); px(6, 7, 2, 1, metal); // curved magazine
     px(-3, 0, 3, 2, metal); px(-3, 0, 3, 1, hi);   // folded brace
     if (kick) { g.fillStyle = "#fff3a0"; g.fillRect(x + L + 5, y - 1, 2, 3); g.fillStyle = "#ffffff"; g.fillRect(x + L + 5, y, 1, 1); }
+  }
+
+  private sniperImg: HTMLCanvasElement | null = null;
+  /** Pitohui's M24, pixelized from a photo (gearSprites.ts), shouldered at eye level. */
+  private drawSniper(g: CanvasRenderingContext2D) {
+    if (!this.sniperImg) {
+      const c = document.createElement("canvas"); c.width = SNIPER.rows[0].length; c.height = SNIPER.rows.length;
+      const x = c.getContext("2d")!;
+      SNIPER.rows.forEach((row, yy) => { for (let i = 0; i < row.length; i++) if (row[i] !== ".") { x.fillStyle = SNIPER.pal[row.charCodeAt(i) - 97]; x.fillRect(i, yy, 1, 1); } });
+      this.sniperImg = c;
+    }
+    g.drawImage(this.sniperImg, -4, -38);
+  }
+  /** The red laser from the muzzle to the target's chest, a little jitter, a dot that pulses faster as the shot nears. */
+  private drawLaser(g: CanvasRenderingContext2D, f: Fighter, v: Fighter) {
+    const x0 = Math.round(f.x + f.face * 33), y0 = Math.round(f.y - 34), x1 = Math.round(v.x + Math.sin(this.clock * 9) * 1.2), y1 = Math.round(v.y - 32 + Math.cos(this.clock * 7) * 1.2);
+    const n = Math.max(1, Math.abs(x1 - x0)), urgent = f.aimT < .6;
+    g.save(); g.globalAlpha = .55 + .25 * Math.sin(this.clock * (urgent ? 40 : 14));
+    g.fillStyle = "#ff2a4a";
+    for (let i = 0; i <= n; i += 1) { const t = i / n; g.fillRect(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t), 1, 1); }
+    g.globalAlpha = 1; g.fillStyle = "#ff2a4a"; g.fillRect(x1 - 1, y1 - 1, 3, 3); g.fillStyle = "#ffd0d8"; g.fillRect(x1, y1, 1, 1);
+    g.restore();
   }
 
   private envCol() {
