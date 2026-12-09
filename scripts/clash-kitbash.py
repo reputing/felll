@@ -252,6 +252,74 @@ def put_head(cell, head, icon):
     return out
 
 
+# ---- body types --------------------------------------------------------------------------------------------------
+# The drawn body is Goku's. Other builds are his pixels moved, never redrawn: below the chin each row is squeezed or
+# widened around the body's axis, and an adult woman's chest is a small lens warp of the drawn torso, so the
+# shading and outline are still the drawn ones. Poses that are not upright (dashes, flying) keep only the head swap.
+FEM_ADULT = {"Android 18", "Nami", "Boa Hancock", "Tatsumaki", "Rukia", "Shinobu", "Mikasa", "Jolyne", "Makima", "Power",
+             "Erza", "Faye Valentine", "C.C.", "Artoria", "Aqua", "Darkness", "Yor Forger", "Hina", "Lynn May",
+             "Aya Kurogane", "Mara Voss", "Rika Vale", "Imani Reed"}
+# teen characters get the feminine build but no chest shaping
+FEM_YOUNG = {"Sakura", "Hinata", "Nobara", "Maki", "Uraraka", "Nezuko", "Asuna", "Sinon", "Lucy", "Rei Ayanami", "Asuka",
+             "Kagome", "Rem", "Emilia", "Megumin", "Frieren", "Fern", "Sailor Moon", "Momo", "Chocola", "Vanilla", "Azuki",
+             "Maple", "Cinnamon", "Coconut", "Poppy Bell", "Reina Wren", "Mina Quill", "Iris Rowan"}
+HEAVY = {"All Might", "Kenpachi", "Reiner", "Endeavor", "Jiraiya", "Meruem", "Garou", "Alphonse", "Scar"}
+KID_FORMS = {"kidgohan"}
+
+# row-width profiles from the chin (t=0) to the feet (t=1), as (t, x scale)
+PROFILES = {
+    "fem": [(0, .82), (.12, .8), (.32, .72), (.5, .98), (.62, .96), (.8, .86), (1, .86)],
+    "heavy": [(0, 1.18), (.15, 1.2), (.4, 1.14), (.6, 1.08), (1, 1.04)],
+}
+
+
+def build_of(i):
+    f = ROSTER["forms"][i]; name = ROSTER["chars"][f["c"]]["n"]
+    if f["s"] in KID_FORMS: return "kid"
+    if name in FEM_ADULT: return "femb"
+    if name in FEM_YOUNG: return "fem"
+    if name in HEAVY or "muscle" in f["s"]: return "heavy"
+    return "base"
+
+
+def reshape(cell, head, kind):
+    if kind == "base" or head is None: return cell, 0
+    a = np.asarray(cell); H, W = a.shape[:2]
+    bb = Image.fromarray(a).getbbox()
+    if not bb: return cell, 0
+    _, (hx0, hy0, hx1, hy1) = head
+    upright = (bb[3] - bb[1]) > (bb[2] - bb[0]) * .85 and hy1 < bb[1] + (bb[3] - bb[1]) * .5
+    if not upright: return cell, 0
+    chin, feet, cx = hy1, bb[3], (hx0 + hx1) / 2
+    ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
+    sy, sx = ys.copy(), xs.copy()
+    below = ys >= chin
+    t = np.clip((ys - chin) / max(1, feet - chin), 0, 1)
+    if kind == "kid":
+        # a shorter body under the same big head: everything below the chin squashed to 80%, feet kept on the floor
+        body = Image.fromarray(a).crop((0, chin, W, feet)); nh = max(1, round(body.height * .8))
+        out = Image.new("RGBA", (W, H)); top = Image.fromarray(a).crop((0, 0, W, chin))
+        out.paste(body.resize((W, nh), Image.NEAREST), (0, feet - nh))
+        out.alpha_composite(top, (0, feet - nh - chin))
+        return out, feet - nh - chin
+    prof = PROFILES["fem" if kind.startswith("fem") else kind]
+    tt, ss = zip(*prof); scale = np.interp(t, tt, ss).astype(np.float32)
+    # blend the first few pixels under the chin so the neck does not step
+    blend = np.clip((ys - chin) / 6, 0, 1); scale = 1 + (scale - 1) * blend
+    sx = np.where(below, cx + (xs - cx) / scale, xs)
+    if kind == "femb":
+        # chest: a soft lens over the front of the torso, a little under the chin and toward the facing side
+        hw, hh = hx1 - hx0, hy1 - hy0
+        ccx, ccy, R = cx + hw * .16, chin + hh * .55, hw * .42
+        dx, dy = sx - ccx, sy - ccy; r = np.sqrt(dx * dx + (dy * 1.25) ** 2) / R
+        k = np.where(r < 1, 1 - .32 * (1 - r * r), 1)
+        sx, sy = ccx + dx * k, ccy + dy * k
+    xi, yi = np.rint(sx).astype(int), np.rint(sy).astype(int)
+    ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H)
+    out = np.zeros_like(a); out[ok] = a[yi[ok], xi[ok]]
+    return Image.fromarray(out, "RGBA"), 0
+
+
 def build(i):
     slug = ROSTER["forms"][i]["s"]
     if os.path.isdir(os.path.join(cb.BODY, slug)): return False
@@ -267,12 +335,17 @@ def build(i):
     p = pals[slug]
     pal = {1: tuple(p["outfit"][0]), 2: tuple(p["outfit"][1]), 3: tuple(p["skin"])}
     sheets, heads = template()
+    kind = build_of(i)
     mine = {}
     for k, g in sheets.items():
         mine[k] = {"scale": g["scale"]}
         for rc, c in g.items():
             if rc == "scale": continue
-            mine[k][rc] = put_head(recolour(c, pal), heads[k][rc], ic)
+            body, dy = reshape(c, heads[k][rc], kind)
+            hd = heads[k][rc]
+            if hd and dy:  # the kid build moved the head down with the body
+                m, (x0, y0, x1, y1) = hd; hd = (np.roll(m, dy, 0), (x0, y0 + dy, x1, y1 + dy))
+            mine[k][rc] = put_head(recolour(body, pal), hd, ic)
     mp = dict(cb.DEFAULT_MAP); mp.update(json.load(open(os.path.join(cb.BODY, TEMPLATE, "map.json"))))
     out = Image.new("RGBA", (cb.FW * 8, cb.FH * 6))
     for name, spec in mp.items():
