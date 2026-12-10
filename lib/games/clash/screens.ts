@@ -9,7 +9,7 @@ import type { Input } from "./input";
 import type { Audio8 } from "./audio";
 
 export type Screen = "title" | "menu" | "how" | "settings" | "rebind" | "setup" | "select" | "stage" | "result";
-export interface Ctx { /** the next match is a practice room */ setTraining?(on: boolean): void; /** the next three-fighter match is two humans against a boss */ setCoop?(on: boolean): void; input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]): void; fullscreen(): void }
+export interface Ctx { /** the next match is a practice room */ setTraining?(on: boolean): void; /** the next three-fighter match is two humans against a boss */ setCoop?(on: boolean): void; /** download the last match as a video */ saveReplay?(): boolean; input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]): void; fullscreen(): void }
 export interface MatchResult { winner: number; chars: Char[]; cpu: boolean[]; stage: number; rounds: number[]; teams?: Char[][]; star?: Char }
 
 const PINK = "#ff6fae", MINT = "#7fe8c8", GOLD = "#ffd86b", SKY = "#6fd6ff", INK = "#120a22", PLUM = "#2a1b4a", LILAC = "#c9b8ff";
@@ -65,7 +65,7 @@ export class Screens {
     this.c.audio.playMusic(s === "select" || s === "stage" ? 3 : s === "result" ? 5 : 7);
     if (s === "select") { this.sel.ready = [false, false, false]; this.sel.picks = [[], [], []]; this.sel.go = 0; this.sel.roulette = 0; this.sel.cpuLocked = false; }
     if (s === "result") {
-      this.resSel = 0;
+      this.resSel = 0; this.saved = 0;
       if (this.surv && this.result) {
         if (this.result.winner === 0) this.surv.streak++;
         else this.surv.over = true;
@@ -85,7 +85,7 @@ export class Screens {
   teamN = 1; banMode = 1; banN = 5; setupRow = 0; private setupSolo = false;
   private phases: ("protect" | "ban")[] = []; private phaseI = 0;
   /** survival: beat CPU fighters in a row, each tougher than the last. State lives here between matches. */
-  surv: { ch: Char; streak: number; base: number; over: boolean; best: number } | null = null; private survMode = false;
+  surv: { ch: Char; streak: number; base: number; over: boolean; best: number } | null = null; private survMode = false; private saved = 0;
   private survBest() { try { return +(localStorage.getItem("cupcake.clash.best.v1") || 0); } catch { return 0; } }
   private endSurv() { if (this.surv) this.c.settings.difficulty = this.surv.base; this.surv = null; this.survMode = false; }
   private survFight() {
@@ -179,7 +179,7 @@ export class Screens {
       case "select": this.updSelect(dt); break;
       case "stage": this.updStage(dt); break;
       case "result": {
-        const n = this.surv ? 2 : 3;
+        const n = this.surv ? 2 : 4;
         if (nav.up) { this.resSel = (this.resSel + n - 1) % n; this.sfx("select"); }
         if (nav.down) { this.resSel = (this.resSel + 1) % n; this.sfx("select"); }
         if (nav.ok && this.t > .5 && this.surv) {
@@ -191,6 +191,7 @@ export class Screens {
           this.sfx("select"); const r = this.result;
           if (this.resSel === 0 && r) { this.c.input.soloMode = r.cpu[1]; this.c.start(r.chars, r.cpu, r.stage, r.teams); }
           else if (this.resSel === 1) this.startSelect(this.result?.cpu[1] ?? false, !!this.result?.teams, this.result?.chars.length === 3);
+          else if (this.resSel === 2) { this.saved = this.c.saveReplay?.() ? 2 : -2; }
           else this.go("menu");
         }
         break;
@@ -631,7 +632,8 @@ export class Screens {
       textC(g, sv.over ? `GAME OVER  STREAK ${sv.streak}` : `STREAK ${sv.streak}  NEXT IS TOUGHER`, 226, 98, sv.over ? "#ff6f8a" : GOLD, 1, INK); textC(g, `BEST ${sv.best}`, 226, 106, LILAC, 1, INK);
       this.menuList(g, [sv.over ? "TRY AGAIN" : "NEXT FIGHT", "MAIN MENU"], this.resSel, 122, 18); return;
     }
-    this.menuList(g, ["REMATCH", "CHARACTER SELECT", "MAIN MENU"], this.resSel, 112, 18);
+    this.menuList(g, ["REMATCH", "CHARACTER SELECT", "SAVE REPLAY", "MAIN MENU"], this.resSel, 100, 16);
+    if (this.saved) textC(g, this.saved > 0 ? "REPLAY SAVED" : "NO REPLAY TO SAVE", 226, 168, this.saved > 0 ? MINT : "#ff6f8a", 1, INK);
   }
 }
 void SH;

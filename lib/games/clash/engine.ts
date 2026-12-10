@@ -27,7 +27,7 @@ class Clash {
     this.audio.setVolumes(this.settings.master, this.settings.music, this.settings.sfx);
     // the roster (and every fighter's art) comes from /clash/roster.json; the screens are built once it is in
     loadIcons(); img("fx.png");
-    void loadPack().then(() => { if (!this.dead) this.screens = new Screens({ setTraining: (on: boolean) => { this.training = on; }, setCoop: (on: boolean) => { this.coop = on; }, input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s, t) => this.startMatch(c, cpu, s, t), fullscreen: onFullscreen }); });
+    void loadPack().then(() => { if (!this.dead) this.screens = new Screens({ setTraining: (on: boolean) => { this.training = on; }, setCoop: (on: boolean) => { this.coop = on; }, saveReplay: () => this.saveReplay(), input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s, t) => this.startMatch(c, cpu, s, t), fullscreen: onFullscreen }); });
     window.addEventListener("keydown", this.kd); window.addEventListener("keyup", this.ku); window.addEventListener("blur", this.blur);
     document.addEventListener("visibilitychange", this.vis); canvas.addEventListener("pointerdown", this.pd);
     this.prev = performance.now(); this.raf = requestAnimationFrame(this.frame);
@@ -40,6 +40,26 @@ class Clash {
   private pd = () => { this.unlock(); if (this.screens?.scr === "title") this.screens.go("menu"); };
 
   private coop = false;
+  /** Replays: the canvas is recorded to a video while a match runs (no sound), kept after it ends and saved from the result screen. */
+  private recorder: MediaRecorder | null = null; private chunks: Blob[] = []; private clip: Blob | null = null;
+  private startRecording() {
+    this.stopRecording(); this.clip = null; this.chunks = [];
+    try {
+      if (typeof MediaRecorder === "undefined" || !this.canvas.captureStream) return;
+      const type = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find((t) => MediaRecorder.isTypeSupported(t)); if (!type) return;
+      const r = new MediaRecorder(this.canvas.captureStream(30), { mimeType: type, videoBitsPerSecond: 2_500_000 });
+      r.ondataavailable = (e) => { if (e.data.size) this.chunks.push(e.data); };
+      r.onstop = () => { this.clip = this.chunks.length ? new Blob(this.chunks, { type: "video/webm" }) : null; };
+      r.start(1000); this.recorder = r;
+    } catch { this.recorder = null; }
+  }
+  private stopRecording() { try { if (this.recorder && this.recorder.state !== "inactive") this.recorder.stop(); } catch { /* ignore */ } this.recorder = null; }
+  /** Download the last match as a video. False when nothing was recorded. */
+  saveReplay(): boolean {
+    this.stopRecording();
+    if (!this.clip) return false;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(this.clip); a.download = `cupcake-clash-${Date.now()}.webm`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return true;
+  }
   private startMatch(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]) {
     this.last = { chars, cpu, stage, teams }; this.paused = false; this.pauseSel = 0;
     this.input.soloMode = cpu[1]; this.input.flush();
@@ -47,13 +67,13 @@ class Clash {
       filmReady: (src) => { const v = this.films.get(src); return !!v && v.readyState >= 3; },
       training: this.training, coop: this.coop && chars.length === 3, chars, teams, cpu, stage, settings: this.settings, audio: this.audio, input: this.input,
       onEnd: (winner) => {
-        const m = this.match; this.match = null;
+        const m = this.match; this.match = null; this.stopRecording();
         if (!this.screens) return;
         this.screens.result = { winner, chars, cpu, stage, teams, star: m && winner >= 0 ? m.fs[winner].ch : undefined, rounds: m ? [...m.wins] : chars.map(() => 0) };
         this.screens.go("result");
       },
     });
-    this.audio.playMusic(getStage(stage).music);
+    this.audio.playMusic(getStage(stage).music); if (!this.training) this.startRecording();
     // fetch each fighter's knockout film up front so it starts the instant it is earned
     if (USE_FILMS) for (const c of [...chars, ...(teams ?? []).flat()]) { if (c.pack?.uv) this.filmFor(ultFilm(c.slug!, 1, 1)); else if (c.pack?.ko) this.filmFor(`/clash/film/${c.slug}.mp4`); }
   }
