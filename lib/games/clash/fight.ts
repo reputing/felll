@@ -1929,6 +1929,23 @@ export class Match {
       for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + n * .7, r0 = 6 + k * 10, r1 = 16 + k * 34 + (i % 3) * 6; g.beginPath(); g.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0); g.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1); g.stroke(); }
       g.fillStyle = f.col.l; g.beginPath(); g.arc(px, py, 10 * (1 - k) + 2, 0, 7); g.fill(); g.restore();
     }
+    // each fighter's own flavour of blow, picked from their slug so it is stable: slash, beam, nova, rain, barrage or shadow
+    {
+      let h = 7; for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const sty = h % 6, k = since / .5, px = vx - dir * 4, py = vy - 30;
+      g.save(); g.globalCompositeOperation = "lighter";
+      if (sty === 2 && T < wind) { g.globalAlpha = .5; g.strokeStyle = f.col.l; for (let r = 0; r < 3; r++) { g.beginPath(); g.arc(fx, f.y - 26, 40 - ((T * 60 + r * 13) % 40), 0, 7); g.stroke(); } }
+      if (n > 0 && k < 1) {
+        g.globalAlpha = 1 - k; g.strokeStyle = f.col.l; g.fillStyle = f.col.b; g.lineWidth = 2;
+        if (sty === 0) { for (let i = 0; i < 3; i++) { const o = (i - 1) * 7; g.beginPath(); g.moveTo(px - dir * 26 + o, py - 26 - k * 6); g.lineTo(px + dir * 26 + o, py + 26 + k * 6); g.stroke(); } }
+        else if (sty === 1) { g.fillRect(Math.min(fx, px), py - 3 + k * 2, Math.abs(px - fx), 6 * (1 - k)); g.fillStyle = "#fff"; g.fillRect(Math.min(fx, px), py - 1, Math.abs(px - fx), 2); }
+        else if (sty === 2) { g.beginPath(); g.arc(px, py, 6 + k * 44, 0, 7); g.stroke(); g.beginPath(); g.arc(px, py, 3 + k * 26, 0, 7); g.stroke(); }
+        else if (sty === 3) { for (let i = 0; i < 9; i++) { const x = px - 28 + i * 7, y = py - 60 + ((k * 3 + i * .37) % 1) * 70; g.fillRect(x, y, 2, 9); } }
+        else if (sty === 4) { for (let i = 0; i < 7; i++) { const a = n * 2.1 + i * 2.4, r = 6 + (i % 4) * 7; g.beginPath(); g.arc(px + Math.cos(a) * r, py + Math.sin(a) * r * .8, 5 * (1 - k) + 1, 0, 7); g.fill(); } }
+        else { g.globalCompositeOperation = "source-over"; g.fillStyle = "rgba(10,0,24,.5)"; g.beginPath(); g.arc(px, py, 18 + k * 30, 0, 7); g.fill(); g.strokeStyle = f.col.b; g.beginPath(); g.arc(px, py, 18 + k * 30, 0, 7); g.stroke(); }
+      }
+      g.restore();
+    }
     g.restore();
     // speed lines on the screen itself while dashing and while blows are landing
     if (dashing || (n > 0 && since < .3)) {
