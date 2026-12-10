@@ -34,6 +34,8 @@ export interface PackForm {
   u: { n: number; c: number; ms: number[]; imp: number[]; rel: number };
   /** a full-resolution anime film (streamed from /clash/film/<slug>.mp4, this many ms long) that replaces the ultimate when it finishes someone */
   ko?: number;
+  /** sheet-only fighter: no attack strips, so each normal picks one of the sheet's poses at random */
+  v?: number;
   /** who the film shows being knocked out ("Goku Base", "Garou"): it is a fixed picture, so it only plays against them */
   kf?: string;
   e: { n: number; c: number; ms: number[]; w: number; h: number; a: [number, number] };

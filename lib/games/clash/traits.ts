@@ -45,7 +45,10 @@ const GUNS: Record<string, Gun> = {
 export interface Snipe { aim: number; dmg: number; cd: number }
 const SNIPES: Record<string, Snipe> = { Pitohui: { aim: 2, dmg: 25, cd: 6 } };
 
-export interface Traits { quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
+/** Fighters with a mechanic of their own: the key the engine's gimmick code (fight.ts gimTick / gimE / gimFire) switches on. */
+const GIM: Record<string, string> = { Monika: "monika", Homura: "homura", Bocchi: "bocchi", Mai: "mai", Osaka: "osaka", Kaguya: "kaguya", Komi: "komi", Miku: "miku", "2B": "twob", "Zero Two": "zerotwo" };
+
+export interface Traits { gim: string | null; quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
 
 export function traits(ch: Char): Traits {
   const q = QUICK[ch.slug ?? ""] ?? 1, w = WEAK[ch.name] ?? [1, 1];
@@ -54,7 +57,7 @@ export function traits(ch: Char): Traits {
   const ahead = target && ch.id !== undefined && (target.id ?? 0) > ch.id ? target : null;
   // more bars for tougher fighters: 4 to 6. Speedsters are glass, so 4.
   const bars = q > 1 ? 4 : ch.hp >= 107 ? 6 : ch.hp >= 100 ? 5 : 4;
-  return { quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null, snipe: SNIPES[ch.name] ?? null };
+  return { gim: GIM[ch.name] ?? null, quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null, snipe: SNIPES[ch.name] ?? null };
 }
 
 /** Layer colours from the last bar up: red last, then orange, yellow, green, blue, violet. */

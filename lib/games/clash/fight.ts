@@ -68,6 +68,10 @@ class Fighter {
   burstT = 0; otg = 0;
   /** guard meter (blocking fills it, a full one is a guard crush), the throw-tech window, EX and link damage timers, the Roman cancel glow,
    *  when a guard was last pressed and a move last ended, and how long a knockdown has been held */
+  /** gimmick state (gimTick / gimE / gimFire): a deleted move, scrambled inputs, held bullets, a save point, anxiety, the box, invisibility,
+   *  harmless hits left, the first-attacker mark, the pod timer, E locked, the mech */
+  lockName: string | null = null; lockT = 0; lastMove = ""; scr: { t: number; map: string[] } | null = null; holdT = 0; saved: { x: number; hp: number } | null = null; rewound = false; eCd = 0;
+  anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
   guardM = 0; techT = 0; exT = 0; linkT = 0; rcT = 0; guardAt = -9; lastEnd = -9; wakeD = 0;
   /** the form gauge: fills with time and with damage dealt and taken; full, the form key goes to the next form (each one fills slower) */
   formG = 0; formTier = 0; nx: Char | null = null;
@@ -105,7 +109,7 @@ class Fighter {
   get free() { return FREE.includes(this.state); }
 }
 
-interface Proj { owner: Fighter; x: number; y: number; vx: number; vy: number; dmg: number; r: number; shape: Shape; life: number; pierce: boolean; homing: boolean; heavy: boolean; hit: boolean; t: number; ult: boolean }
+interface Proj { /** held in the air until its owner's time stop ends */ hold?: boolean; owner: Fighter; x: number; y: number; vx: number; vy: number; dmg: number; r: number; shape: Shape; life: number; pierce: boolean; homing: boolean; heavy: boolean; hit: boolean; t: number; ult: boolean }
 interface Beam { owner: Fighter; oy: number; len: number; h: number; d: number; dmg: number; tick: number; acc: number; t: number }
 interface Haz { kind: "pillar" | "meteor" | "bolt" | "geyser" | "rock" | "trap" | "summon"; owner: Fighter | null; x: number; t: number; delay: number; dmg: number; w: number; done: boolean; sx: number; life?: number; hits?: number; every?: number; acc?: number }
 /** A breakable piece of a pack stage. Cliff lips that break take the floor with them. */
@@ -124,8 +128,10 @@ export class Match {
   fx: StageFx = STAGE_FX[0]; clash: { a: Fighter; b: Fighter; t: number; bar: number; dur: number; seed: number } | null = null; clashCd = 0; envT = 5;
   /** an ultimate on screen: "cut" is the cut-in flash before it (or the old drawn cutscene), "anim" the animated ultimate itself */
   /** training mode: dummy behaviour, hitboxes on or off, the last combo, and the last block's frame advantage */
+  /** the arena rule Monika's Edit has rewritten, for how long; the dark Mai's ultimate pulls over the arena */
+  rule: "" | "float" | "heavy" | "mirror" | "timer" = ""; ruleT = 0; dark = 0; hush = false;
   dummy: "stand" | "block" | "crouch" | "jump" | "cpu" = "stand"; boxes = true; trainIdle = 0; trLast = { hits: 0, dmg: 0 }; trAdv: number | null = null; trMove = "";
-  cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; fx?: number; vx?: number; fz?: number; last?: number; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
+  cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; fx?: number; vx?: number; fz?: number; last?: number; taps?: number; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
   props: Prop[] = []; edgeL = EDGE_L; edgeR = EDGE_R; entrLen = 0; domain: { owner: Fighter; t: number } | null = null; crack: { x: number; y: number; t: number } | null = null;
   /** a side, -1 none yet, -2 a draw */
   roundWinner = -1; banner = ""; bannerT = 0; stage: Stage; matchWinner = -1; ended = false; sfxFlag = 0;
@@ -142,7 +148,7 @@ export class Match {
     this.resetRound();
   }
   private get st() { return this.o.settings; }
-  private sfx = (n: Parameters<Audio8["sfx"]>[0]) => this.o.audio.sfx(n);
+  private sfx = (n: Parameters<Audio8["sfx"]>[0]) => { if (!this.hush) this.o.audio.sfx(n); };
   /** Who a fighter is up against: the other one, or in a three-way the nearest one still standing. */
   private other(f: Fighter) {
     if (this.fs.length === 2) return this.fs[1 - f.pl];
@@ -172,7 +178,9 @@ export class Match {
       f.stun = 0; f.inv = 0; f.flash = 0; f.dashT = 0; f.gotHit = 0; f.combo = 0; f.comboT = 0; f.parryT = 0; f.parryCd = 0; f.aura = 0; f.glow = 0;
       f.jumps = 0; f.airDash = true; f.stall = 4; f.chainP = f.chainK = 0; f.juggle = 0; f.bounced = f.wallBounced = f.slam = f.falling = false; f.comboDmg = 0; f.tagCd = f.assistCd = 0;
       f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null; f.chase = false;
+      f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
     }
+    this.rule = ""; this.ruleT = 0; this.dark = 0;
     // the arena is rebuilt every round; the first round opens with both fighters' entrances
     const ps = packStage(this.o.stage);
     this.props = ps ? ps.objects.map((d) => ({ d, hp: d.hp, broken: false, shake: 0 })) : [];
@@ -197,6 +205,8 @@ export class Match {
     if (this.slowT > 0) { this.slowT -= dt; this.slow = .35; } else this.slow = 1;
     const sdt = dt * this.slow;
     this.pt += dt; this.bannerT += dt;
+    if (this.ruleT > 0) { this.ruleT -= dt; if (this.ruleT <= 0) this.rule = ""; }
+    if (this.dark > 0) this.dark -= dt;
 
     if (this.phase === "intro") {
       const t0 = this.entrLen;
@@ -231,7 +241,7 @@ export class Match {
     this.fs.forEach((f, i) => { const d = f.meter - m0[i]; if (d > 0) f.meter = Math.min(100, m0[i] + d * this.ultBuild(f)); });
 
     if (this.phase === "fight" && this.st.time > 0 && !this.o.training) {
-      this.timer -= dt;
+      this.timer = this.rule === "timer" ? Math.min(this.st.time, this.timer + dt) : this.timer - dt;
       if (this.timer <= 0) { this.timer = 0; this.timeUp(); }
     }
     if (this.phase === "ko" && this.pt > 2.3) {
@@ -276,6 +286,14 @@ export class Match {
     if (f.falling) { this.physics(f, o, dt); return; }
     if (f.ai && ctrl) this.think(f, o, dt);
     if (ctrl && this.phase === "fight") this.formGain(f, 2.6 * dt);
+    if (f.scr) this.scramble(f, dt);
+    this.gimDecay(f, dt); if (f.tr.gim) this.gimTick(f, o, dt);
+    // in the box: untouchable and still, until she acts or it runs out
+    if (f.boxT > 0) {
+      f.boxT -= dt; f.inv = Math.max(f.inv, .1); f.vx *= .8; f.meter = Math.max(0, f.meter - 8 * dt);
+      const e = f.inp.edge; if (e.punch || e.kick || e.blast || e.special || e.up || f.meter <= 0) f.boxT = 0;
+      if (f.boxT > 0) { f.state = "idle"; this.physics(f, o, dt); return; }
+    }
     if (f.tr.gun) this.gunTick(f, dt);
     if (f.tr.snipe) this.snipeTick(f, dt);
     if (f.chase && f.grounded && f.state !== "dash") f.chase = false;
@@ -341,7 +359,7 @@ export class Match {
   }
 
   private ring(x: number, y: number, c: string, r = 22) { this.fxs.push({ kind: "ring", x, y, t: 0, max: .3, a: 0, c, r }); }
-  private popup(x: number, y: number, s: string, c: string) { this.fxs.push({ kind: "text", x: clamp(x, 30 + textW(s) / 2 - 8, 290 - textW(s) / 2 + 8), y, t: 0, max: .85, a: 0, c, s }); }
+  private popup(x: number, y: number, s: string, c: string) { if (this.hush) return; this.fxs.push({ kind: "text", x: clamp(x, 30 + textW(s) / 2 - 8, 290 - textW(s) / 2 + 8), y, t: 0, max: .85, a: 0, c, s }); }
 
   private control(f: Fighter, o: Fighter, dt: number) {
     const I = f.inp, toward = f.face === 1 ? "right" : "left", away = f.face === 1 ? "left" : "right";
@@ -527,6 +545,18 @@ export class Match {
     return false;
   }
   private start(f: Fighter, m: Move, cost: number): boolean {
+    // a move Monika has deleted does nothing for as long as it is deleted
+    if (f.lockT > 0 && f.lockName === m.name && m.state !== "ult") { this.popup(f.x, f.y - 62, "DELETED", "#6fe08a"); return false; }
+    const o2 = this.other(f);
+    // Osaka does whatever comes to mind: any attack key is a random move from her whole kit
+    if (f.tr.gim === "osaka" && m.state !== "ult" && m.state !== "throw" && m.name !== "reversal") {
+      const pool = (f.grounded ? [f.mv.punch, f.mv.kick, f.mv.blast, f.mv.special, f.mv.special2, NORMALS.p1, NORMALS.p2, NORMALS.p3, NORMALS.k1, NORMALS.k2, NORMALS.sweep, NORMALS.up, NORMALS.smash, NORMALS.lunge] : [NORMALS.airp, NORMALS.airk, f.mv.special2]).filter((x) => x.cost <= f.ki && (f.grounded || x.air || x === NORMALS.airp || x === NORMALS.airk));
+      if (pool.length) { m = pool[Math.floor(Math.random() * pool.length)]; cost = m.cost; this.popup(f.x, f.y - 66, "?", "#ffd86b"); }
+    }
+    // Kaguya's rule: the first to move in an exchange has shown their hand and takes 10% more for 3s. Monika sees it coming.
+    if (m.state !== "ult" && (f.tr.gim === "kaguya" || o2.tr.gim === "kaguya") && !o2.move && o2.loveT <= 0 && f.loveT <= 0) { f.loveT = 3; this.popup(f.x, f.y - 70, "FIRST!", "#ff9f5c"); }
+    if (o2.tr.gim === "monika" && m.state !== "ult" && m.state !== "throw") this.fxs.push({ kind: "text", x: f.x, y: f.y - 72, t: 0, max: .35, a: 0, c: "#6fe08a", s: "!" });
+    f.lastMove = m.name;
     if ((m.state === "punch" || m.state === "kick") && this.clock - f.lastEnd < .07 && this.other(f).state === "hit") { f.linkT = m.dur + .2; this.popup(f.x, f.y - 66, "LINK!", "#ffd86b"); }
     f.ki -= cost; f.move = m; f.state = m.state; f.t = 0; f.evI = 0; f.connected = false; f.active = []; f.serial++; f.dashT = 0; f.parryT = 0;
     this.beams = this.beams.filter((b) => b.owner !== f);
@@ -579,6 +609,94 @@ export class Match {
     void dt;
   }
 
+
+  // ---------------------------------------------------------------- gimmicks ----------------------------------------------
+  // Each of these is one fighter's own rule (traits.ts GIM; their kits are in scripts/clash-gimmick.py).
+  /** Miku's beat: a hit that lands within a few frames of the beat does 30% more, whoever lands it. */
+  private beatK() {
+    if (!this.fs.some((f) => f.tr.gim === "miku")) return 1;
+    const P = 60 / 128, k = (this.clock % P) / P;
+    if (Math.min(k, 1 - k) * P < .07) { this.popup((this.fs[0].x + this.fs[1].x) / 2, GROUND - 78, "ON BEAT", "#7fe8ff"); return 1.3; }
+    return 1;
+  }
+  private gravK() { return this.rule === "float" ? .5 : this.rule === "heavy" ? 1.7 : 1; }
+  /** Monika's ultimate: for a few seconds every key they press does a different thing. */
+  private scramble(f: Fighter, dt: number) {
+    const sc = f.scr!; sc.t -= dt; if (sc.t <= 0) { f.scr = null; return; }
+    const keys = ["left", "right", "up", "down", "punch", "kick", "blast", "special"] as const, I = f.inp, h = { ...I.held }, e = { ...I.edge };
+    keys.forEach((k, i) => {
+      const to = sc.map[i] as (typeof keys)[number];
+      if (to === k) return;
+      if (e[k]) { I.buf[k] = 0; I.buf[to] = BUFFER; }
+      I.held[to] = h[k] || (h[to] && sc.map.indexOf(to) === keys.indexOf(to) ? true : I.held[to]); I.edge[to] = e[k] || I.edge[to];
+    });
+    for (const [i, k] of keys.entries()) { const to = sc.map[i] as (typeof keys)[number]; if (to !== k) { I.held[k] = false; I.edge[k] = false; } }
+    for (const [i, k] of keys.entries()) { const to = sc.map[i] as (typeof keys)[number]; if (to !== k) { I.held[to] = h[k]; I.edge[to] = e[k]; } }
+  }
+  /** Timers every fighter has: a deleted move, the first-attacker mark, an E lock, the cooldown on their E, a held-bullet window. */
+  private gimDecay(f: Fighter, dt: number) {
+    f.lockT = Math.max(0, f.lockT - dt); f.loveT = Math.max(0, f.loveT - dt); f.noE = Math.max(0, f.noE - dt); f.eCd = Math.max(0, f.eCd - dt); f.holdT = Math.max(0, f.holdT - dt);
+    if (f.mechT > 0) { f.mechT -= dt; f.armor = 99; f.armorT = .3; if (f.mechT <= 0) { f.armor = 0; f.armorT = 0; this.popup(f.x, f.y - 66, "MECH OFF", "#ff9f5c"); } }
+  }
+  private gimTick(f: Fighter, o: Fighter, dt: number) {
+    const g = f.tr.gim, dist = Math.abs(o.x - f.x);
+    if (g === "bocchi" && this.phase === "fight") {
+      f.anx = clamp(f.anx + (dist < 80 && f.boxT <= 0 ? 24 : -12) * dt, 0, 100);
+      if (f.anx >= 100) {
+        // the solo: everything near her is thrown away
+        f.anx = 0; this.popup(f.x, f.y - 70, "SOLO!!", "#ff9fd8"); this.ring(f.x, f.y - 26, "#ff9fd8", 60); this.ring(f.x, f.y - 26, "#fff", 40); this.burst(f.x, f.y - 26, 22, "#ffc2e8", 240); this.sfx("boom"); this.shake = Math.max(this.shake, 4); this.flashA = Math.max(this.flashA, .3); this.flashC = "255,170,220";
+        if (dist < 95) this.strike(f, o, { dmg: 9, kb: 330, stun: .55, heavy: true, hs: 6, noScale: true, unb: true });
+      }
+    }
+    if (g === "mai") {
+      if (f.invisT > 0) { f.invisT -= dt; if (f.invisT <= 0) f.invisCd = 10; }
+      else if (this.phase === "fight") { f.invisCd -= dt; if (f.invisCd <= 0) { f.invisT = 3; this.popup(f.x, f.y - 66, "...", "#c9b8ff"); } }
+    }
+    if (g === "twob" && this.phase === "fight" && f.state !== "ko" && !f.out) {
+      // the pod shoots on its own at whoever she is facing, about once a second
+      f.podAcc += dt;
+      if (f.podAcc >= .85 && f.state !== "hit" && f.state !== "down") {
+        f.podAcc = 0; const px = f.x - f.face * 12, py = f.y - 54, dx = o.x - px, dy = o.y - 30 - py, L = Math.max(1, Math.hypot(dx, dy));
+        this.projs.push({ owner: f, x: px, y: py, vx: dx / L * 430, vy: dy / L * 430, dmg: 1.6, r: 2, shape: "bullet", life: .9, pierce: false, homing: false, heavy: false, hit: false, t: 0, ult: false });
+        this.sfx("shot");
+      }
+    }
+    if (g === "zerotwo" && this.phase === "fight" && !this.bench[f.pl] && f.mechT <= 0) f.hp = Math.max(1, f.hp - .9 * dt); // no partner: she burns herself
+  }
+  /** The E key for fighters whose E is a gimmick, not a form. True when it was used. */
+  private gimE(f: Fighter, o: Fighter): boolean {
+    const g = f.tr.gim;
+    if (this.phase !== "fight" || f.hp <= 0 || (g !== "monika" && g !== "homura" && g !== "twob" && g !== "zerotwo")) return false;
+    if (f.eCd > 0) { this.popup(f.x, f.y - 62, `E ${Math.ceil(f.eCd)}s`, "#9a8fb5"); return true; }
+    if (g === "monika") {
+      const rules = ["float", "heavy", "mirror", "timer"] as const, names = { float: "GRAVITY OFF", heavy: "GRAVITY x2", mirror: "SCREEN FLIPPED", timer: "TIME RUNS BACK" };
+      this.rule = rules[Math.floor(Math.random() * rules.length)]; this.ruleT = 10; f.eCd = 14;
+      this.popup(f.x, f.y - 70, names[this.rule], "#6fe08a"); this.ring(f.x, f.y - 26, "#6fe08a", 50); this.sfx("select"); this.flashA = Math.max(this.flashA, .3); this.flashC = "120,255,160"; return true;
+    }
+    if (g === "homura") {
+      if (!f.saved) { f.saved = { x: f.x, hp: f.hp }; f.eCd = 1; this.popup(f.x, f.y - 66, "CHECKPOINT", "#c9b8ff"); this.ring(f.x, f.y - 26, "#c9b8ff", 36); this.sfx("select"); return true; }
+      if (f.rewound) { f.saved = null; return true; }
+      f.rewound = true; this.ghost(f); f.x = clamp(f.saved.x, this.minX(), this.maxX()); f.hp = f.ghost = Math.max(f.hp, f.saved.hp); f.saved = null; f.ki = 100; f.inv = .5; f.stun = 0; if (f.state === "hit" || f.state === "air") { f.state = "idle"; f.vy = 0; f.y = GROUND; }
+      this.popup(f.x, f.y - 66, "REWIND", "#c9b8ff"); this.ring(f.x, f.y - 26, "#c9b8ff", 50); this.sfx("boom"); this.flashA = Math.max(this.flashA, .4); this.flashC = "200,180,255"; this.ghost(f); return true;
+    }
+    if (g === "twob") {
+      f.eCd = 14; o.noE = 10; this.popup(o.x, o.y - 66, "HACKED", "#7fe8ff"); this.ring(o.x, o.y - 26, "#7fe8ff", 40); this.sfx("charge"); return true;
+    }
+    // Zero Two: Strelizia
+    f.mechT = 12; f.eCd = 24; f.hp = Math.min(f.maxHp, f.hp + f.maxHp * .08); this.popup(f.x, f.y - 70, "STRELIZIA!", "#ff6f8a"); this.ring(f.x, f.y - 26, "#ff6f8a", 60); this.burst(f.x, f.y - 26, 26, "#ff9fb0", 240); this.sfx("ult"); this.flashA = Math.max(this.flashA, .5); this.flashC = "255,120,150"; this.shake = Math.max(this.shake, 4);
+    return true;
+  }
+  /** The `gimmick` events in a kit's moves. */
+  private gimFire(f: Fighter, o: Fighter, what: string, a = 0) {
+    switch (what) {
+      case "delete":
+        if (this.inRange(f, o, 80) && o.lastMove) { o.lockName = o.lastMove; o.lockT = 8; this.popup(o.x, o.y - 66, `DELETED: ${o.lastMove.toUpperCase().slice(0, 12)}`, "#6fe08a"); this.ring(o.x, o.y - 26, "#6fe08a", 36); this.sfx("select"); }
+        break;
+      case "tstop_hold": f.holdT = a || 2; o.stopT = Math.max(o.stopT, a || 2); this.popup(f.x, f.y - 66, "TIME STOP", "#c9b8ff"); this.flashA = Math.max(this.flashA, .35); this.flashC = "180,160,255"; this.sfx("ult"); break;
+      case "box": f.boxT = a || 3; this.popup(f.x, f.y - 62, "...", "#ffc2e8"); break;
+      case "invis": f.invisT = a || 3; this.popup(f.x, f.y - 62, "...", "#c9b8ff"); break;
+    }
+  }
   private romanCancel(f: Fighter, o: Fighter) {
     f.meter -= 50; const hit = f.connected;
     this.endMove(f); f.inv = Math.max(f.inv, .12); f.rcT = .9; f.ki = Math.min(100, f.ki + 20); f.chase = false;
@@ -628,7 +746,7 @@ export class Match {
       case "hit": f.active.push({ ev: e, until: f.t + .09 }); if (this.hitAny(f, o, e)) { f.connected = true; f.active.pop(); } else this.sfx(e.heavy ? "slash" : "jump"); break;
       case "proj": {
         const ground = e.shape === "ground";
-        this.projs.push({ owner: f, x: f.x + f.face * 14, y: ground ? GROUND - 4 : fy + e.oy, vx: f.face * e.sp, vy: e.vy ?? 0, dmg: e.dmg, r: e.r, shape: e.shape, life: e.life, pierce: !!e.pierce, homing: !!e.homing, heavy: !!e.heavy, hit: false, t: 0, ult: f.state === "ult" });
+        this.projs.push({ owner: f, x: f.x + f.face * 14, y: ground ? GROUND - 4 : fy + e.oy, vx: f.face * e.sp, vy: e.vy ?? 0, dmg: e.dmg, r: e.r, shape: e.shape, life: e.life, pierce: !!e.pierce, homing: !!e.homing, heavy: !!e.heavy, hit: false, t: 0, ult: f.state === "ult", hold: f.holdT > 0 || undefined });
         if (!(f.state === "ult" && e.shape === "bullet")) this.sfx(e.shape === "bullet" ? "shot" : e.shape === "shuriken" || e.shape === "slice" ? "slash" : "blast");
         else if (this.sfxFlag % 3 === 0) this.sfx("shot");
         this.sfxFlag++;
@@ -684,6 +802,7 @@ export class Match {
       case "trap": { const x = e.seal ? clamp(f.x + f.face * 34, this.minX(), this.maxX()) : o.x; this.haz.push({ kind: "trap", owner: f, x, t: 0, delay: .3, dmg: e.dmg, w: 26, done: false, sx: 0, life: e.s + .3 }); this.sfx("charge"); break; }
       case "summon": this.haz.push({ kind: "summon", owner: f, x: clamp(f.x + f.face * 20, this.minX(), this.maxX()), t: 0, delay: .2, dmg: e.dmg, w: 22, done: false, sx: f.face, life: e.s + .5, hits: e.hits, every: e.s / e.hits, acc: 0 }); this.sfx("charge"); break;
       case "float": if (Math.abs(o.x - f.x) < 150 && this.strike(f, o, { dmg: 3, kb: 20, stun: .3, hs: 4, launch: 190, unb: true }) === "hit") { o.floatT = e.s; this.popup(o.x, o.y - 62, "FLOAT!", f.col.l); } break;
+      case "gim": this.gimFire(f, o, e.what, e.a); break;
       case "tstop":
         if (o.inv <= 0 && o.state !== "ko" && !o.falling && this.phase === "fight") { o.stopT = e.s; this.flashA = Math.max(this.flashA, .3); this.flashC = "200,200,255"; this.popup(o.x, o.y - 62, "TIME STOP!", "#c9b8ff"); this.sfx("ult"); }
         break;
@@ -710,6 +829,7 @@ export class Match {
     let dmg = ultDamage(pk.g.ult) * f.ch.power * f.pow * scale * (1 - o.buffDef) * o.guard;
     // Serious Punch is the whole joke of the character: it takes nearly everything off whoever it lands on
     if (/serious punch/i.test(pk.g.ult.name ?? "")) dmg = Math.max(dmg, o.maxHp * .92);
+    if (f.tr.gim === "twob") dmg *= 1.5;
     // a fighter with a knockout film plays it instead, but only when this hit is certain to finish them: enough damage,
     // and no death form or revive waiting to get them back up (a film that ends with them standing would be a lie)
     const sure = dmg >= o.hp && !(o.tr.deathForm && !o.deathUsed) && !(o.tr.revive && o.revives > 0);
@@ -722,11 +842,17 @@ export class Match {
       this.sfx("boom"); return;
     }
     this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg, imp, next: 0, fx: f.x, vx: o.x };
+    // what each gimmick fighter's ultimate does on top of its hits
+    const gk = f.tr.gim;
+    if (gk === "monika") { const ks = ["left", "right", "up", "down", "punch", "kick", "blast", "special"]; const map = ks.slice(); for (let i = map.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [map[i], map[j]] = [map[j], map[i]]; } o.scr = { t: 5, map }; this.popup(o.x, o.y - 66, "INPUTS REWRITTEN", "#6fe08a"); }
+    if (gk === "kaguya") o.dud = 5;
+    if (gk === "mai") this.dark = 5;
     this.flashA = .8; this.flashC = "255,255,255"; this.sfx("boom");
   }
   private updateCine(dt: number) {
     const c = this.cine!; c.t += dt;
     if (c.kind === "anim") {
+      if (c.f.tr.gim === "bocchi") { const e = c.f.inp.edge; if (e.punch || e.kick || e.blast || e.special) c.taps = (c.taps ?? 0) + 1; }
       if (c.fz! > 0) { c.fz! -= dt; c.t -= dt; return; } // a frame of stillness on every blow
       while (c.next! < c.imp!.length && c.t >= c.imp![c.next!]) { c.next!++; this.ultImpact(c, c.next === c.imp!.length); }
       if (c.t >= c.dur) this.endUlt(c);
@@ -739,12 +865,12 @@ export class Match {
   }
   /** One hit of the animated ultimate: its share of the damage, but nobody is finished off until the last one. */
   private ultImpact(c: NonNullable<Match["cine"]>, last: boolean) {
-    const f = c.f, v = c.v!, share = c.dmg! / c.imp!.length;
+    const f = c.f, v = c.v!, rhythm = f.tr.gim === "bocchi" ? .6 + Math.min(1, (c.taps ?? 0) / c.imp!.length) : 1, share = c.dmg! / c.imp!.length * rhythm;
     if (v.gotHit === 0) f.comboDmg = 0;
     v.hp = last ? Math.max(0, v.hp - share) : Math.max(1, v.hp - share); f.comboDmg += share; v.gotHit++; f.combo = v.gotHit; f.comboT = 2.2; f.comboPop = .12;
     v.meter = Math.min(100, v.meter + share * .5);
     this.flashA = Math.max(this.flashA, .55); this.flashC = "255,255,255"; this.shake = Math.max(this.shake, 4); this.sfx("heavy"); if (last) this.sfx("boom");
-    if (!c.film) { c.fz = last ? .16 : .07; c.last = c.t; }
+    if (!c.film) { c.fz = last ? .16 : Math.min(.07, .8 / c.imp!.length); c.last = c.t; }
   }
   private endUlt(c: NonNullable<Match["cine"]>) {
     this.cine = null;
@@ -755,6 +881,8 @@ export class Match {
     // the hit lands in the arena too: anything breakable near it takes the blow, and the heaviest ultimates can take a cliff edge with them
     const si = f.ch.pack?.g.ult.stage_impact, rad = (si?.radius ?? 40) + 16;
     for (const p of this.props) if (Math.abs(p.d.x + p.d.width / 2 - v.x) < rad + p.d.width / 2) this.damageProp(p, si?.force ?? 30, f, !!si?.allowCollapse);
+    if (f.tr.gim === "twob") { f.hp = 1; f.ghost = 1; this.popup(f.x, f.y - 66, "1 HP", "#ff6f8a"); }
+    if (f.tr.gim === "miku") for (let i = 0; i < 6; i++) this.haz.push({ kind: "meteor", owner: f, x: clamp(v.x + (i - 3) * 24, 18, 302), t: 0, delay: .4 + i * .18, dmg: 4, w: 22, done: false, sx: 1 });
     this.flashA = .8; this.flashC = "255,255,255"; this.shake = Math.max(this.shake, 5); this.hitstop = Math.max(this.hitstop, 8 / 60);
     this.burst(v.x, v.y - 26, 30, f.col.l, 240); this.ring(v.x, v.y - 26, "#fff", 46);
     if (v.hp <= 0 && this.phase === "fight") this.knockout(v, f, dir);
@@ -820,6 +948,8 @@ export class Match {
   /** The form key with a full gauge: the next form, its moves, a refill of ki and a little life. Works mid-combo too. */
   private transform(f: Fighter, o: Fighter): boolean {
     f.inp.buf.form = 0;
+    if (f.noE > 0) { this.popup(f.x, f.y - 62, "E LOCKED", "#ff6f8a"); return false; }
+    if (f.tr.gim && this.gimE(f, o)) return true;
     // gunners: the form key pulls the gun, unless the form gauge is full (then it transforms as usual)
     if (f.tr.gun && !(f.nx && f.formG >= 100)) return this.gunUp(f);
     if (this.phase !== "fight" || !f.nx || f.formG < 100 || f.hp <= 0) return false;
@@ -886,7 +1016,7 @@ export class Match {
   private physics(f: Fighter, o: Fighter, dt: number) {
     const edge = this.fx.edge !== "wall";
     if (f.falling) {
-      f.vy += G * dt; f.y += f.vy * dt; f.x += f.vx * dt; f.vx *= .985;
+      f.vy += G * this.gravK() * dt; f.y += f.vy * dt; f.x += f.vx * dt; f.vx *= .985;
       if (f.y > GROUND + 78) this.ringOut(f);
       return;
     }
@@ -900,7 +1030,7 @@ export class Match {
     const fall = this.phase === "fight" && edge && this.canFall(f);
     const hover = f.state === "dash" && !f.grounded && f.dashT > 0;
     if (!f.grounded || f.vy < 0) {
-      if (!hover) f.vy += G * (f.juggle > 0 && f.state === "air" ? .72 : 1) * (f.floatT > 0 ? .12 : 1) * dt;
+      if (!hover) f.vy += G * this.gravK() * (f.juggle > 0 && f.state === "air" ? .72 : 1) * (f.floatT > 0 ? .12 : 1) * dt;
       f.y += f.vy * dt;
       if (f.y >= GROUND) {
         if (fall && this.overVoid(f)) { this.startFall(f); return; }
@@ -970,6 +1100,11 @@ export class Match {
   // ---------------------------------------------------------------- combat ------------------------------------------------
   /** Resolves one attack against one target: parry, block (high / low rules), or a clean hit with scaling, counter-hit, juggle and bounce. */
   private strike(a: Fighter, v: Fighter, d: Hit): "hit" | "block" | "parry" | false {
+    // Komi's hits make no sound and no text
+    if (a.tr.gim === "komi") { this.hush = true; try { return this.strikeIn(a, v, d); } finally { this.hush = false; } }
+    return this.strikeIn(a, v, d);
+  }
+  private strikeIn(a: Fighter, v: Fighter, d: Hit): "hit" | "block" | "parry" | false {
     if (this.phase !== "fight" && this.phase !== "intro") return false;
     if (v.state === "ko" || v.state === "win" || v.inv > 0 || v.falling) return false;
     // knocked down: still hittable (a blitz) twice per combo, never by a throw
@@ -978,6 +1113,8 @@ export class Match {
     const fromUlt = a.state === "ult", dir: 1 | -1 = v.x >= a.x ? 1 : -1, px = (a.x + v.x) / 2 + dir * 3, py = v.y - 14 - rnd(22);
     // PARRY: guard in the last instant, and the attack is turned back on its owner. Ultimates and throws cannot be parried.
     if (v.parryT > 0 && v.free && v.grounded && !fromUlt && !d.throw) { this.parry(a, v, px, py); return "parry"; }
+    // Kaguya's How Cute: their next few hits do no damage at all
+    if (a.dud > 0 && !fromUlt && !d.throw) { a.dud--; d = { ...d, dmg: 0 }; this.popup(v.x, v.y - 62, "HOW CUTE", "#ff9fb0"); }
     // THROW TECH: press punch and kick together as the grab lands and both are pushed apart with nothing taken
     if (d.throw && v.techT > 0 && v.free && v.grounded) {
       a.move = null; a.active = []; a.state = "hit"; a.stun = .22; a.t = 0; a.vx = -dir * 170; v.vx = dir * 170; v.techT = 0;
@@ -1022,7 +1159,7 @@ export class Match {
     // PUNISH: they swung, it is over, and they are stuck in the recovery: it hurts more and gives a longer stun, so it can lead to a combo
     const punish = !stunned && !counter && !d.throw && !d.trade && !fromUlt && !!v.move && v.state !== "ult" && v.evI >= v.move.ev.length;
     const scale = fromUlt || d.noScale ? 1 : Math.max(.22, 1 - v.gotHit * .048);
-    const dmg = d.dmg * a.ch.power * a.pow * v.guard * scale * (counter ? 1.25 : punish ? 1.45 : 1) * (a.exT > 0 && a.state === "special" ? 1.35 : 1) * (a.linkT > 0 ? 1.15 : 1) * (otg ? .7 : 1) * (1 - v.buffDef);
+    const dmg = d.dmg * a.ch.power * a.pow * v.guard * scale * (counter ? 1.25 : punish ? 1.45 : 1) * (a.exT > 0 && a.state === "special" ? 1.35 : 1) * (v.loveT > 0 ? 1.1 : 1) * (a.mechT > 0 ? 1.4 : 1) * (a.tr.gim === "zerotwo" && !this.bench[a.pl] ? 1.25 : 1) * this.beatK() * (a.linkT > 0 ? 1.15 : 1) * (otg ? .7 : 1) * (1 - v.buffDef);
     if (v.gotHit === 0) a.comboDmg = 0;
     v.hp = Math.max(0, v.hp - dmg); a.comboDmg += dmg;
     if (d.drain) a.hp = Math.min(a.maxHp, a.hp + d.drain);
@@ -1066,6 +1203,7 @@ export class Match {
     else if (punish) { this.popup(v.x, v.y - 62, "PUNISH!", "#ff6f8a"); this.ring(px, py, "#ff6f8a", 26); }
     this.hitstop = Math.max(this.hitstop, ((d.hs ?? (fromUlt ? 0 : 3)) + (counter ? 3 : 0) + (punish ? 5 : 0)) / 60);
     this.shake = Math.max(this.shake, d.heavy ? 2.5 : .8);
+    if (a.invisT > 0) { a.invisT = 0; a.invisCd = 10; }
     if (v.hp <= 0 && this.phase === "fight") this.knockout(v, a, dir);
     return "hit";
   }
@@ -1276,6 +1414,7 @@ export class Match {
   // ---------------------------------------------------------------- projectiles, beams, hazards ---------------------------
   private updateProjs(dt: number) {
     for (const p of this.projs) {
+      if (p.hold) { if (p.owner.holdT > 0) continue; p.hold = false; } // a stopped-time shot waits in the air until time restarts
       p.t += dt; p.life -= dt;
       const t = this.other(p.owner);
       if (p.homing) { const dy = t.y - 26 - p.y; p.vy += clamp(dy * 3.5, -300, 300) * dt; p.vy *= .98; }
@@ -1389,6 +1528,8 @@ export class Match {
       // normals play their eight-frame strip when the fighter has one
       const row = f.move && (f.state === "punch" || f.state === "kick") ? ATK_ROW.get(f.move) : undefined;
       if (row !== undefined) { const a = atkFrame(f.ch.slug, row, Math.min(7, Math.floor(f.t / f.move!.dur * 8))); if (a) return a; }
+      // sheet-only fighters (no attack strips) vary their normals: every swing picks its own wind-up and strike pose
+      if (f.ch.pack?.v && f.move && (f.state === "punch" || f.state === "kick")) { const c = this.m1Cell(f); if (c >= 0) return sheetFrame(f.ch.slug, c) ?? empty(); }
       let s = st; const n = f.move?.name;
       if (f.state === "dodge" && f.dashV * f.face > 0) s = "roll";
       else if ((f.state === "punch" || f.state === "kick") && !f.grounded && n !== "dive kick" && n !== "spike") s = f.state === "punch" ? "airpunch" : "airkick";
@@ -1396,6 +1537,20 @@ export class Match {
       return sheetFrame(f.ch.slug, cellFor(s, t, p, f.vy, f.grounded)) ?? empty();
     }
     return fighterFrame(f.ch, poseFor(st, t, p, f.vy));
+  }
+  /** Which of the sheet's attack poses a normal shows. Every swing rolls its own pick (serial), so a string of jabs never repeats. */
+  private m1Cell(f: Fighter): number {
+    const m = f.move!, n = m.name, k = Math.min(.999, f.t / m.dur), r = (f.serial * 2654435761 >>> 0) / 4294967296, pick = <T,>(a: T[]) => a[Math.floor(r * a.length) % a.length];
+    const air = !f.grounded;
+    if (n === "dive kick" || n === "spike") return CELL.dive;
+    if (air) return k < .25 ? (f.state === "punch" ? CELL.punch : CELL.kick) : f.state === "punch" ? CELL.airPunch : CELL.airKick;
+    if (n === "sweep") return k < .3 ? CELL.crouch : CELL.sweep;
+    if (n === "uppercut" || n === "rising") return k < .25 ? CELL.punch : CELL.uppercut;
+    const hit = f.state === "punch" ? [CELL.punch + 1, CELL.punch + 2, CELL.uppercut] : [CELL.kick + 1, CELL.kick + 2, CELL.sweep];
+    const wind = f.state === "punch" ? CELL.punch : CELL.kick;
+    // a jab is quick (wind-up, strike), a heavy normal holds its strike on a different pose
+    const strike = n.includes("smash") || n.includes("lunge") ? CELL.kick + 2 : pick(hit.slice(0, 2));
+    return k < .28 ? wind : k < .85 ? strike : wind;
   }
   private ghost(f: Fighter) {
     const img = this.frameOf(f);
@@ -1477,6 +1632,8 @@ export class Match {
       }
       return;
     }
+    // gimmick fighters use their E when it is ready, now and then
+    if (f.tr.gim && f.free && f.eCd <= 0 && f.noE <= 0 && Math.random() < .012 * (lv + 1)) { press("form"); return; }
     const bn = this.bench[f.pl];
     if (bn && bn.hp > 0 && f.tagCd <= 0 && f.free && f.hp / f.maxHp < .35 && Math.random() < .02 * (lv + 1)) { press("tag"); return; }
     // a full form gauge: the CPU powers up within a second or two, preferably from a distance
@@ -1584,6 +1741,7 @@ export class Match {
     if (this.cine?.film) { g.fillStyle = "#000"; g.fillRect(0, 0, SW, SH); return; }
     if (this.cine?.kind === "anim") { if (hasCell(this.cine.f.ch.slug!, CELL.ultGo)) this.drawUltLive(g, ox, oy); else this.drawUltAnim(g, ox, oy); return; }
     g.save(); g.translate(ox, oy);
+    if (this.rule === "mirror") { g.translate(SW, 0); g.scale(-1, 1); }
     g.drawImage(stageArt(this.o.stage) ?? this.stage.img, 0, 0);
     this.drawProps(g);
     for (const e of this.embers) { g.fillStyle = `rgb(${this.stage.ember.join(",")})`; g.globalAlpha = clamp(e.life / 2, 0, .8); g.fillRect(Math.round(e.x), Math.round(e.y), 1, 1); }
@@ -1607,6 +1765,11 @@ export class Match {
     if (this.crack) this.drawCrack(g);
     g.restore();
     if (this.flashA > 0) { g.fillStyle = `rgba(${this.flashC},${Math.min(1, this.flashA)})`; g.fillRect(0, 0, SW, SH); }
+    // Mai's ultimate: the arena goes dark with a small light around each fighter
+    if (this.dark > 0) { g.save(); g.fillStyle = `rgba(4,2,12,${Math.min(.88, this.dark)})`; g.beginPath(); g.rect(0, 0, SW, SH); for (const f of this.fs) { g.moveTo(f.x + 22, f.y - 26); g.arc(f.x, f.y - 26, 22, 0, Math.PI * 2, true); } g.fill("evenodd"); g.restore(); }
+    if (this.rule) { const nm = { float: "GRAVITY OFF", heavy: "GRAVITY x2", mirror: "SCREEN FLIPPED", timer: "TIME RUNS BACK" }[this.rule]; textC(g, `${nm} ${Math.ceil(this.ruleT)}`, 160, 30, "#6fe08a", 1, "#120a22"); }
+    for (const f of this.fs) if (f.tr.gim === "bocchi" && f.anx > 5) { const x = f.pl === 1 ? 182 : 34; g.fillStyle = "#120a22"; g.fillRect(x, 33, 104, 3); g.fillStyle = f.anx > 70 ? "#ff6f8a" : "#ffc2e8"; g.fillRect(x, 34, Math.round(104 * f.anx / 100), 1); }
+    if (this.fs.some((f) => f.tr.gim === "miku")) { const P = 60 / 128, k = (this.clock % P) / P, on = Math.min(k, 1 - k) * P < .07; g.fillStyle = on ? "#7fe8ff" : "#2b4a5a"; g.fillRect(158, 27, 4, 2); }
     this.drawHud(g);
     if (this.o.training) this.drawTraining(g);
     if (this.clash) this.drawClash(g);
@@ -1763,11 +1926,17 @@ export class Match {
     }
     if (f.parryT > 0) { g.save(); g.globalAlpha = .6; g.fillStyle = "#aef4ff"; for (let i = 0; i < 9; i++) g.fillRect(x + f.face * 12 + (i < 5 ? 0 : f.face), y - 44 + i * 5, 1, 4); g.restore(); }
     g.save();
+    if (f.tr.gim === "mai" && f.invisT > 0) g.globalAlpha = f.pl === 1 ? .3 : .06; // she is half there for herself and nearly gone for everyone else
     if (f.state === "dodge" || f.inv > .4 && f.state !== "ult" && f.state !== "down" && f.state !== "ko") g.globalAlpha = f.state === "dodge" ? .6 : .5 + .5 * (Math.floor(this.clock * 20) % 2);
     if (spin) { g.translate(x, y - 24); g.scale(f.face, 1); g.rotate(spin); g.translate(0, 24); }
     else if (rot) { g.translate(x, y - 4); g.scale(f.face, 1); g.rotate(-rot * Math.PI / 2); g.translate(0, 4); }
-    else { g.translate(x, y); g.scale(f.face, 1); }
+    else {
+      const sc = f.mechT > 0 ? 1.35 : 1, sh = f.tr.gim === "bocchi" && f.anx > 60 ? (Math.random() - .5) * (f.anx - 55) / 20 : 0;
+      g.translate(x + sh, y); g.scale(f.face * sc, sc);
+    }
+    if (f.boxT > 0) { g.globalAlpha = 1; g.fillStyle = "#b98a5a"; g.fillRect(-9, -24, 18, 24); g.fillStyle = "#8a6238"; g.fillRect(-9, -24, 18, 3); g.fillStyle = "#e0b680"; g.fillRect(-3, -17, 6, 2); g.fillStyle = "#222"; g.fillRect(-5, -14, 2, 2); g.fillRect(3, -14, 2, 2); g.restore(); g.globalAlpha = 1; return; }
     g.drawImage(frame, -OX, -OY);
+    if (f.tr.gim === "twob" && f.state !== "ko") { g.fillStyle = "#cfd8e0"; g.fillRect(-16, -58, 5, 6); g.fillStyle = "#7fe8ff"; g.fillRect(-14, -57, 1, 1); }
     if (f.gunT > 0 && f.aimT <= 0 && f.tr.gun && !spin && !rot && f.state !== "ko") this.drawGun(g, f.tr.gun, f.state === "block" ? 4 : 0, Math.floor(this.clock * 30) % 2);
     if (f.flash > 0) { g.globalAlpha = .85; g.drawImage(silhouette(frame, f.flashCol), -OX, -OY); }
     else if (f.stopT > 0) { g.globalAlpha = .55; g.drawImage(silhouette(frame, "#8a8ab0"), -OX, -OY); }
@@ -1986,7 +2155,7 @@ export class Match {
     const full = f.meter >= 100; this.bar(g, bx, 54, bw, 2, f.meter / 100, f.meter / 100, full ? "#ffc83d" : "#ff6fae", full ? "#fff" : "#ffc2dd", false);
     for (let i = 0; i < this.st.rounds; i++) { const x = bx + bw + 3 + i * 6, won = i < this.wins[f.pl]; g.fillStyle = "#120a22"; g.fillRect(x - 1, 42, 6, 6); g.fillStyle = won ? "#ffd86b" : "#3a2d5a"; g.fillRect(x, 43, 4, 4); }
     if (f.nx) { const w = Math.round(12 * f.formG / 100); g.fillStyle = f.formG >= 100 ? "#fff3a0" : "#c9a23d"; g.fillRect(bx - 14, 48, w, 1); }
-    if (f.combo >= 2 && f.comboT > 0) { const sTxt = `${f.combo} HITS  ${Math.round(f.comboDmg)} DMG`; textC(g, sTxt, 160, 60, f.comboPop > 0 ? "#fff" : MINT, 1, "#120a22"); }
+    if (f.combo >= 2 && f.comboT > 0 && f.tr.gim !== "komi") { const sTxt = `${f.combo} HITS  ${Math.round(f.comboDmg)} DMG`; textC(g, sTxt, 160, 60, f.comboPop > 0 ? "#fff" : MINT, 1, "#120a22"); }
   }
   private drawHud(g: CanvasRenderingContext2D) {
     for (const f of this.fs) {

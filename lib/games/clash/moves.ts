@@ -23,6 +23,8 @@ export type Ev =
   | { t: number; k: "summon"; dmg: number; hits: number; s: number }
   | { t: number; k: "float"; s: number }
   | { t: number; k: "tstop"; s: number }
+  /** a fighter's own mechanic (fight.ts gimFire): delete, tstop_hold, box, invis, hack ... */
+  | { t: number; k: "gim"; what: string; a?: number }
   | { t: number; k: "inv"; s: number }
   /** an ultimate's opening: if it reaches them (and they are not guarding or invulnerable) the full animated ultimate plays */
   | { t: number; k: "ultgo"; reach: "line" | "rush" | "area" | "all" };
@@ -165,6 +167,7 @@ function mapEvs(evs: PackEv[], base = 0): Ev[] {
       case "trap": out.push({ t, k: "trap", dmg: num(e.dmg, 12), s: Math.max(1.4, num(e.seconds, 1)), seal: e.kind === "seal" }); break;
       case "summon": out.push({ t, k: "summon", dmg: num(e.dmg, 6), hits: Math.max(1, Math.min(6, num(e.hits, 3))), s: Math.max(.6, num(e.seconds, 1)) }); break;
       case "reverse_gravity": out.push({ t, k: "float", s: num(e.seconds, .5) }); break;
+      case "gimmick": out.push({ t, k: "gim", what: String(e.what), a: num(e.a) || undefined }); break;
       case "time_stop": out.push({ t, k: "tstop", s: Math.min(1.4, num(e.seconds, 1)) }); break;
       case "invulnerable": out.push({ t, k: "inv", s: num(e.seconds, .5) }); break;
       // aiming, cues and the rewind bookkeeping are animation and story beats, not hits: nothing to do here
