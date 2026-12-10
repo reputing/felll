@@ -20,6 +20,8 @@ const WALK = 88, RUN = 210, DASH = 310, BACKDASH = 250, JUGGLE_MAX = 12;
 /** combo ranks: the hit count each starts at, its name and colour ("" = rainbow) */
 const RANKS: [number, string, string][] = [[3, "NICE", "#c9ffd8"], [6, "GREAT", "#c9ffd8"], [10, "AWESOME", "#fff3a0"], [15, "INSANE", "#ff9f5c"], [20, "CRAZY", "#ff6f8a"], [30, "GODLIKE", ""], [40, "LEGENDARY", ""], [50, "UNREAL", ""]];
 /** Share of the super meter a fighter keeps from each gain, and how much faster than its source art an ultimate plays. */
+/** fighters whose ultimate frame (cell ultGo) is a hand-made pixel pose, shown during the charge-up of the live ultimate. Add a slug here when scripts/clash-ultpose.py puts a pose in its sheet. */
+const ULT_POSED = new Set(["subaru", "gokubase", "naruto", "luffy", "gojoblindfold"]);
 export const ULT_BUILD = .55 / 3, ULT_SPEED = 1.3; // ultimates build at a third of the old rate
 /** Every fighter has twice the health they used to; damage is unchanged, so fights last about twice as long. */
 export const HP_MUL = 2;
@@ -1948,7 +1950,7 @@ export class Match {
     // what the caster is doing: wind-up pose, dash pose, then a strip frame for the blow that is about to land or just did
     const blow = Math.min(imps.length - 1, n), toNext = imps[blow] - T, row = blow % 5, swinging = n > 0 && since < .2 ? true : toNext < .2 && T > wind;
     const phase = swinging ? cl(since < .2 && n > 0 ? .5 + since / .4 : 1 - toNext / .2) : 0;
-    const cast = T < wind ? sheetFrame(slug, CELL.ultWind) : dashing ? sheetFrame(slug, CELL.dash) ?? sheetFrame(slug, CELL.ultGo) : swinging ? (atkFrame(slug, row, Math.min(7, Math.floor(phase * 8))) ?? sheetFrame(slug, CELL.punch + (blow % 3))) : sheetFrame(slug, CELL.ultGo);
+    const cast = T < wind ? sheetFrame(slug, ULT_POSED.has(slug) ? CELL.ultGo : CELL.ultWind) : dashing ? sheetFrame(slug, CELL.dash) ?? sheetFrame(slug, CELL.ultGo) : swinging ? (atkFrame(slug, row, Math.min(7, Math.floor(phase * 8))) ?? sheetFrame(slug, CELL.punch + (blow % 3))) : sheetFrame(slug, CELL.ultGo);
     // afterimages while dashing, and a charge aura during the wind-up
     if (dashing) for (let i = 4; i >= 1; i--) put(sheetFrame(slug, CELL.dash) ?? cast, fx - dir * i * 9, f.y, dir, .4 - i * .07, 0, f.col.l);
     if (T < wind) { g.save(); g.globalCompositeOperation = "lighter"; for (let i = 0; i < 3; i++) { g.globalAlpha = .18 + .06 * Math.sin(T * 30 + i); g.fillStyle = f.col.b; this.ell(g, fx, f.y - 26, 12 + i * 5 + (T / wind) * 8, 28 + i * 8); } g.restore(); }
