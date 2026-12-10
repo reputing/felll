@@ -78,6 +78,10 @@ export class Screens {
   banPhase = false; bans: number[][] = [[], [], []]; prot: number[][] = [[], [], []]; private banDone = [false, false];
   /** match setup, kept between matches: team size (1v1, 2v2, 3v3, 4v4, 5v5, 10v10), the ban or protect phase and how many each */
   static readonly SIZES = [1, 2, 3, 4, 5, 10]; static readonly COUNTS = [1, 2, 3, 5, 8, 10];
+  /** draft picks: the two players take turns, and a fighter one side has taken is gone for the other */
+  draft = false; private turn = 0; private draftLog: number[] = [];
+  private get draftOn() { return this.draft && this.teamN > 1 && !this.solo && !this.three; }
+  private taken(ci: number) { return this.sel.picks.some((ps) => ps.some((f) => (this.roster[f].charIdx ?? f) === this.chars[ci].forms[0] || this.chars[ci].forms.includes(f))); }
   teamN = 1; banMode = 1; banN = 5; setupRow = 0; private setupSolo = false;
   private phases: ("protect" | "ban")[] = []; private phaseI = 0;
   /** survival: beat CPU fighters in a row, each tougher than the last. State lives here between matches. */
@@ -99,14 +103,14 @@ export class Screens {
     void ban; if (!three) this.coop = false; this.c.setCoop?.(this.coop && three);
     this.solo = solo; this.three = three; this.tag = tag && !three; this.teamN = this.tag ? Math.max(2, this.teamN) : 1;
     this.c.input.soloMode = solo; this.go("select"); this.c.input.soloMode = solo;
-    this.bans = [[], [], []]; this.prot = [[], [], []]; this.banDone = [false, false]; this.phaseI = 0;
+    this.bans = [[], [], []]; this.prot = [[], [], []]; this.banDone = [false, false]; this.phaseI = 0; this.turn = 0; this.draftLog = [];
     this.phases = this.banMode === 2 ? ["protect", "ban"] : ["ban"];
     this.banPhase = this.banMode > 0 && !solo && !three;
   }
   /** the versus and team entries go through the setup screen first */
   openSetup(solo: boolean, team: boolean) { this.setupSolo = solo; if (team && this.teamN < 2) this.teamN = 3; if (!team) this.teamN = 1; this.setupRow = 0; this.go("setup"); }
   private updSetup() {
-    const nav = this.c.input.nav, rows = this.setupSolo ? 2 : 4, step = (a: readonly number[], v: number, d: number) => a[(a.indexOf(v) + d + a.length * 4) % a.length] ?? a[0];
+    const nav = this.c.input.nav, rows = this.setupSolo ? 2 : 5, step = (a: readonly number[], v: number, d: number) => a[(a.indexOf(v) + d + a.length * 4) % a.length] ?? a[0];
     if (nav.up) { this.setupRow = (this.setupRow + rows - 1) % rows; this.sfx("select"); }
     if (nav.down) { this.setupRow = (this.setupRow + 1) % rows; this.sfx("select"); }
     const d = nav.right ? 1 : nav.left ? -1 : 0;
@@ -115,6 +119,7 @@ export class Screens {
       if (this.setupRow === 0) this.teamN = step(Screens.SIZES, this.teamN, d);
       else if (this.setupRow === 1 && !this.setupSolo) this.banMode = (this.banMode + 3 + d) % 3;
       else if (this.setupRow === 2) this.banN = step(Screens.COUNTS, this.banN, d);
+      else if (this.setupRow === 3) this.draft = !this.draft;
     }
     if (nav.back || nav.pause) { this.sfx("back"); this.go("menu"); return; }
     if (nav.ok && this.setupRow === rows - 1) { this.sfx("fight"); this.startSelect(this.setupSolo, this.teamN > 1); }
@@ -122,7 +127,7 @@ export class Screens {
   private drawSetup(g: CanvasRenderingContext2D) {
     this.backdrop(g, .6); textC(g, this.setupSolo ? "TEAM SETUP" : "MATCH SETUP", 160, 14, "#fff", 2, "#7a2a6a");
     const nn = this.teamN, size = `${nn}V${nn}`, mode = ["OFF", "BAN PHASE", "PROTECT + BAN"][this.banMode];
-    const rows: [string, string][] = this.setupSolo ? [["TEAM SIZE", size], ["START", ""]] : [["TEAM SIZE", size], ["PRE-FIGHT", mode], ["EACH PLAYER", this.banMode === 0 ? "-" : this.banMode === 2 ? `PROTECT ${Math.max(1, this.banN >> 1)}  BAN ${this.banN}` : `BAN ${this.banN}`], ["START", ""]];
+    const rows: [string, string][] = this.setupSolo ? [["TEAM SIZE", size], ["START", ""]] : [["TEAM SIZE", size], ["PRE-FIGHT", mode], ["EACH PLAYER", this.banMode === 0 ? "-" : this.banMode === 2 ? `PROTECT ${Math.max(1, this.banN >> 1)}  BAN ${this.banN}` : `BAN ${this.banN}`], ["DRAFT PICKS", this.teamN > 1 ? (this.draft ? "ON  TAKE TURNS" : "OFF") : "-"], ["START", ""]];
     rows.forEach(([k, v], i) => {
       const y = 48 + i * 22, on = i === this.setupRow;
       panel(g, 40, y - 4, 240, 18, on ? "rgba(255,111,174,.35)" : "rgba(26,14,52,.8)", on ? GOLD : LILAC);
@@ -286,9 +291,18 @@ export class Screens {
         const f = this.formOf(p);
         if (e.punch && S.picks[p].includes(f)) this.sfx("back");
         else if (e.punch && this.isBanned(S.cur[p])) this.sfx("back");
-        else if (e.punch) { S.picks[p].push(f); this.sfx(S.picks[p].length >= need ? "fight" : "select"); if (S.picks[p].length >= need) S.ready[p] = true; }
-      } else if (e.kick) { S.ready[p] = false; S.picks[p].pop(); this.sfx("back"); }
-      if (!wasReady && e.kick) {
+        else if (e.punch && this.draftOn && (p !== this.turn || this.taken(S.cur[p]))) this.sfx("back");
+        else if (e.punch) {
+          S.picks[p].push(f); this.sfx(S.picks[p].length >= need ? "fight" : "select"); if (S.picks[p].length >= need) S.ready[p] = true;
+          if (this.draftOn) { this.draftLog.push(p); const q = 1 - p; if (S.picks[q].length < need) this.turn = q; }
+        }
+      } else if (e.kick && !this.draftOn) { S.ready[p] = false; S.picks[p].pop(); this.sfx("back"); }
+      if (this.draftOn && e.kick) {
+        // only the latest pick can be taken back, and only by whoever made it
+        if (this.draftLog.length && this.draftLog[this.draftLog.length - 1] === p) { this.draftLog.pop(); S.picks[p].pop(); S.ready[p] = false; this.turn = p; this.sfx("back"); }
+        else if (!this.draftLog.length) { this.sfx("back"); this.go("menu"); return; }
+        else this.sfx("back");
+      } else if (!wasReady && e.kick) {
         if (S.picks[p].length > 0) { S.picks[p].pop(); this.sfx("back"); }
         else if (!S.ready.some((r, i) => r && i !== p && i < this.np)) { this.sfx("back"); this.go("menu"); return; }
       }
@@ -525,7 +539,7 @@ export class Screens {
   private drawSelect(g: CanvasRenderingContext2D) {
     const S = this.sel, C = Screens.COLS, CELL = Screens.CELL, L = CELL - 1, X0 = Screens.X0, Y0 = Screens.Y0, VH = Screens.VIS * CELL;
     const rows = Math.ceil(this.chars.length / C), at = (i: number) => ({ x: X0 + (i % C) * CELL, y: Math.round(Y0 + (Math.floor(i / C) - S.scroll) * CELL) });
-    this.backdrop(g, .62); textC(g, this.banPhase ? (this.phase === "protect" ? `PROTECT PHASE  ${this.lim} EACH` : `BAN PHASE  ${this.lim} EACH`) : this.tag ? `PICK YOUR TEAM OF ${this.teamN}` : "SELECT FIGHTER", 160, 2, "#fff", 1, "#7a2a6a");
+    this.backdrop(g, .62); textC(g, this.banPhase ? (this.phase === "protect" ? `PROTECT PHASE  ${this.lim} EACH` : `BAN PHASE  ${this.lim} EACH`) : this.draftOn ? `DRAFT  P${this.turn + 1} PICKS  ${this.sel.picks[0].length + this.sel.picks[1].length + 1}/${this.teamN * 2}` : this.tag ? `PICK YOUR TEAM OF ${this.teamN}` : "SELECT FIGHTER", 160, 2, "#fff", 1, "#7a2a6a");
     // the series each cursor is on, so you know where a face is from
     const src0 = shortSrc(this.chars[S.cur[0]].src), src1 = this.solo && !S.ready[0] ? "" : shortSrc(this.chars[S.cur[1]].src);
     text(g, src0, X0, 11, PINK, 1, INK); text(g, src1, X0 + C * CELL - 1 - textW(src1), 11, SKY, 1, INK);
