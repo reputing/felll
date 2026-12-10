@@ -68,7 +68,7 @@ export function hasCell(slug: string | undefined, cell: number): boolean {
 /** Starts loading everything a fighter needs in a match, so the ultimate and entrance are ready when they play. */
 export function preload(slug: string | undefined) {
   if (!slug) return;
-  for (const f of ["sheet", "atk", "cutin", "ult", "entr"]) img(`f/${slug}/${f}.png`);
+  for (const f of ["sheet", "atk", "cutin"]) img(`f/${slug}/${f}.png`);
 }
 
 const ports = new Map<number, HTMLCanvasElement>();

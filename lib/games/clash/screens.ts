@@ -1,13 +1,14 @@
 // Every screen that is not the fight: title, main menu, how to play, settings, key rebinding, fighter select, results.
 import { SW, SH, GROUND, stageCount, getStage, frameFor, portrait, OX, OY } from "./gfx";
 import { text, textC, textW } from "./font";
-import { getRoster, getChars, ARCH_NAME, type Char, type Pick } from "./roster";
+import { getRoster, getChars, packStage, ARCH_NAME, type Char, type Pick } from "./roster";
+import { StageDirector, type StageDef } from "./stageev";
 import { drawAnim, frameAt, animLen, img, stageArt, drawIcon } from "./assets";
 import { ACTIONS, ACTION_LABEL, DEFAULT_SETTINGS, DEFAULT_BINDS, keyName, type Action, type Settings } from "./settings";
 import type { Input } from "./input";
 import type { Audio8 } from "./audio";
 
-export type Screen = "title" | "menu" | "how" | "settings" | "rebind" | "select" | "result";
+export type Screen = "title" | "menu" | "how" | "settings" | "rebind" | "select" | "stage" | "result";
 export interface Ctx { /** the next match is a practice room */ setTraining?(on: boolean): void; input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]): void; fullscreen(): void }
 export interface MatchResult { winner: number; chars: Char[]; cpu: boolean[]; stage: number; rounds: number[]; teams?: Char[][]; star?: Char }
 
@@ -59,7 +60,7 @@ export class Screens {
   private formOf(p: number) { const c = this.chars[this.sel.cur[p]]; return c.forms[this.sel.form[p] % c.forms.length]; }
   go(s: Screen) {
     this.scr = s; this.t = 0; this.c.input.flush(); this.c.input.capture = null; this.listening = false;
-    this.c.audio.playMusic(s === "select" ? 3 : s === "result" ? 5 : 7);
+    this.c.audio.playMusic(s === "select" || s === "stage" ? 3 : s === "result" ? 5 : 7);
     if (s === "select") { this.sel.ready = [false, false, false]; this.sel.picks = [[], [], []]; this.sel.go = 0; this.sel.roulette = 0; this.sel.cpuLocked = false; }
     if (s === "result") this.resSel = 0;
     this.c.input.soloMode = false;
@@ -102,6 +103,7 @@ export class Screens {
       case "settings": this.updSettings(); break;
       case "rebind": this.updRebind(); break;
       case "select": this.updSelect(dt); break;
+      case "stage": this.updStage(dt); break;
       case "result": {
         if (nav.up) { this.resSel = (this.resSel + 2) % 3; this.sfx("select"); }
         if (nav.down) { this.resSel = (this.resSel + 1) % 3; this.sfx("select"); }
@@ -198,7 +200,6 @@ export class Screens {
         if (S.picks[p].length > 0) { S.picks[p].pop(); this.sfx("back"); }
         else if (!S.ready.some((r, i) => r && i !== p && i < this.np)) { this.sfx("back"); this.go("menu"); return; }
       }
-      if (e.ult) { S.stage = ((S.stage + 2) % (stageCount() + 1)) - 1; this.sfx("select"); }
     }
     if (nav.pause) { this.sfx("back"); this.go("menu"); return; }
     // in a one-player game the CPU picks its fighter(s) with a little roulette once you lock yours in
@@ -222,24 +223,63 @@ export class Screens {
     if (S.ready.slice(0, this.np).every(Boolean)) {
       S.go += dt;
       if (S.go > .9) {
-        const stage = S.stage < 0 ? Math.floor(Math.random() * stageCount()) : S.stage;
-        this.c.input.soloMode = this.solo;
-        const teams = S.picks.slice(0, this.np).map((ps) => ps.map((i) => this.roster[i]));
-        this.c.start(teams.map((t) => t[0]), teams.map((_, p) => p > 0 && this.solo), stage, this.tag ? teams : undefined);
+        // both sides are locked in: now the stage
+        this.stSel = S.stage + 1; this.stDir = null; this.stDirI = -9; this.stRand = 0; this.go("stage");
       }
     } else S.go = 0;
+  }
+  // ---------------------------------------------------------------- stage select ------------------------------------------------
+  /** 0 is RANDOM, i + 1 is stage i. */
+  stSel = 0; private stDir: StageDirector | null = null; private stDirI = -9; private stRand = 0;
+  private updStage(dt: number) {
+    const nav = this.c.input.nav, S = this.sel, n = stageCount() + 1;
+    if (nav.left) { this.stSel = (this.stSel + n - 1) % n; this.sfx("select"); }
+    if (nav.right) { this.stSel = (this.stSel + 1) % n; this.sfx("select"); }
+    if (nav.up) { this.stSel = (this.stSel + n - 8) % n; this.sfx("select"); }
+    if (nav.down) { this.stSel = (this.stSel + 8) % n; this.sfx("select"); }
+    if (nav.back || nav.pause) { this.sfx("back"); this.go("select"); return; }
+    // RANDOM flips through the stages while it is hovered, so it never shows one picture and means another
+    this.stRand += dt; const shown = this.stSel === 0 ? Math.floor(this.stRand * 1.4) % stageCount() : this.stSel - 1;
+    if (shown !== this.stDirI) { this.stDirI = shown; const def = packStage(shown); this.stDir = def?.anim?.length || def?.events?.length ? new StageDirector(def as StageDef) : null; }
+    if (nav.ok) {
+      this.sfx("fight"); S.stage = this.stSel - 1;
+      const stage = S.stage < 0 ? Math.floor(Math.random() * stageCount()) : S.stage;
+      this.c.input.soloMode = this.solo;
+      const teams = S.picks.slice(0, this.np).map((ps) => ps.map((i) => this.roster[i]));
+      this.c.start(teams.map((t) => t[0]), teams.map((_, p) => p > 0 && this.solo), stage, this.tag ? teams : undefined);
+    }
+  }
+  private drawStage(g: CanvasRenderingContext2D) {
+    const n = stageCount(), shown = this.stDirI < 0 ? 0 : this.stDirI, def = packStage(shown), sel = this.stSel;
+    // the picture: the stage as it plays, with its looping animation
+    const big = stageArt(shown); if (big) g.drawImage(big, 0, 0); else { g.fillStyle = "#120a22"; g.fillRect(0, 0, SW, SH); }
+    this.stDir?.drawBack(g, GROUND);
+    // top: name, series and the stage's signature trick
+    g.fillStyle = "rgba(18,8,40,.78)"; g.fillRect(0, 0, SW, 32);
+    textC(g, (sel === 0 ? `RANDOM  ${getStage(shown).name}` : getStage(shown).name).toUpperCase().slice(0, 36), 160, 5, "#fff", 1, INK);
+    textC(g, (def?.series ?? "").toUpperCase().slice(0, 40), 160, 14, LILAC, 1, INK);
+    if (def?.signature) textC(g, def.signature.toUpperCase().slice(0, 44), 160, 23, MINT, 1, INK);
+    // what it does to you
+    const evs = [...new Set((def?.events ?? []).map((e) => e.type.toUpperCase()))];
+    if (evs.length) { g.fillStyle = "rgba(18,8,40,.7)"; g.fillRect(0, 100, SW, 12); textC(g, ("EVENTS  " + evs.join("  ")).slice(0, 50), 160, 103, GOLD, 1, INK); }
+    // bottom: a strip of thumbnails around the cursor
+    g.fillStyle = "rgba(18,8,40,.85)"; g.fillRect(0, 118, SW, 62);
+    const TW = 40, TH = 23, GAP = 4, vis = 7, y = 130;
+    for (let k = -3; k <= 3; k++) {
+      const idx = (sel + k + n + 1) % (n + 1), cx = 160 + k * (TW + GAP), x = cx - TW / 2, on = k === 0, w = on ? TW + 8 : TW, h = on ? TH + 5 : TH, xx = cx - w / 2, yy = y + (TH - h) / 2;
+      g.fillStyle = on ? PINK : "#3a2d5a"; g.fillRect(xx - 1, yy - 1, w + 2, h + 2);
+      if (idx === 0) { g.fillStyle = "#241346"; g.fillRect(xx, yy, w, h); textC(g, "?", cx, yy + h / 2 - 3, GOLD, 1, null); textC(g, "RND", cx, yy + h - 8, LILAC, 1, null); }
+      else { const t = stageArt(idx - 1); if (t) g.drawImage(t, 0, 0, 320, 180, xx, yy, w, h); else { g.fillStyle = "#241346"; g.fillRect(xx, yy, w, h); } }
+      void x;
+    }
+    void vis;
+    textC(g, `${sel === 0 ? "RANDOM" : sel + " OF " + n}`, 160, 160, "#8a78b8", 1, INK);
+    textC(g, "ARROWS CHOOSE  PUNCH FIGHT  KICK BACK", 160, 170, "#8a78b8", 1, INK);
   }
 
   // --------------------------------------------------------------- draw -----------------------------------------------------
   /** Rolls the menu backdrop on to another fighter's home scene, once the next one has loaded. */
-  private updHome(dt: number) {
-    const h = this.home, rnd = () => Math.floor(Math.random() * this.roster.length);
-    if (!this.roster[0]?.pack) return;
-    h.t += dt;
-    if (h.next < 0) h.next = rnd();
-    const cur = this.roster[h.i]?.pack, loaded = !!img(`f/${this.roster[h.next].slug}/home.png`);
-    if (loaded && (h.i < 0 || (cur && h.t * 1000 > Math.max(6000, animLen(cur.h.ms) * 2)))) { h.i = h.next; h.t = 0; h.next = rnd(); }
-  }
+  private updHome(_dt: number) { /* the pack's AI-made house scenes were removed; the backdrop is the stage art until pixel ones exist */ }
   private backdrop(g: CanvasRenderingContext2D, dark = .45) {
     const hc = this.roster[this.home.i], hp = hc?.pack;
     if (hp && hc.slug && drawAnim(g, hc.slug, "home", frameAt(hp.h.ms, (this.home.t * 1000) % animLen(hp.h.ms)), hp.h.c, 160, 90, 0, 0, 2)) {
@@ -305,6 +345,7 @@ export class Screens {
       case "settings": this.drawSettings(g); break;
       case "rebind": this.drawRebind(g); break;
       case "select": this.drawSelect(g); break;
+      case "stage": this.drawStage(g); break;
       case "result": this.drawResult(g); break;
     }
   }
@@ -418,13 +459,11 @@ export class Screens {
       g.fillStyle = "#2a1b4a"; g.fillRect(sx, Y0, 2, VH); g.fillStyle = LILAC; g.fillRect(sx, ty, 2, th);
     }
     this.drawSide(g, 0, 1); this.drawSide(g, 1, 253);
-    const sn = S.stage < 0 ? "RANDOM" : getStage(S.stage).name.toUpperCase();
-    textC(g, `STAGE: ${sn}`.slice(0, 30), 160, 148, MINT, 1, INK);
     if (this.three) {
       // no room for a third side panel: player 3's pick reads on one line under the grid
       const ch = this.roster[this.formOf(2)], who = this.solo ? "CPU" : "P3", line = `${who} ${ch.name.toUpperCase()}${S.ready[2] ? "  READY" : ""}`.slice(0, 30);
       if (!this.solo || S.ready[0]) textC(g, line, 160, 157, MINT, 1, INK);
-    } else textC(g, "SPECIAL FORM  ULT STAGE", 160, 157, "#8a78b8", 1, INK);
+    } else textC(g, "SPECIAL FORM  THEN PICK A STAGE", 160, 157, "#8a78b8", 1, INK);
     textC(g, "PUNCH OK  KICK BACK  BLAST RND", 160, 166, "#8a78b8", 1, INK);
     if (S.ready.slice(0, this.np).every(Boolean)) { const s = "GET READY!"; g.fillStyle = "rgba(18,8,40,.7)"; g.fillRect(0, 76, SW, 28); textC(g, s, 160, 83, GOLD, 2, "#7a2a6a"); }
   }

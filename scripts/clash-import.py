@@ -81,11 +81,9 @@ def main():
             if ca and os.path.exists(os.path.join(src, "attacks.png")):
                 save(down(Image.open(os.path.join(src, "attacks.png"))), os.path.join(dst, "atk.png"))
             ug, un, uc = grid(os.path.join(src, "ultimate.png"))
-            save(ug, os.path.join(dst, "ult.png"))
+            # (the AI-made ult / entrance / house-scene clips are not shipped any more: the game draws live pixel ones until real ones exist)
             eg, en, ec = grid(os.path.join(src, "entrance.png"))
-            save(eg, os.path.join(dst, "entr.png"))
             hg, hn, hc = grid(os.path.join(src, "home-scene.png"))
-            save(hg, os.path.join(dst, "home.png"))
             # a knockout film: played unpixelated, only when the ultimate is going to finish the opponent. The mp4s themselves are not
             # shipped with the site (330MB): they are in the clash-films R2 bucket, served at /clash/film/<slug>.mp4 by worker.ts.
             ko = 0

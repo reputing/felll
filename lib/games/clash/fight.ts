@@ -193,7 +193,8 @@ export class Match {
     this.props = ps ? ps.objects.map((d) => ({ d, hp: d.hp, broken: false, shake: 0 })) : [];
     this.dir = ps?.events?.length || ps?.anim?.length ? new StageDirector(ps as StageDef) : null;
     this.edgeL = EDGE_L; this.edgeR = EDGE_R;
-    this.entrLen = this.round === 1 ? Math.min(3.2, Math.max(0, ...this.fs.map((f) => (f.ch.pack ? animLen(f.ch.pack.e.ms) / 1000 : 0)))) : 0;
+    // the pack's AI-made entrance clips are gone: every round opens straight on the ROUND banner until pixel entrances exist
+    this.entrLen = 0;
     this.clash = null; this.clashCd = 0; this.envT = 4 + rnd(3);
     void a; void b;
     this.projs = []; this.beams = []; this.haz = []; this.fxs = []; this.ghosts = []; this.domain = null; this.crack = null; this.cine = null;
