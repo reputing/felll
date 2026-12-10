@@ -1,4 +1,4 @@
-// node --experimental-strip-types --test scripts/clash-variant.test.ts
+// node --experimental-strip-types --test scripts/clash-variant.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import { pickVariant, seeded, ultFilm } from "../lib/games/clash/variant.ts";
