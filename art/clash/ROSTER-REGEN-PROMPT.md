@@ -1,6 +1,6 @@
 # Prompt: regenerate the rest of the Cupcake Clash roster (sprites, animations, gimmicks) — paste into GPT / another Claude
 
-You are redoing the other ~157 fighters of Cupcake Clash (a 320x180 pixel anime fighter) to the standard of the ten new "gimmick" fighters: Monika, Homura, Bocchi, Mai, Osaka, Kaguya, Komi, Miku, 2B, Zero Two. Each fighter gets (A) a full sprite sheet, (B) eight-frame attack strips, (C) a gimmick kit with **its own passive mechanic**, and (D) three ultimates with three cinematic variants each. Do them in **batches of 5 fighters**, then stop for review.
+You are redoing the other ~157 fighters of Cupcake Clash (a 320x180 pixel anime fighter) to the standard of the ten new "gimmick" fighters: Monika, Homura, Bocchi, Mai, Osaka, Kaguya, Komi, Miku, 2B, Zero Two. Each fighter gets (A) a full sprite sheet, (B) eight-frame attack strips, (C) a gimmick kit with **its own passive mechanic**, and (D) three ultimates with three cinematic variants each. Do them in **batches of 5 fighters (each with all of their forms)**, then stop for review.
 
 Inputs you are given: `roster.json` (every fighter, slug, series), `art/clash/GIMMICKS.md` (what each already does), `art/clash/GIMMICK-PROMPT.md` (the ten-fighter format), the existing sheets in `public/clash/f/<slug>/`. Keep each fighter's existing identity: same hair, outfit, palette, silhouette. This is a quality regen, not a redesign.
 
@@ -34,6 +34,17 @@ Video spec: 960x540, 60 fps, silent, H.264 **yuv420p** (`-pix_fmt yuv420p -color
 `notes.json`: `{ slug, name, series, archetype, title, hp, speed, power, gimmick: "one sentence", passive: { trigger, chance, condition, effect, cooldown }, kit: { blast, special_1, special_2, ult: { name, dmg, imp: [ms list], ... } with timed events }, ultimate_cutscenes: [{ name, style, file, variants: [{ file, chance, duration_seconds }] }] , new_gimmick_whats: [ "description of any engine behaviour that does not exist yet" ] }`.
 Also one `contact.png` per batch (idle, strike and ult pose of all 5, labelled).
 
+## G. Forms (transformations): every form is redone too
+The roster has ~349 forms across the ~167 characters (Goku: Base, Super Saiyan, Blue, Ultra Instinct; Ichigo: Shikai, Bankai, Hollow; Luffy: Gear 2 to 5; Subaru: normal and Return by Death; and so on). Take the form list from `roster.json` (`forms` with the same character index `c`) and regenerate **every one of them**, not only the base. In the game the form key swaps the fighter into the next form when their form gauge is full, so each form must feel like a power step with its own look and rules.
+Per form, deliver in `<slug>/` (every form has its own slug, e.g. `goku-ssj`, `goku-ui`):
+1. `sheet.png` (48 cells) and `atk.png` (8 rows x 8 frames) as in sections A and B. Same character, clearly escalated: new hair, aura colour, outfit damage, weapon state, bigger stance. The idle and walk cycles must show the form's aura or posture so the player can tell them apart at 64x72.
+2. `notes.json` with `form: "Super Saiyan"`, `form_index`, `forms_of: <character slug>`, and what it changes versus the previous form: `{ hp_mult, speed_mult, power_mult, drain_per_sec (how fast the form burns its own HP or ki), duration (seconds, or 0 for permanent until KO), revert_at (hp or meter threshold) }`. Higher forms are stronger but **must have a cost or a risk**: a time limit, HP drain, no guard, a slower recovery. Never a pure upgrade.
+3. A **form passive** that replaces or upgrades the base passive: Goku base has a small counter chance, Ultra Instinct has the 15% / 30%-when-low auto-counter; Super Saiyan has +dmg and a cooldown on ki; and so on. Use the same `{ trigger, chance, condition, effect, cooldown }` shape and the section C limits, per form.
+4. A **transformation sequence**: a 4-frame `transform.png` strip (64x72 cells: power-up, flash, burst, settle) played when the form starts. Plus a 1 second "revert" frame strip if the form has a drop-out.
+5. Ultimates: the base form gets the full three ultimates with nine clips (section D). Every other form gets **one signature ultimate, the form's own named move, with the three variants** (9, 11, 14 seconds), in the same video spec. So the form is not a palette swap: it has its own ultimate name and its own look.
+6. Moves: the form's blast, special 1, special 2 and ultimate events may differ from the base (Blue has faster kamehameha, UI dodges); say which ones change and keep the rest.
+Rules for forms: each form's sheet must differ from the previous form's in at least the head, outline colour, aura and stance, so `md5` and a side by side check must prove it; a form never inherits a cell unchanged; a one-form character (Zoro, say) only needs its base. Do the base and all forms of one character together, in the same batch, so they read as one family.
+
 ## F. Quality gate: check these before you hand a batch over
 1. Open the sheet and look at all 48 cells; list any cropped, duplicated or wrong-character cells and **fix them**.
 2. md5 every sheet: no two fighters share an image.
@@ -41,6 +52,7 @@ Also one `contact.png` per batch (idle, strike and ult pose of all 5, labelled).
 4. `ffprobe` every MP4: yuv420p, 960x540, 60 fps, duration within 1s of target; extract a frame from each and check it is not green, black, cropped or a different character.
 5. Passive numbers and ranges obey section C.
 6. Same-series fighters must still look like one cast (same line weight, same shading), but each one has its own silhouette and moveset.
-7. Report anything incomplete rather than hiding it.
+7. Every form of each character in the batch is present and visibly different from the form before it.
+8. Report anything incomplete rather than hiding it.
 
-Order of work: first the 40 most popular fighters (Goku, Luffy, Naruto, Saitama, Gojo, Sukuna, Tanjiro, Levi, Eren, Mikasa, Subaru, Rem, Deku, All Might, Light, L, Ichigo, Zoro, Sanji, Vegeta, and so on), then the rest. After each batch of 5, stop and wait for "approved" before the next.
+Order of work (always a character with all of their forms together): first the 40 most popular fighters (Goku, Luffy, Naruto, Saitama, Gojo, Sukuna, Tanjiro, Levi, Eren, Mikasa, Subaru, Rem, Deku, All Might, Light, L, Ichigo, Zoro, Sanji, Vegeta, and so on), then the rest. After each batch of 5, stop and wait for "approved" before the next.
