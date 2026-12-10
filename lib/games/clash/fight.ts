@@ -62,7 +62,7 @@ class Fighter {
   /** an aimed shot: seconds of laser left, its target, cooldown */
   aimT = 0; aimAt: Fighter | null = null; snipeCd = 0;
   gotHit = 0; combo = 0; comboT = 0; comboPop = 0; comboDmg = 0; rankPop = 0;
-  healCap = 0; jumps = 0; airDash = true; stall = 3; jumpHold = false; chainP = 0; chainK = 0; juggle = 0; bounced = false; wallBounced = false; slam = false; falling = false; tagCd = 0; assistCd = 0;
+  healCap = 0; jumps = 0; airDash = true; stall = 3; jumpHold = false; chainP = 0; chainK = 0; juggle = 0; bounced = false; wallBounced = false; slam = false; falling = false; qHold = 0; tagCd = 0; assistCd = 0;
   parryT = 0; parryCd = 0; glow = 0; aura = 0;
   /** pack moves: super armour, a counter stance, a timed buff, the status effect the next hit applies, and effects on this fighter */
   armor = 0; armorT = 0; counterT = 0; counterEv: Ev[] | null = null; buffT = 0; buffSpd = 0; buffDef = 0;
@@ -127,7 +127,7 @@ interface Ghost { img: HTMLCanvasElement; x: number; y: number; face: number; t:
 export interface MatchOpts { /** practice room: no timer or knockouts, a dummy that does what you set, frame data and hitboxes */ training?: boolean; /** whether a knockout film is loaded enough to play at once */ filmReady?: (src: string) => boolean; chars: Char[]; /** tag team: two fighters per side, the first one starts. Three sides is the 1v1v1 free-for-all. */ teams?: Char[][]; cpu: boolean[]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: number) => void; /** seeds the cinematic variant rolls, so a replay picks the same ones */ seed?: number }
 
 export class Match {
-  fs: Fighter[]; bench: (Fighter | null)[] = []; team: Fighter[][]; pendingTag: number[] = [];
+  fs: Fighter[]; bench: (Fighter | null)[] = []; /** the rest of each team in rotation order: Q sends the front one in and the one leaving goes to the back */ queue: Fighter[][] = []; assistT: number[] = []; assists: { f: Fighter; pl: number; t: number; x0: number; x1: number; hit: boolean; gt: number }[] = []; team: Fighter[][]; pendingTag: number[] = [];
   projs: Proj[] = []; beams: Beam[] = []; haz: Haz[] = []; parts: Part[] = []; fxs: Fx[] = []; ghosts: Ghost[] = [];
   phase: "intro" | "fight" | "ko" | "roundend" | "done" = "intro"; pt = 0; round = 1; wins: number[] = [];
   timer: number; clock = 0; hitstop = 0; slow = 1; slowT = 0; shake = 0; flashA = 0; flashC = "255,255,255";
@@ -150,9 +150,9 @@ export class Match {
   constructor(public o: MatchOpts) {
     this.vrng = seeded(o.seed ?? (Math.random() * 4294967296) >>> 0);
     const sides = o.teams ?? o.chars.map((c) => [c]);
-    this.team = sides.map((t, i) => t.slice(0, 2).map((c) => new Fighter(c, i)));
+    this.team = sides.map((t, i) => t.slice(0, 10).map((c) => new Fighter(c, i)));
     for (let i = 0; i < this.team.length; i++) for (const f of this.team[i]) { if (o.cpu[i]) f.ai = { think: .5, dir: 0, block: 0, seen: -1, jumpWait: 0, chain: 0, mash: 0 }; else f.inp = o.input.inp[i]; }
-    this.fs = this.team.map((t) => t[0]); this.bench = this.team.map((t) => t[1] ?? null); this.wins = this.team.map(() => 0);
+    this.fs = this.team.map((t) => t[0]); this.queue = this.team.map((t) => t.slice(1)); this.bench = this.queue.map((q) => q.find((x) => x.hp > 0) ?? null); this.assistT = this.team.map(() => 0); this.wins = this.team.map(() => 0);
     for (const f of this.team.flat()) { preload(f.ch.slug); for (let c = nextForm(f.ch); c; c = nextForm(c)) preload(c.slug); } stageArt(o.stage);
     this.stage = getStage(o.stage); this.fx = ((ps) => (ps ? { edge: "wall" as const, ice: ps.surface === "ice", tint: "#ffffff" } : STAGE_FX[o.stage] ?? STAGE_FX[0]))(packStage(o.stage)); this.timer = o.settings.time || 99;
     for (let i = 0; i < 40; i++) this.embers.push({ x: rnd(SW), y: rnd(SH), vx: (rnd() - .5) * 8, vy: -4 - rnd(10), life: rnd(5), max: 5, c: "", s: 1, g: 0 });
@@ -181,7 +181,8 @@ export class Match {
   private startFace(pl: number) { return this.fs.length === 3 ? (pl === 2 ? -1 : 1) : pl === 0 ? 1 : -1; }
 
   resetRound() {
-    for (let i = 0; i < this.team.length; i++) { this.fs[i] = this.team[i][0]; this.bench[i] = this.team[i][1] ?? null; }
+    for (let i = 0; i < this.team.length; i++) { this.fs[i] = this.team[i][0]; this.queue[i] = this.team[i].slice(1); this.bench[i] = this.queue[i].find((x) => x.hp > 0) ?? this.queue[i][0] ?? null; this.assistT[i] = 0; }
+    this.assists = [];
     this.pendingTag = this.team.map(() => 0);
     const [a, b] = this.fs;
     for (const f of this.team.flat()) {
@@ -235,11 +236,11 @@ export class Match {
     // they are being hit: their opponent's hitstun stays normal, so they get far more hits in a combo
     for (const f of this.fs) this.step(f, this.other(f), sdt * (f.tr.quick > 1 && f.stopT <= 0 && !this.canFall(f) ? f.tr.quick : 1), ctrl);
     this.pushApart();
-    this.updateProjs(sdt); this.updateBeams(sdt); this.updateHaz(sdt); this.spawnEnv(sdt); this.updateProps(sdt); this.updateStage(sdt);
+    this.updateProjs(sdt); this.updateAssists(sdt); this.updateBeams(sdt); this.updateHaz(sdt); this.spawnEnv(sdt); this.updateProps(sdt); this.updateStage(sdt);
     this.clashCd = Math.max(0, this.clashCd - dt);
     for (let i = 0; i < this.team.length; i++) {
-      const bn = this.bench[i];
-      if (bn && bn.hp > 0 && bn.hp < bn.healCap) { bn.hp = Math.min(bn.healCap, bn.hp + 3 * sdt); bn.ghost = bn.hp; } // the partner on the bench slowly recovers
+      for (const bn of this.queue[i]) if (bn.hp > 0 && bn.hp < bn.healCap) { bn.hp = Math.min(bn.healCap, bn.hp + 3 * sdt); bn.ghost = bn.hp; } // everyone on the bench slowly recovers
+      this.assistT[i] = Math.max(0, this.assistT[i] - sdt);
       if (this.pendingTag[i] > 0 && this.phase === "fight") { this.pendingTag[i] -= sdt; if (this.pendingTag[i] <= 0) this.swapIn(i, this.fs[i], true); }
     }
     for (const f of this.fs) {
@@ -381,7 +382,7 @@ export class Match {
     if (f.grounded && (I.edge.down || I.edge[away])) f.guardAt = this.clock;
     if (f.grounded && (I.edge.down || I.edge[away]) && f.parryCd <= 0) { f.parryT = .13; f.parryCd = .5; }
     if (f.aimT > 0) { f.vx = 0; if (f.grounded) f.state = "idle"; return; } // planted while the laser is on
-    if (I.buf.tag > 0 && this.tag(f, o)) return;
+    if (this.tagKey(f, o)) return;
     if (I.buf.form > 0 && this.transform(f, o)) return;
     if (f.tr.snipe && I.buf.special > 0 && f.grounded && this.snipeUp(f, o)) return;
     if (I.edge.dodge && this.dodge(f, o)) return;
@@ -505,7 +506,7 @@ export class Match {
   /** What a held-over move can turn into once it has connected: jump cancel, double-jump, dash cancel, blink or air-dash cancel. */
   private comboOptions(f: Fighter, o: Fighter): boolean {
     const I = f.inp;
-    if (I.buf.tag > 0 && this.tag(f, o)) return true;
+    if (this.tagKey(f, o)) return true;
     if (I.buf.form > 0 && this.transform(f, o)) return true;
     if (I.edge.dodge && this.dodge(f, o)) return true;
     if (I.buf.up > 0) {
@@ -1439,17 +1440,47 @@ export class Match {
     f.x = ex + dir * 42; f.y = -34; f.state = "jump"; f.t = 0; f.inv = 1.5; f.stun = 0; f.gotHit = 0; f.juggle = 0; f.slam = false; f.bounced = false; f.wallBounced = false;
     this.hitstop = Math.max(this.hitstop, 8 / 60);
   }
-  /** Swap in the partner. Costs nothing, has a cooldown, carries your ki, super and combo over, and the partner arrives with a kick. */
+  /** Q on the keyboard: a tap cycles to the next teammate, holding it pops that teammate out for an assist without swapping. The CPU just presses. */
+  private tagKey(f: Fighter, o: Fighter): boolean {
+    if (f.ai || !f.inp) return f.inp?.buf.tag > 0 && this.tag(f, o);
+    const I = f.inp;
+    if (I.edge.tag) f.qHold = .001;
+    else if (I.held.tag && f.qHold > 0) { f.qHold += 1 / 60; if (f.qHold >= .3) { f.qHold = -1; return this.assist(f); } }
+    else if (!I.held.tag) { const tap = f.qHold > 0; f.qHold = 0; if (tap) return this.tag(f, o); }
+    return false;
+  }
+  /** The next teammate dashes in from behind for one hit and leaves again. Never swaps, so it works in a 1v1 too. */
+  private assist(f: Fighter): boolean {
+    const pl = f.pl, who = this.bench[pl];
+    if (!who || who.hp <= 0 || this.assistT[pl] > 0 || this.phase !== "fight" || f.state === "ult" || f.state === "ko" || f.falling || this.cine) return false;
+    this.assistT[pl] = 12; const foe = this.other(f);
+    this.assists.push({ f: who, pl, t: 0, x0: clamp(f.x - f.face * 70, this.minX() + 8, this.maxX() - 8), x1: clamp(foe.x - f.face * 24, this.minX() + 8, this.maxX() - 8), hit: false, gt: 0 });
+    who.face = f.face; this.sfx("select"); this.popup(f.x, 46, "ASSIST " + who.ch.name.toUpperCase().slice(0, 12), who.col.l); this.ring(f.x - f.face * 40, f.y - 24, who.col.l, 24);
+    return true;
+  }
+  private updateAssists(dt: number) {
+    for (const a of this.assists) {
+      a.t += dt; a.gt += dt; const k = Math.min(1, a.t / .3), x = a.x0 + (a.x1 - a.x0) * k * k * (3 - 2 * k), me = this.fs[a.pl], foe = this.other(me);
+      a.f.x = x; a.f.y = GROUND; a.f.face = foe.x >= x ? 1 : -1;
+      if (a.gt > .05) { a.gt = 0; this.ghosts.push({ img: this.frameOf(a.f), x, y: GROUND, face: a.f.face, t: 0, max: .22 }); }
+      if (!a.hit && a.t >= .3) {
+        a.hit = true;
+        if (Math.abs(foe.x - x) < 46 && foe.hp > 0 && foe.state !== "ko") { this.strike(a.f, foe, { dmg: 9, kb: 210, stun: .5, hs: 6, heavy: true, launch: 110, chip: .3 }); this.ring(x, GROUND - 24, a.f.col.l, 28); }
+      }
+    }
+    this.assists = this.assists.filter((a) => a.t < .55);
+  }
+  /** Swap in the next teammate. Costs nothing, has a cooldown, carries your ki, super and combo over, and the partner arrives with a kick. */
   private tag(f: Fighter, o: Fighter, emergency = false): boolean {
     const pl = f.pl, bn = this.bench[pl];
     if (!bn || bn.hp <= 0 || f.tagCd > 0 || this.phase !== "fight" || f.state === "ult" || f.state === "ko" || f.falling || this.pendingTag[pl] > 0) return false;
     if (emergency) f.meter -= 50;
-    f.inp.buf.tag = 0;
+    f.inp.buf.tag = 0; f.qHold = -1;
     this.swapIn(pl, f, false, emergency);
     void o; return true;
   }
   private swapIn(pl: number, out: Fighter, auto: boolean, emergency = false) {
-    const inn = this.bench[pl]; if (!inn) return;
+    const inn = this.bench[pl]; if (!inn || inn === out) return;
     this.ghost(out); this.burst(out.x, out.y - 24, 14, out.col.l, 130); this.ring(out.x, out.y - 24, out.col.l, 24);
     out.healCap = out.hp > 0 ? out.hp + (out.maxHp - out.hp) * .5 : 0; out.ghost = out.hp; out.move = null; out.active = []; out.dashT = 0; out.aura = 0; out.vx = 0;
     if (out.hp > 0) { out.state = "idle"; out.t = 0; }
@@ -1458,7 +1489,7 @@ export class Match {
     inn.ki = out.ki; inn.meter = out.meter; inn.combo = out.combo; inn.comboT = out.comboT; inn.comboDmg = out.comboDmg; inn.face = out.face; inn.tagCd = out.tagCd = 3.5; inn.assistCd = 0;
     inn.move = null; inn.active = []; inn.vx = 0; inn.vy = 0; inn.falling = false; inn.stun = 0; inn.flash = 0; inn.parryT = 0; inn.jumps = 0; inn.airDash = true; inn.stall = 3; inn.juggle = 0; inn.slam = false;
     inn.state = "idle"; inn.t = 0;
-    this.bench[pl] = out; this.fs[pl] = inn;
+    this.queue[pl] = this.queue[pl].filter((x) => x !== inn); this.queue[pl].push(out); this.fs[pl] = inn; this.bench[pl] = this.queue[pl].find((x) => x.hp > 0) ?? null;
     if (auto || emergency) {
       inn.x = clamp(out.x, lo, hi); inn.y = -30; inn.state = "jump"; inn.inv = auto ? 1.2 : .8; inn.face = o.x >= inn.x ? 1 : -1;
     } else {
@@ -2315,7 +2346,7 @@ export class Match {
       // what is ready, under the bars (both ready: they take turns)
       const formReady = !!f.nx && f.formG >= 100, key = f.ai ? "" : keyName(this.st.binds[f.pl].form);
       const hint = full && (!formReady || Math.floor(this.clock) % 2 === 0) ? "ULT READY" : formReady ? (key && key.length <= 6 ? `FORM UP: ${key}` : "FORM UP") : "";
-      if (hint) { const hy = this.bench[f.pl] ? 49 : 37; text(g, hint, right ? sx + 70 - textW(hint) : sx, hy, hint === "ULT READY" ? (pulse ? "#fff3a0" : "#ffc83d") : "#ffd86b", 1, "#120a22"); }
+      if (hint) { const hy = this.team[f.pl].length > 2 ? 54 : this.bench[f.pl] ? 49 : 37; text(g, hint, right ? sx + 70 - textW(hint) : sx, hy, hint === "ULT READY" ? (pulse ? "#fff3a0" : "#ffc83d") : "#ffd86b", 1, "#120a22"); }
       // round pips
       for (let i = 0; i < this.st.rounds; i++) {
         const x = right ? 316 - 5 - i * 8 : 4 + i * 8, won = i < this.wins[f.pl];
@@ -2333,10 +2364,15 @@ export class Match {
         const lab = dead ? "OUT" : f.tagCd > 0 ? f.tagCd.toFixed(1) : "TAG", lc = dead ? "#8a78b8" : f.tagCd > 0 ? "#c9b8ff" : Math.floor(this.clock * 4) % 2 ? "#fff3a0" : "#ffc83d";
         text(g, lab, right ? bxx - 3 - textW(lab) : bxx + bwid + 3, my + 2, lc, 1, "#120a22");
       }
+      // a bigger team: one pip per fighter still waiting (green alive, dark out), next in line first
+      if (this.team[f.pl].length > 2) {
+        const q = this.queue[f.pl], pw = 5 * q.length - 1, px0 = right ? bx + bw - pw : bx;
+        q.forEach((m, k) => { g.fillStyle = "#120a22"; g.fillRect(px0 + k * 5 - 1 + (right ? 0 : 0), 47, 5, 5); g.fillStyle = m.hp <= 0 ? "#3a2d5a" : m === bn ? "#fff3a0" : m.hp / m.maxHp > .5 ? "#58d68d" : "#f4d03f"; g.fillRect(px0 + k * 5, 48, 3, 3); });
+      }
       // combo
       if (f.combo >= 2 && f.comboT > 0) {
         // small text that flashes white on every hit and kicks sideways on a new rank
-        const n = f.combo, s = `${n} HITS`, cy = this.bench[f.pl] ? 60 : 50, jig = f.rankPop > 0 ? Math.round(Math.sin(f.rankPop * 60) * 2) : 0;
+        const n = f.combo, s = `${n} HITS`, cy = this.team[f.pl].length > 2 ? 66 : this.bench[f.pl] ? 60 : 50, jig = f.rankPop > 0 ? Math.round(Math.sin(f.rankPop * 60) * 2) : 0;
         const w = textW(s), x = (right ? 312 - w : 8) + jig;
         text(g, s, x, cy, f.comboPop > 0 ? "#fff" : "#ffd86b", 1, "#7a2230");
         let ri = -1; for (let i = 0; i < RANKS.length; i++) if (n >= RANKS[i][0]) ri = i;
