@@ -20,7 +20,11 @@ const WALK = 88, RUN = 210, DASH = 310, BACKDASH = 250, JUGGLE_MAX = 12;
 /** combo ranks: the hit count each starts at, its name and colour ("" = rainbow) */
 const RANKS: [number, string, string][] = [[3, "NICE", "#c9ffd8"], [6, "GREAT", "#c9ffd8"], [10, "AWESOME", "#fff3a0"], [15, "INSANE", "#ff9f5c"], [20, "CRAZY", "#ff6f8a"], [30, "GODLIKE", ""], [40, "LEGENDARY", ""], [50, "UNREAL", ""]];
 /** Share of the super meter a fighter keeps from each gain, and how much faster than its source art an ultimate plays. */
-export const ULT_BUILD = .55, ULT_SPEED = 1.3;
+export const ULT_BUILD = .55 / 3, ULT_SPEED = 1.3; // ultimates build at a third of the old rate
+/** Every fighter has twice the health they used to; damage is unchanged, so fights last about twice as long. */
+export const HP_MUL = 2;
+/** The AI-made anime knockout and ultimate MP4s are switched off: ultimates play live in pixels until real ones exist. */
+export const USE_FILMS = false;
 type St = "idle" | "walk" | "back" | "run" | "jump" | "block" | "punch" | "kick" | "blast" | "special" | "ult" | "throw" | "dash" | "dodge" | "hit" | "air" | "down" | "ko" | "win";
 const FREE: St[] = ["idle", "walk", "back", "run", "jump", "block"];
 /** What the arena does to you. Walls bounce you, cliffs and lava let you be kicked off, ice is slippery, and some stages throw things at you. */
@@ -90,7 +94,7 @@ class Fighter {
   out = false;
   constructor(public ch: Char, public pl: number) {
     this.base = ch; this.setChar(ch);
-    this.maxHp = this.hp = this.ghost = Math.round(ch.hp * this.tr.hpMul);
+    this.maxHp = this.hp = this.ghost = Math.round(ch.hp * this.tr.hpMul * HP_MUL);
     this.revives = this.tr.revive?.[0] ?? 0;
   }
   /** Moves and colours for a character (also used when transforming into another form mid-fight). */
@@ -127,7 +131,7 @@ export class Match {
   projs: Proj[] = []; beams: Beam[] = []; haz: Haz[] = []; parts: Part[] = []; fxs: Fx[] = []; ghosts: Ghost[] = [];
   phase: "intro" | "fight" | "ko" | "roundend" | "done" = "intro"; pt = 0; round = 1; wins: number[] = [];
   timer: number; clock = 0; hitstop = 0; slow = 1; slowT = 0; shake = 0; flashA = 0; flashC = "255,255,255";
-  fx: StageFx = STAGE_FX[0]; clash: { a: Fighter; b: Fighter; t: number; bar: number; dur: number; seed: number } | null = null; clashCd = 0; envT = 5;
+  fx: StageFx = STAGE_FX[0]; clash: { a: Fighter; b: Fighter; t: number; bar: number; dur: number; seed: number; ult?: boolean } | null = null; clashCd = 0; envT = 5;
   /** an ultimate on screen: "cut" is the cut-in flash before it (or the old drawn cutscene), "anim" the animated ultimate itself */
   /** training mode: dummy behaviour, hitboxes on or off, the last combo, and the last block's frame advantage */
   /** the arena rule Monika's Edit has rewritten, for how long; the dark Mai's ultimate pulls over the arena */
@@ -858,12 +862,12 @@ export class Match {
     const src = `/clash/film/${f.ch.slug}.mp4`;
     // the three-ultimate fighters play their chosen cinematic whenever the ultimate connects, lethal or not; damage and timing are the same either way
     const uv = pk.uv, usrc = uv ? ultFilm(f.ch.slug!, f.ultN, f.ultVar) : "";
-    if (uv && this.o.filmReady?.(usrc) !== false) {
+    if (USE_FILMS && uv && this.o.filmReady?.(usrc) !== false) {
       const fd = (uv.d[f.ultN - 1]?.[f.ultVar - 1] ?? 9) / ULT_SPEED;
       this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: usrc };
       this.ultFx(f, o); this.sfx("boom"); return;
     }
-    if (pk.ko && !uv && sure && this.o.filmReady?.(src) !== false) {
+    if (USE_FILMS && pk.ko && !uv && sure && this.o.filmReady?.(src) !== false) {
       const fd = pk.ko / 1000 / ULT_SPEED;
       this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: src };
       this.sfx("boom"); return;
@@ -880,7 +884,16 @@ export class Match {
     this.flashA = .8; this.flashC = "255,255,255"; this.sfx("boom");
   }
   private updateCine(dt: number) {
-    const c = this.cine!; c.t += dt;
+    const c = this.cine!;
+    // the other fighter can answer an ultimate that is still winding up with one of their own
+    if (c.kind === "cut") {
+      const r = this.other(c.f);
+      if (this.canUltClash(r, c.f)) {
+        const lv = clamp(this.st.difficulty, 0, 5), wants = r.ai ? Math.random() < dt * (.4 + lv * .5) : r.inp.buf.ult > 0 || r.inp.edge.ult;
+        if (wants) { r.inp.buf.ult = 0; this.startUltClash(c.f, r); return; }
+      }
+    }
+    c.t += dt;
     if (c.kind === "anim") {
       if (c.f.tr.gim === "bocchi") { const e = c.f.inp.edge; if (e.punch || e.kick || e.blast || e.special) c.taps = (c.taps ?? 0) + 1; }
       if (c.fz! > 0) { c.fz! -= dt; c.t -= dt; return; } // a frame of stillness on every blow
@@ -984,7 +997,7 @@ export class Match {
     if (f.tr.gun && !(f.nx && f.formG >= 100)) return this.gunUp(f);
     if (this.phase !== "fight" || !f.nx || f.formG < 100 || f.hp <= 0) return false;
     const nx = f.nx, frac = f.hp / f.maxHp, comboing = o.state === "hit" || o.state === "air";
-    f.setChar(nx); f.maxHp = Math.round(nx.hp * f.tr.hpMul); f.hp = Math.min(f.maxHp, f.maxHp * frac + f.maxHp * .08); f.ghost = f.hp;
+    f.setChar(nx); f.maxHp = Math.round(nx.hp * f.tr.hpMul * HP_MUL); f.hp = Math.min(f.maxHp, f.maxHp * frac + f.maxHp * .08); f.ghost = f.hp;
     f.formG = 0; f.formTier++;
     this.cancelMove(f); f.state = f.grounded ? "idle" : "jump"; f.t = 0; f.vx = 0; f.inv = .4; f.ki = 100; f.aura = .8; f.glow = .6;
     // the power-up blows a close opponent back, unless they are already in a combo (then it is a combo extension)
@@ -1284,7 +1297,7 @@ export class Match {
     };
     if (df && !v.deathUsed) {
       v.deathUsed = true; v.setChar(df); v.formTier++; v.formG = 0;
-      v.maxHp = Math.round(df.hp * v.tr.hpMul); v.hp = v.ghost = v.maxHp * .6;
+      v.maxHp = Math.round(df.hp * v.tr.hpMul * HP_MUL); v.hp = v.ghost = v.maxHp * .6;
       getUp();
       this.cine = { f: v, t: 0, dur: 1.2, kind: "form" }; this.sfx("ult"); this.slowT = Math.max(this.slowT, .6);
       this.flashA = .8; this.flashC = "255,255,255"; this.shake = Math.max(this.shake, 5);
@@ -1354,13 +1367,43 @@ export class Match {
       const e = f.inp.edge; return (e.punch ? 1 : 0) + (e.kick ? 1 : 0) + (e.blast ? 1 : 0) + (e.special ? 1 : 0);
     };
     const pa = presses(c.a), pb = presses(c.b);
-    c.bar = clamp(c.bar + (pa - pb) * .075, -1, 1);
+    c.bar = clamp(c.bar + (pa - pb) * (c.ult ? .02 : .075), -1, 1);
     if (pa + pb > 0) { this.sfx("select"); this.burst((c.a.x + c.b.x) / 2, GROUND - 26, 4, pa >= pb ? c.a.col.l : c.b.col.l, 150); this.shake = Math.max(this.shake, 1.2); }
     if (Math.random() < .5) this.parts.push({ x: (c.a.x + c.b.x) / 2, y: GROUND - 26, vx: (rnd() - .5) * 220, vy: (rnd() - .5) * 220, life: .25, max: .25, c: "#fff", s: 1, g: 0 });
     if (c.t >= c.dur || Math.abs(c.bar) >= 1) this.endClash();
   }
+  /** Someone's ultimate is winding up and the other fighter has a full bar too: they answer with their own and the two collide. */
+  private canUltClash(r: Fighter, caster: Fighter) {
+    return this.phase === "fight" && !this.clash && caster.state === "ult" && r.meter >= 100 && r.state !== "ult" && r.state !== "ko" && r.state !== "hit" && r.state !== "air" && r.grounded && !r.falling && !caster.falling && r.hp > 0;
+  }
+  private startUltClash(a: Fighter, b: Fighter) {
+    this.cine = null; a.meter = 0; b.meter = 0; a.inv = b.inv = 0;
+    this.beams = this.beams.filter((x) => x.owner !== a && x.owner !== b);
+    const mid = clamp((a.x + b.x) / 2, this.minX() + 20, this.maxX() - 20), dir = b.x >= a.x ? 1 : -1;
+    a.x = mid - dir * 16; b.x = mid + dir * 16; a.face = dir as 1 | -1; b.face = -dir as 1 | -1; a.vx = b.vx = 0; a.y = b.y = GROUND;
+    // both are now caught in the middle of an ultimate pose
+    b.move = b.mv.ult; b.state = "ult"; b.t = 0; b.evI = b.move.ev.length; b.aura = .9; a.evI = a.move!.ev.length; a.aura = .9;
+    this.clash = { a, b, t: 0, bar: 0, dur: 10, seed: Math.random() * 100, ult: true }; this.clashCd = 6;
+    this.sfx("boom"); this.sfx("ult"); this.flashA = Math.max(this.flashA, .8); this.flashC = "255,255,255"; this.shake = Math.max(this.shake, 5);
+    this.ring(mid, GROUND - 26, "#fff", 70); this.burst(mid, GROUND - 26, 40, "#fff3a0", 260); this.popup(mid, GROUND - 80, "ULT CLASH!", "#fff3a0");
+  }
   private endClash() {
     const c = this.clash!; this.clash = null;
+    if (c.ult) {
+      const { a, b } = c, w = c.bar > .08 ? a : c.bar < -.08 ? b : null, mid = (a.x + b.x) / 2;
+      if (!w) {
+        // a dead heat: both ultimates blow up in each other's faces
+        for (const f of [a, b]) { this.cancelMove(f); f.inv = 0; f.aura = 0; f.state = "hit"; f.stun = .6; f.t = 0; f.vx = (f.x < mid ? -1 : 1) * 260; f.vy = -140; f.y = GROUND - 1; this.ghost(f); }
+        this.popup(mid, GROUND - 74, "STALEMATE", "#fff"); this.ring(mid, GROUND - 26, "#fff", 60); this.sfx("boom"); this.hitstop = Math.max(this.hitstop, 10 / 60); this.shake = Math.max(this.shake, 5);
+        return;
+      }
+      // whoever out-pushed the other lands their ultimate on them
+      const l = w === a ? b : a; this.cancelMove(l); l.inv = 0; l.aura = 0; l.state = "idle"; l.t = 0; l.x = clamp(w.x + w.face * 30, this.minX(), this.maxX());
+      w.state = "ult"; w.t = .3; w.connected = false; w.inv = 99; w.aura = 0; w.evI = w.move!.ev.length;
+      this.popup(w.x, w.y - 70, "ULT CLASH WON!", w.col.l); this.flashA = Math.max(this.flashA, .5); this.flashC = "255,255,255";
+      this.ultGo(w, l, "area");
+      return;
+    }
     const { a, b } = c, w = c.bar > .08 ? a : c.bar < -.08 ? b : null, mid = (a.x + b.x) / 2;
     if (!w) {
       for (const f of [a, b]) { this.cancelMove(f); f.state = "hit"; f.stun = .32; f.t = 0; f.vx = (f.x < mid ? -1 : 1) * 170; this.ghost(f); }
@@ -1937,7 +1980,7 @@ export class Match {
     g.fillStyle = c.a.col.l; g.fillRect(bx, by, mid, 2); g.fillStyle = c.b.col.l; g.fillRect(bx + mid, by, bw - mid, 2);
     text(g, c.a.ch.name.slice(0, 10), bx, by + 12, "#fff", 1, "#120a22"); const nb = c.b.ch.name.slice(0, 10); text(g, nb, bx + bw - textW(nb), by + 12, "#fff", 1, "#120a22");
     const mashing = Math.floor(T * 8) % 2 === 0;
-    textC(g, "CLASH!", 160, 34, "#fff3a0", 2, "#7a2230");
+    textC(g, c.ult ? "ULTIMATE CLASH!" : "CLASH!", 160, 34, "#fff3a0", c.ult ? 1 : 2, "#7a2230");
     textC(g, "MASH PUNCH KICK BLAST!", 160, 76, mashing ? "#fff" : "#ffd86b", 1, "#120a22");
     // the time left
     const k = 1 - T / c.dur; g.fillStyle = "#120a22"; g.fillRect(100, 88, 120, 4); g.fillStyle = "#ffd86b"; g.fillRect(101, 89, Math.round(118 * clamp(k, 0, 1)), 2);
