@@ -142,7 +142,7 @@ export class Match {
   /** the stage's own events (stageev.ts) */
   dir: StageDirector | null = null;
   rule: "" | "float" | "heavy" | "mirror" | "timer" = ""; ruleT = 0; dark = 0; hush = false;
-  dummy: "stand" | "block" | "crouch" | "jump" | "cpu" = "stand"; boxes = true; trainIdle = 0; trLast = { hits: 0, dmg: 0 }; trAdv: number | null = null; trMove = "";
+  dummy: "stand" | "block" | "crouch" | "jump" | "replay" | "cpu" = "stand"; /** C records what P1 does (up to ten seconds, relative to facing) and the dummy then plays it on a loop */ rec: Record<string, boolean>[] = []; recOn = false; recI = 0; trBest = 0; boxes = true; trainIdle = 0; trLast = { hits: 0, dmg: 0 }; trAdv: number | null = null; trMove = "";
   cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; fx?: number; vx?: number; fz?: number; last?: number; taps?: number; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
   props: Prop[] = []; edgeL = EDGE_L; edgeR = EDGE_R; entrLen = 0; domain: { owner: Fighter; t: number } | null = null; crack: { x: number; y: number; t: number } | null = null;
   /** a side, -1 none yet, -2 a draw */
@@ -1711,6 +1711,12 @@ export class Match {
     const [a, b] = this.fs;
     if (a.combo >= 2 || b.gotHit > 0) { this.trLast = { hits: Math.max(a.combo, b.gotHit), dmg: Math.round(Math.max(a.comboDmg, 0)) }; }
     if (a.move) this.trMove = a.move.name;
+    this.trBest = Math.max(this.trBest, this.trLast.dmg);
+    if (this.recOn) {
+      const h = a.inp.held, fw = a.face === 1 ? h.right : h.left, bk = a.face === 1 ? h.left : h.right;
+      this.rec.push({ fw, bk, up: h.up, down: h.down, punch: h.punch, kick: h.kick, blast: h.blast, special: h.special, ult: h.ult, form: h.form, dodge: h.dodge, tag: h.tag });
+      if (this.rec.length >= 600) { this.recOn = false; this.dummy = "replay"; this.recI = 0; }
+    }
     const busy = this.fs.some((f) => f.state === "hit" || f.state === "air" || f.state === "down" || f.move || f.comboT > 0);
     this.trainIdle = busy ? 0 : this.trainIdle + dt;
     if (this.trainIdle > 1.2) for (const f of this.fs) { f.hp = f.ghost = f.maxHp; f.ki = 100; f.guardM = 0; if (f.meter < 75) f.meter = 75; f.armor = 0; f.dot = null; }
@@ -1726,10 +1732,18 @@ export class Match {
 
   // ---------------------------------------------------------------- CPU ---------------------------------------------------
   /** Training keys: V cycles what the dummy does, N shows or hides the hit and hurt boxes. */
-  trainKey(k: "v" | "n") {
+  trainKey(k: "v" | "n" | "c" | "x") {
     if (!this.o.training) return;
     if (k === "n") { this.boxes = !this.boxes; return; }
-    const order = ["stand", "block", "crouch", "jump", "cpu"] as const; this.dummy = order[(order.indexOf(this.dummy) + 1) % order.length];
+    if (k === "x") { const [a, b] = this.fs; a.x = 100; b.x = 220; a.vx = b.vx = 0; a.face = 1; b.face = -1; for (const f of this.fs) { f.hp = f.ghost = f.maxHp; f.ki = 100; f.state = "idle"; f.t = 0; f.move = null; f.active = []; f.stun = 0; f.y = GROUND; } this.sfx("select"); this.popup(160, 60, "RESET", "#9fe8ff"); return; }
+    if (k === "c") {
+      // first press records, second stops and sets the dummy to play it back, third turns the dummy off
+      if (this.recOn) { this.recOn = false; this.dummy = this.rec.length ? "replay" : "stand"; this.recI = 0; this.sfx("charge"); }
+      else if (this.dummy === "replay") { this.dummy = "stand"; this.sfx("select"); }
+      else { this.rec = []; this.recOn = true; this.sfx("charge"); }
+      return;
+    }
+    const order = ["stand", "block", "crouch", "jump", "replay", "cpu"] as const; this.dummy = order[(order.indexOf(this.dummy) + 1) % order.length];
     this.sfx("select");
   }
   private think(f: Fighter, o: Fighter, dt: number) {
@@ -1741,6 +1755,12 @@ export class Match {
       if (this.dummy === "block" && o.state !== "ko") I.held[away] = true;
       else if (this.dummy === "crouch") I.held.down = true;
       else if (this.dummy === "jump" && f.free && f.grounded && Math.random() < .03) I.buf.up = BUFFER;
+      else if (this.dummy === "replay" && this.rec.length) {
+        // the recorded frame, turned to face this fighter's own way
+        const fr = this.rec[this.recI++ % this.rec.length], fwd = f.face === 1 ? "right" : "left", back = f.face === 1 ? "left" : "right";
+        const now: Record<string, boolean> = { [fwd]: fr.fw, [back]: fr.bk, up: fr.up, down: fr.down, punch: fr.punch, kick: fr.kick, blast: fr.blast, special: fr.special, ult: fr.ult, form: fr.form, dodge: fr.dodge, tag: fr.tag };
+        for (const a of Object.keys(now) as (keyof Inp["held"])[]) { const was = I.held[a]; I.held[a] = now[a]; I.edge[a] = now[a] && !was; if (I.edge[a]) I.buf[a] = BUFFER; }
+      }
       return;
     }
     const D = [
@@ -2126,8 +2146,10 @@ export class Match {
   /** Training: the dummy setting, the last combo, the move on screen with its frame data, and P1's held buttons. */
   private drawTraining(g: CanvasRenderingContext2D) {
     const a = this.fs[0], y0 = 60, I = a.inp.held;
-    g.fillStyle = "rgba(10,4,26,.7)"; g.fillRect(4, y0 - 2, 168, 34);
-    text(g, `TRAIN  V:${this.dummy.toUpperCase()}  N:BOXES ${this.boxes ? "ON" : "OFF"}`, 8, y0, "#ffd86b", 1, "#120a22");
+    g.fillStyle = "rgba(10,4,26,.7)"; g.fillRect(4, y0 - 2, 200, 44);
+    text(g, `TRAIN  V:${this.dummy.toUpperCase()}  N:BOXES ${this.boxes ? "ON" : "OFF"}  X:RESET`, 8, y0 + 30, "#c9b8ff", 1, "#120a22");
+    text(g, `C:${this.recOn ? `RECORDING ${(this.rec.length / 60).toFixed(1)}S` : this.dummy === "replay" ? "PLAYING  C STOPS" : "RECORD DUMMY"}  BEST ${this.trBest}`, 8, y0 + 20 + 20, this.recOn ? "#ff6f8a" : "#9fe8ff", 1, "#120a22");
+    text(g, "TRAIN", 8, y0, "#ffd86b", 1, "#120a22");
     const hits = a.move ? a.move.ev.filter((e) => e.k === "hit") : [], first = hits[0], last = hits[hits.length - 1];
     const fd = a.move && first ? `${a.move.name.toUpperCase().slice(0, 10)} ${Math.round(first.t * 60)}/${Math.round((a.move.dur - last.t) * 60)}/${Math.round(a.move.dur * 60)}F` : "STARTUP/RECOVERY/TOTAL";
     text(g, fd, 8, y0 + 10, "#9fe8ff", 1, "#120a22");

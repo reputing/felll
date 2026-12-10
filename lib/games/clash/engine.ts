@@ -33,7 +33,7 @@ class Clash {
     this.prev = performance.now(); this.raf = requestAnimationFrame(this.frame);
   }
   private unlock() { if (!this.unlocked) { this.unlocked = true; this.audio.unlock(); this.audio.playMusic(7); } }
-  private kd = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; if (this.match && this.training && !e.repeat) { if (e.code === "KeyV") this.match.trainKey("v"); else if (e.code === "KeyN") this.match.trainKey("n"); } this.unlock(); if (this.input.keydown(e)) e.preventDefault(); };
+  private kd = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; if (this.match && this.training && !e.repeat) { if (e.code === "KeyV") this.match.trainKey("v"); else if (e.code === "KeyN") this.match.trainKey("n"); else if (e.code === "KeyC") this.match.trainKey("c"); else if (e.code === "KeyX") this.match.trainKey("x"); } this.unlock(); if (this.input.keydown(e)) e.preventDefault(); };
   private ku = (e: KeyboardEvent) => this.input.keyup(e);
   private blur = () => { this.input.blur(); if (this.match && this.match.phase !== "done") this.paused = true; };
   private vis = () => { if (document.hidden) this.blur(); };
