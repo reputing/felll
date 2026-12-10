@@ -67,6 +67,8 @@ declare class FixedLengthStream extends TransformStream<Uint8Array, Uint8Array> 
 interface CloudflareEnv {
   /** R2 bucket holding every member's saved /yout downloads */
   YOUT_LIB?: R2Bucket;
+  /** Cupcake Clash knockout films, by form slug */
+  CLASH_FILMS?: R2Bucket;
   DB: D1Database;
   /** the kuro worker, for cupcake.gg/<handle> member pages (worker.ts) */
   KURO?: { fetch(request: Request): Promise<Response> };

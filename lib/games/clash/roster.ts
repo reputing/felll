@@ -32,7 +32,7 @@ export interface PackForm {
   g: { arch: Arch; element: string; build: string; hp: number; speed: number; power: number; quote: string; passive: { name: string; what: string }; blast: PackSlot; special_1: PackSlot; special_2: PackSlot; ult: PackSlot };
   /** animations: frame count, grid columns, per-frame ms; the ultimate also has its impact times */
   u: { n: number; c: number; ms: number[]; imp: number[]; rel: number };
-  /** a full-resolution anime film (f/<slug>/knockout.mp4, this many ms) that replaces the ultimate when it finishes someone */
+  /** a full-resolution anime film (streamed from /clash/film/<slug>.mp4, this many ms long) that replaces the ultimate when it finishes someone */
   ko?: number;
   e: { n: number; c: number; ms: number[]; w: number; h: number; a: [number, number] };
   h: { n: number; c: number; ms: number[]; t: string; a: string };

@@ -86,10 +86,10 @@ def main():
             save(eg, os.path.join(dst, "entr.png"))
             hg, hn, hc = grid(os.path.join(src, "home-scene.png"))
             save(hg, os.path.join(dst, "home.png"))
-            # a knockout film: played unpixelated, only when the ultimate is going to finish the opponent
+            # a knockout film: played unpixelated, only when the ultimate is going to finish the opponent. The mp4s themselves are not
+            # shipped with the site (330MB): they are in the clash-films R2 bucket, served at /clash/film/<slug>.mp4 by worker.ts.
             ko = 0
             if os.path.exists(os.path.join(src, "knockout.mp4")):
-                shutil.copyfile(os.path.join(src, "knockout.mp4"), os.path.join(dst, "knockout.mp4"))
                 ko = round(float(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", os.path.join(src, "knockout.mp4")]).decode().strip()) * 1000)
             ua, ea, ha = d["ultimate_animation"], d["entrance"], d["home_scene"]
             assert ua["frames"] == un and ea["frames"] == en and ha["frames"] == hn, slug

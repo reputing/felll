@@ -28,7 +28,9 @@
     }
   ],
   // The /yout library: finished YouTube downloads, kept per member (metadata is in the yout_library table).
-  "r2_buckets": [{ "binding": "YOUT_LIB", "bucket_name": "yout-library" }],
+  // Clash's anime knockout films (one mp4 per form, ~1MB each, 330MB in all: too big for the site's own files).
+  // Served by worker.ts at /clash/film/<slug>.mp4.
+  "r2_buckets": [{ "binding": "YOUT_LIB", "bucket_name": "yout-library" }, { "binding": "CLASH_FILMS", "bucket_name": "clash-films" }],
   // Keeps the Jikan cache warm so nobody waits on a cold MyAnimeList call.
   "triggers": { "crons": ["*/20 * * * *"] },
   // The global chat room (live WebSocket fan-out). See chat-room.ts + worker.ts.

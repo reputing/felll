@@ -662,7 +662,7 @@ export class Match {
     const sure = dmg >= o.hp && !(o.tr.deathForm && !o.deathUsed) && !(o.tr.revive && o.revives > 0);
     if (pk.ko && sure) {
       const fd = pk.ko / 1000;
-      this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: `/clash/f/${f.ch.slug}/knockout.mp4` };
+      this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: `/clash/film/${f.ch.slug}.mp4` };
       this.sfx("boom"); return;
     }
     this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg, imp, next: 0 };

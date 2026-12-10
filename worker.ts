@@ -54,6 +54,24 @@ function kuroMayHave(url: URL): boolean {
 export default {
   async fetch(request: Request, env: CloudflareEnv, ctx: { waitUntil(p: Promise<unknown>): void }) {
     const url = new URL(request.url);
+    // Clash knockout films live in R2. The browser asks for byte ranges to seek and start early, so honour them.
+    const film = /^\/clash\/film\/([a-z0-9]{1,80})\.mp4$/.exec(url.pathname);
+    if (film && env.CLASH_FILMS && (request.method === "GET" || request.method === "HEAD")) {
+      const rng = request.headers.get("Range")?.match(/^bytes=(\d*)-(\d*)$/);
+      const head = await env.CLASH_FILMS.head(`${film[1]}.mp4`);
+      if (!head) return new Response("no such film", { status: 404 });
+      const size = head.size, h = new Headers({ "content-type": "video/mp4", "accept-ranges": "bytes", "cache-control": "public, max-age=86400" });
+      let start = 0, end = size - 1, status = 200;
+      if (rng && (rng[1] || rng[2])) {
+        if (rng[1]) { start = +rng[1]; end = rng[2] ? Math.min(+rng[2], size - 1) : size - 1; } else { start = Math.max(0, size - +rng[2]); }
+        if (start > end || start >= size) return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}` } });
+        status = 206; h.set("content-range", `bytes ${start}-${end}/${size}`);
+      }
+      h.set("content-length", String(end - start + 1));
+      if (request.method === "HEAD") return new Response(null, { status, headers: h });
+      const obj = await env.CLASH_FILMS.get(`${film[1]}.mp4`, status === 206 ? { range: { offset: start, length: end - start + 1 } } : undefined);
+      return new Response(obj ? (obj as R2ObjectBody).body : null, { status, headers: h });
+    }
     if (url.pathname === "/api/chat/ws") {
       if (request.headers.get("Upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
       const user = await chatUser(request, env);

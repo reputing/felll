@@ -49,30 +49,33 @@ class Clash {
       },
     });
     this.audio.playMusic(getStage(stage).music);
-    // fetch a knockout film up front if anyone in this match has one, so it starts the instant it is earned
-    const ko = [...chars, ...(teams ?? []).flat()].find((c) => c.pack?.ko);
-    if (ko) this.filmEl().src = `/clash/f/${ko.slug}/knockout.mp4`;
+    // fetch each fighter's knockout film up front so it starts the instant it is earned
+    for (const c of [...chars, ...(teams ?? []).flat()]) if (c.pack?.ko) this.filmFor(`/clash/film/${c.slug}.mp4`);
   }
-  private filmEl() {
-    if (this.film) return this.film;
-    const v = this.film = document.createElement("video");
-    v.playsInline = true; v.preload = "auto"; v.hidden = true;
+  /** One video element per film, made on first need and kept (hidden) so a second ultimate is instant. */
+  private films = new Map<string, HTMLVideoElement>();
+  private filmFor(src: string) {
+    let v = this.films.get(src);
+    if (v) return v;
+    v = document.createElement("video");
+    v.playsInline = true; v.preload = "auto"; v.hidden = true; v.src = src;
     v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none;image-rendering:auto";
     // a film that cannot play is dropped and the pixel ultimate runs in its place
-    v.onerror = () => { const c = this.match?.cine; if (c?.film) c.film = undefined; };
-    this.canvas.parentElement?.appendChild(v);
+    v.onerror = () => { const c = this.match?.cine; if (c?.film === src) c.film = undefined; };
+    this.canvas.parentElement?.appendChild(v); this.films.set(src, v);
     return v;
   }
   /** Show, pause and hide the film with the fight, and hold the fight's clock to the film's so the knockout lands as it ends. */
   private syncFilm() {
     const c = this.match?.cine, src = c?.film;
+    // the ultimate's opening is the warning: start fetching this fighter's film now if it was not already
+    if (c && !src && c.kind === "cut" && c.f.ch.pack?.ko) this.filmFor(`/clash/film/${c.f.ch.slug}.mp4`);
     if (!c || !src) {
       if (this.film && !this.film.hidden) { this.film.pause(); this.film.hidden = true; if (this.match) this.audio.playMusic(getStage(this.match.o.stage).music); }
       return;
     }
-    const v = this.filmEl();
+    const v = this.film = this.filmFor(src);
     if (v.hidden) {
-      if (!v.src.endsWith(src)) v.src = src;
       v.hidden = false; v.currentTime = 0; v.muted = false; v.volume = Math.min(1, this.settings.master / 10); this.filmAt = performance.now();
       this.audio.stopMusic();
       v.play().catch(() => { v.muted = true; v.play().catch(() => { c.film = undefined; }); });
@@ -130,7 +133,7 @@ class Clash {
     const s = "ESC TO RESUME"; text(g, s, 160 - textW(s) / 2, 160, "#8a78b8", 1, "#120a22");
   }
   destroy() {
-    this.dead = true; cancelAnimationFrame(this.raf); this.film?.pause(); this.film?.remove();
+    this.dead = true; cancelAnimationFrame(this.raf); for (const v of this.films.values()) { v.pause(); v.remove(); }
     window.removeEventListener("keydown", this.kd); window.removeEventListener("keyup", this.ku); window.removeEventListener("blur", this.blur);
     document.removeEventListener("visibilitychange", this.vis); this.canvas.removeEventListener("pointerdown", this.pd);
     this.audio.stopMusic(); void this.audio.ctx?.close();
