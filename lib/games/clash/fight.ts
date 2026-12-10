@@ -190,6 +190,8 @@ export class Match {
       f.stun = 0; f.inv = 0; f.flash = 0; f.dashT = 0; f.gotHit = 0; f.combo = 0; f.comboT = 0; f.parryT = 0; f.parryCd = 0; f.aura = 0; f.glow = 0;
       f.jumps = 0; f.airDash = true; f.stall = 4; f.chainP = f.chainK = 0; f.juggle = 0; f.bounced = f.wallBounced = f.slam = f.falling = false; f.comboDmg = 0; f.tagCd = f.assistCd = 0;
       f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null; f.chase = false;
+      // every round starts from the base fighter: forms (Gear 5), death forms, revives (return by death) and the form gauge do not carry over
+      if (f.ch !== f.base) f.setChar(f.base); f.formTier = 0; f.formG = 0; f.deathUsed = false; f.revives = f.tr.revive?.[0] ?? 0; f.layer = f.tr.bars;
       f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
     }
     this.rule = ""; this.ruleT = 0; this.dark = 0;
