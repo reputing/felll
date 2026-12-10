@@ -131,7 +131,7 @@ KITS = {
         slot("Darling Lunge", 32, .85, [{"type": "warp", "t": .1, "side": "front", "dist": 24}, hit(.25, 6, 34, 1, .25, .04), hit(.37, 6, 34, 1, .25, .04), hit(.5, 12, 38, 5, .4, .06, True)]),
         ult("Strelizia Rush", 46, "fist")), [900, 1400, 1900, 2500, 3000, 3600], 184, ),
 }
-ORDER = ["monika", "homura", "bocchi", "mai", "osaka", "kaguya", "komi", "miku", "twob", "zerotwo"]
+ORDER = ["homura", "bocchi", "mai", "osaka", "kaguya", "komi", "miku", "twob"]  # monika and zerotwo wait for real sheets (their review art is a copy of 2B)
 NAMES = {"monika": "Monika", "homura": "Homura", "bocchi": "Bocchi", "mai": "Mai", "osaka": "Osaka", "kaguya": "Kaguya", "komi": "Komi", "miku": "Miku", "twob": "2B", "zerotwo": "Zero Two"}
 
 
