@@ -77,7 +77,7 @@ class Fighter {
   /** gimmick state (gimTick / gimE / gimFire): a deleted move, scrambled inputs, held bullets, a save point, anxiety, the box, invisibility,
    *  harmless hits left, the first-attacker mark, the pod timer, E locked, the mech */
   lockName: string | null = null; lockT = 0; lastMove = ""; scr: { t: number; map: string[] } | null = null; holdT = 0; saved: { x: number; hp: number } | null = null; rewound = false; eCd = 0;
-  luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
+  blitzCd = 0; luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
   guardM = 0; techT = 0; exT = 0; linkT = 0; rcT = 0; guardAt = -9; lastEnd = -9; wakeD = 0;
   /** the form gauge: fills with time and with damage dealt and taken; full, the form key goes to the next form (each one fills slower) */
   formG = 0; formTier = 0; nx: Char | null = null;
@@ -189,7 +189,7 @@ export class Match {
       f.stun = 0; f.inv = 0; f.flash = 0; f.dashT = 0; f.gotHit = 0; f.combo = 0; f.comboT = 0; f.parryT = 0; f.parryCd = 0; f.aura = 0; f.glow = 0;
       f.jumps = 0; f.airDash = true; f.stall = 4; f.chainP = f.chainK = 0; f.juggle = 0; f.bounced = f.wallBounced = f.slam = f.falling = false; f.comboDmg = 0; f.tagCd = f.assistCd = 0;
       f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null; f.chase = false;
-      f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
+      f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
     }
     this.rule = ""; this.ruleT = 0; this.dark = 0;
     // the arena is rebuilt every round; the first round opens with both fighters' entrances
@@ -542,6 +542,14 @@ export class Match {
   private tryAttack(f: Fighter, o: Fighter, cancel: boolean): boolean {
     const I = f.inp, cur = cancel && f.move ? this.rung(f.move) : -1, up = (r: number) => cur < 0 || r > cur || (r === 0 && cur === 0);
     if (I.buf.punch > 0 && I.buf.kick > 0 && !cancel && f.grounded && Math.abs(o.x - f.x) < 34 && f.state !== "dash") { I.buf.punch = I.buf.kick = 0; return this.start(f, throwMove, 0); }
+    // PERCEPTION BLITZ: kick the instant a dash starts and a huge lunging kick comes out. Once every 30 seconds.
+    if (I.buf.kick > 0 && f.state === "dash" && f.t < .2 && f.grounded && this.phase === "fight") {
+      if (f.blitzCd <= 0) {
+        I.buf.kick = 0; f.blitzCd = this.o.training ? 4 : 30; const ok = this.start(f, NORMALS.blitz, 0);
+        if (ok) { this.popup(f.x, f.y - 70, "PERCEPTION BLITZ", "#9fe8ff"); this.ring(f.x, f.y - 26, "#9fe8ff", 40); this.ghost(f); this.sfx("charge"); this.flashA = Math.max(this.flashA, .25); this.flashC = "180,235,255"; f.glow = .4; }
+        return ok;
+      }
+    }
     if (I.buf.ult > 0) { I.buf.ult = 0; if (f.meter >= 100 && f.grounded && f.state !== "ult") { this.startUlt(f); return true; } }
     if (I.buf.special > 0) {
       // special 1, or special 2 with DOWN or BACK held. Some second specials work in the air.
@@ -659,7 +667,7 @@ export class Match {
   }
   /** Timers every fighter has: a deleted move, the first-attacker mark, an E lock, the cooldown on their E, a held-bullet window. */
   private gimDecay(f: Fighter, dt: number) {
-    f.lockT = Math.max(0, f.lockT - dt); f.loveT = Math.max(0, f.loveT - dt); f.noE = Math.max(0, f.noE - dt); f.eCd = Math.max(0, f.eCd - dt); f.holdT = Math.max(0, f.holdT - dt);
+    f.blitzCd = Math.max(0, f.blitzCd - dt); f.lockT = Math.max(0, f.lockT - dt); f.loveT = Math.max(0, f.loveT - dt); f.noE = Math.max(0, f.noE - dt); f.eCd = Math.max(0, f.eCd - dt); f.holdT = Math.max(0, f.holdT - dt);
     if (f.mechT > 0) { f.mechT -= dt; f.armor = 99; f.armorT = .3; if (f.mechT <= 0) { f.armor = 0; f.armorT = 0; this.popup(f.x, f.y - 66, "MECH OFF", "#ff9f5c"); } }
   }
   private gimTick(f: Fighter, o: Fighter, dt: number) {
@@ -2257,6 +2265,8 @@ export class Match {
       if (f.pl === 2) { this.drawHud3(g, f); continue; }
       const right = f.pl === 1, frac = f.hp / f.maxHp, ghost = f.ghost / f.maxHp;
       const bx = right ? 182 : 34, bw = 104;
+      // Perception Blitz cooldown: a short bar that fills over 30s, bright when it is ready
+      { const k = 1 - f.blitzCd / (this.o.training ? 4 : 30), bxx = right ? bx + bw - 24 : bx; g.fillStyle = "#120a22"; g.fillRect(bxx, 51, 25, 3); g.fillStyle = k >= 1 ? "#9fe8ff" : "#4a5a7a"; g.fillRect(bxx + 1, 52, Math.round(23 * Math.min(1, k)), 1); }
       // portrait
       const px = right ? 289 : 3;
       g.fillStyle = "#120a22"; g.fillRect(px - 1, 2, 30, 30); g.fillStyle = f.pl === 0 ? "#ff6fae" : "#6fd6ff"; g.fillRect(px, 3, 28, 28);

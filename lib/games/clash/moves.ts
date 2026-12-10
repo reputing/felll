@@ -55,6 +55,8 @@ export const NORMALS: Record<string, Move> = {
   airk: { name: "air kick", state: "kick", dur: .36, cost: 0, ev: [H({ t: .1, range: 32, dmg: 5.2, kb: 45, stun: .36, hs: 3 })] },
   dive: { name: "dive kick", state: "kick", dur: .7, cost: 0, ev: [H({ t: .06, range: 26, dmg: 7, kb: 40, stun: .5, hs: 5, heavy: true, slam: true })] },
   spike: { name: "spike", state: "punch", dur: .7, cost: 0, ev: [H({ t: .05, range: 24, dmg: 6.5, kb: 30, stun: .5, hs: 5, heavy: true, slam: true })] },
+  /** Perception Blitz: kick the instant a dash starts. Every normal hits for a few points; this one hits for a third of a health bar. */
+  blitz: { name: "perception blitz", state: "kick", dur: .55, cost: 0, ev: [{ t: .0, k: "dash", v: 520, d: .12 }, H({ t: .09, range: 38, dmg: 24, kb: 330, stun: .8, hs: 12, heavy: true, launch: 235, noScale: true } as never)] },
   tagin: { name: "tag assault", state: "kick", dur: .5, cost: 0, ev: [{ t: .02, k: "dash", v: 300, d: .22 }, H({ t: .06, range: 34, dmg: 7, kb: 120, stun: .4, hs: 5, heavy: true, launch: 150 })] },
 };
 

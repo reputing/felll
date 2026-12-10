@@ -65,7 +65,13 @@ export class Screens {
     if (s === "result") this.resSel = 0;
     this.c.input.soloMode = false;
   }
-  startSelect(solo: boolean, tag = false, three = false) { this.solo = solo; this.tag = tag; this.three = three; this.c.input.soloMode = solo; this.go("select"); this.c.input.soloMode = solo; }
+  /** Versus on one keyboard opens with a ban phase: each player bans five characters, and nobody can pick them. */
+  banPhase = false; bans: number[][] = [[], [], []]; private banDone = [false, false];
+  isBanned(ci: number) { return this.bans[0].includes(ci) || this.bans[1].includes(ci); }
+  startSelect(solo: boolean, tag = false, three = false, ban = false) {
+    this.solo = solo; this.tag = tag; this.three = three; this.c.input.soloMode = solo; this.go("select"); this.c.input.soloMode = solo;
+    this.bans = [[], [], []]; this.banDone = [false, false]; this.banPhase = ban && !solo && !tag && !three;
+  }
   private sfx = (n: Parameters<Audio8["sfx"]>[0]) => this.c.audio.sfx(n);
 
   // --------------------------------------------------------------- update ----------------------------------------------------
@@ -84,7 +90,7 @@ export class Screens {
         if (nav.back) { this.sfx("back"); this.go("title"); }
         if (nav.ok) {
           this.sfx("select"); this.c.setTraining?.(this.menuSel === 6);
-          if (this.menuSel === 0) this.startSelect(false);
+          if (this.menuSel === 0) this.startSelect(false, false, false, true);
           else if (this.menuSel === 1) this.startSelect(true);
           else if (this.menuSel === 2) this.startSelect(false, true);
           else if (this.menuSel === 3) this.startSelect(true, true);
@@ -188,18 +194,38 @@ export class Screens {
     for (let p = 0; p < this.np; p++) {
       if (this.solo && p >= 1) break;
       const e = inp[p].edge, wasReady = S.ready[p];
+      if (this.banPhase) {
+        if (p > 1) continue;
+        const B = this.bans[p];
+        if (!this.banDone[p]) {
+          if (e.left) this.move(p, -1, 0); if (e.right) this.move(p, 1, 0); if (e.up) this.move(p, 0, -1); if (e.down) this.move(p, 0, 1);
+          if (e.blast) { S.cur[p] = Math.floor(Math.random() * this.chars.length); S.focus = p; this.sfx("select"); }
+          if (e.punch) {
+            if (this.isBanned(S.cur[p])) this.sfx("back");
+            else { B.push(S.cur[p]); this.sfx("charge"); if (B.length >= 5) this.banDone[p] = true; }
+          }
+        } else if (e.kick) { B.pop(); this.banDone[p] = false; this.sfx("back"); }
+        if (!this.banDone[p] && e.kick && B.length) { B.pop(); this.sfx("back"); }
+        continue;
+      }
       if (!S.ready[p]) {
         if (e.left) this.move(p, -1, 0); if (e.right) this.move(p, 1, 0); if (e.up) this.move(p, 0, -1); if (e.down) this.move(p, 0, 1);
-        if (e.blast) { S.cur[p] = Math.floor(Math.random() * this.chars.length); S.form[p] = Math.floor(Math.random() * this.chars[S.cur[p]].forms.length); S.focus = p; this.sfx("select"); }
+        if (e.blast) { let ci = Math.floor(Math.random() * this.chars.length), n = 0; while (this.isBanned(ci) && n++ < 50) ci = Math.floor(Math.random() * this.chars.length); S.cur[p] = ci; S.form[p] = Math.floor(Math.random() * this.chars[S.cur[p]].forms.length); S.focus = p; this.sfx("select"); }
         if (e.special && this.chars[S.cur[p]].forms.length > 1) { S.form[p] = (S.form[p] + 1) % this.chars[S.cur[p]].forms.length; this.sfx("charge"); }
         const f = this.formOf(p);
         if (e.punch && S.picks[p].includes(f)) this.sfx("back");
+        else if (e.punch && this.isBanned(S.cur[p])) this.sfx("back");
         else if (e.punch) { S.picks[p].push(f); this.sfx(S.picks[p].length >= need ? "fight" : "select"); if (S.picks[p].length >= need) S.ready[p] = true; }
       } else if (e.kick) { S.ready[p] = false; S.picks[p].pop(); this.sfx("back"); }
       if (!wasReady && e.kick) {
         if (S.picks[p].length > 0) { S.picks[p].pop(); this.sfx("back"); }
         else if (!S.ready.some((r, i) => r && i !== p && i < this.np)) { this.sfx("back"); this.go("menu"); return; }
       }
+    }
+    if (this.banPhase && this.banDone[0] && this.banDone[1]) {
+      this.banPhase = false; this.sfx("fight");
+      // both cursors start on a character that is still allowed
+      for (let p = 0; p < 2; p++) { let i = S.cur[p], n = 0; while (this.isBanned(i) && n++ < this.chars.length) i = (i + 1) % this.chars.length; S.cur[p] = i; }
     }
     if (nav.pause) { this.sfx("back"); this.go("menu"); return; }
     // in a one-player game the CPU picks its fighter(s) with a little roulette once you lock yours in
@@ -420,7 +446,7 @@ export class Screens {
   private drawSelect(g: CanvasRenderingContext2D) {
     const S = this.sel, C = Screens.COLS, CELL = Screens.CELL, L = CELL - 1, X0 = Screens.X0, Y0 = Screens.Y0, VH = Screens.VIS * CELL;
     const rows = Math.ceil(this.chars.length / C), at = (i: number) => ({ x: X0 + (i % C) * CELL, y: Math.round(Y0 + (Math.floor(i / C) - S.scroll) * CELL) });
-    this.backdrop(g, .62); textC(g, this.tag ? "PICK YOUR TEAM OF TWO" : "SELECT FIGHTER", 160, 2, "#fff", 1, "#7a2a6a");
+    this.backdrop(g, .62); textC(g, this.banPhase ? "BAN PHASE  5 EACH" : this.tag ? "PICK YOUR TEAM OF TWO" : "SELECT FIGHTER", 160, 2, "#fff", 1, "#7a2a6a");
     // the series each cursor is on, so you know where a face is from
     const src0 = shortSrc(this.chars[S.cur[0]].src), src1 = this.solo && !S.ready[0] ? "" : shortSrc(this.chars[S.cur[1]].src);
     text(g, src0, X0, 11, PINK, 1, INK); text(g, src1, X0 + C * CELL - 1 - textW(src1), 11, SKY, 1, INK);
@@ -434,8 +460,10 @@ export class Screens {
       if (!drawIcon(g, shown, x, y)) g.drawImage(portrait(ch), 2, 0, L, L, x, y, L, L);
       if (c.forms.length > 1) { g.fillStyle = GOLD; g.fillRect(x + L - 4, y, 4, 1); g.fillRect(x + L - 3, y + 1, 3, 1); g.fillRect(x + L - 2, y + 2, 2, 1); g.fillRect(x + L - 1, y + 3, 1, 1); } // has transformations
     });
-    // characters already locked in as a team's first pick keep a coloured tint
+    // banned characters: dimmed with a cross in the colour of whoever banned them
     const PC = [PINK, SKY, MINT];
+    for (let p = 0; p < 2; p++) for (const ci of this.bans[p]) { const { x, y } = at(ci); g.fillStyle = "rgba(10,4,20,.72)"; g.fillRect(x, y, L, L); g.fillStyle = PC[p]; for (let k = 0; k < L; k += 1) { g.fillRect(x + k, y + k, 1, 1); g.fillRect(x + L - 1 - k, y + k, 1, 1); } }
+    // characters already locked in as a team's first pick keep a coloured tint
     for (let p = 0; p < this.np; p++) for (const f of S.picks[p]) { const { x, y } = at(this.roster[f].charIdx ?? f); g.fillStyle = PC[p]; g.globalAlpha = .45; g.fillRect(x, y, L, L); g.globalAlpha = 1; }
     for (let p = 0; p < this.np; p++) {
       const { x, y } = at(S.cur[p]), col = PC[p], blink = Math.floor(this.t * 6) % 2 === 0 || S.ready[p];
@@ -463,8 +491,9 @@ export class Screens {
       // no room for a third side panel: player 3's pick reads on one line under the grid
       const ch = this.roster[this.formOf(2)], who = this.solo ? "CPU" : "P3", line = `${who} ${ch.name.toUpperCase()}${S.ready[2] ? "  READY" : ""}`.slice(0, 30);
       if (!this.solo || S.ready[0]) textC(g, line, 160, 157, MINT, 1, INK);
-    } else textC(g, "SPECIAL FORM  THEN PICK A STAGE", 160, 157, "#8a78b8", 1, INK);
-    textC(g, "PUNCH OK  KICK BACK  BLAST RND", 160, 166, "#8a78b8", 1, INK);
+    } else if (this.banPhase) textC(g, `P1 BANS ${this.bans[0].length}/5   P2 BANS ${this.bans[1].length}/5`, 160, 148, GOLD, 1, INK);
+    else textC(g, "SPECIAL FORM  THEN PICK A STAGE", 160, 157, "#8a78b8", 1, INK);
+    textC(g, this.banPhase ? "PUNCH BAN  KICK UNDO  BLAST RND" : "PUNCH OK  KICK BACK  BLAST RND", 160, 166, "#8a78b8", 1, INK);
     if (S.ready.slice(0, this.np).every(Boolean)) { const s = "GET READY!"; g.fillStyle = "rgba(18,8,40,.7)"; g.fillRect(0, 76, SW, 28); textC(g, s, 160, 83, GOLD, 2, "#7a2a6a"); }
   }
   private drawSide(g: CanvasRenderingContext2D, p: 0 | 1, x0: number) {
