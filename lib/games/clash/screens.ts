@@ -8,7 +8,7 @@ import type { Input } from "./input";
 import type { Audio8 } from "./audio";
 
 export type Screen = "title" | "menu" | "how" | "settings" | "rebind" | "select" | "result";
-export interface Ctx { input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]): void; fullscreen(): void }
+export interface Ctx { /** the next match is a practice room */ setTraining?(on: boolean): void; input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]): void; fullscreen(): void }
 export interface MatchResult { winner: number; chars: Char[]; cpu: boolean[]; stage: number; rounds: number[]; teams?: Char[][]; star?: Char }
 
 const PINK = "#ff6fae", MINT = "#7fe8c8", GOLD = "#ffd86b", SKY = "#6fd6ff", INK = "#120a22", PLUM = "#2a1b4a", LILAC = "#c9b8ff";
@@ -77,25 +77,26 @@ export class Screens {
     switch (this.scr) {
       case "title": if (nav.any || nav.ok) { this.sfx("fight"); this.go("menu"); } break;
       case "menu": {
-        const items = 8;
+        const items = 9;
         if (nav.up) { this.menuSel = (this.menuSel + items - 1) % items; this.sfx("select"); }
         if (nav.down) { this.menuSel = (this.menuSel + 1) % items; this.sfx("select"); }
         if (nav.back) { this.sfx("back"); this.go("title"); }
         if (nav.ok) {
-          this.sfx("select");
+          this.sfx("select"); this.c.setTraining?.(this.menuSel === 6);
           if (this.menuSel === 0) this.startSelect(false);
           else if (this.menuSel === 1) this.startSelect(true);
           else if (this.menuSel === 2) this.startSelect(false, true);
           else if (this.menuSel === 3) this.startSelect(true, true);
           else if (this.menuSel === 4) this.startSelect(false, false, true);
           else if (this.menuSel === 5) this.startSelect(true, false, true);
-          else if (this.menuSel === 6) { this.setSel = 0; this.go("settings"); }
+          else if (this.menuSel === 6) this.startSelect(true);
+          else if (this.menuSel === 7) { this.setSel = 0; this.go("settings"); }
           else { this.howPage = 0; this.go("how"); }
         }
         break;
       }
       case "how":
-        if (nav.left) { this.howPage = (this.howPage + 4) % 5; this.sfx("select"); } if (nav.right) { this.howPage = (this.howPage + 1) % 5; this.sfx("select"); }
+        if (nav.left) { this.howPage = (this.howPage + 5) % 6; this.sfx("select"); } if (nav.right) { this.howPage = (this.howPage + 1) % 6; this.sfx("select"); }
         if (nav.back || nav.ok || nav.pause) { this.sfx("back"); this.go("menu"); }
         break;
       case "settings": this.updSettings(); break;
@@ -296,7 +297,7 @@ export class Screens {
       }
       case "menu": {
         this.backdrop(g, .5); this.logo(g, 10, false);
-        this.menuList(g, ["VERSUS  2P", "VS CPU  1P", "TAG TEAM  2P", "TAG VS CPU  1P", "1V1V1  3P", "1V1V1 VS 2 CPU", "SETTINGS", "HOW TO PLAY"], this.menuSel, 46, 13);
+        this.menuList(g, ["VERSUS  2P", "VS CPU  1P", "TAG TEAM  2P", "TAG VS CPU  1P", "1V1V1  3P", "1V1V1 VS 2 CPU", "TRAINING  1P", "SETTINGS", "HOW TO PLAY"], this.menuSel, 46, 13);
         textC(g, "$ MADE BY JAH $", 160, 168, GOLD, 1, INK);
         break;
       }
@@ -324,8 +325,11 @@ export class Screens {
       [["WALL BOUNCE", "SLAM THEM INTO THE WALL AT SPEED FOR BONUS DAMAGE."], ["RING OUT", "CLIFF AND LAVA STAGES: KNOCK THEM OFF FOR BIG DAMAGE."],
         ["HAZARDS", "STORMS, GEYSERS, ROCKS AND METEORS HIT BOTH OF YOU."], ["BREAKABLES", "PROPS SMASH. AN ULTIMATE CAN BREAK A CLIFF EDGE OFF."],
         ["TRANSFORM", "GOLD BAR UNDER YOUR FACE FULL: FORM KEY. NEW MOVES."], ["TAG TEAM", "PICK TWO. THE TAG KEY SWAPS IN YOUR PARTNER WITH A KICK."]],
+      [["ROMAN CANCEL", "ULT KEY, HALF A BAR: DROP ANY MOVE AT ONCE."], ["EX SPECIAL", "BLAST + SPECIAL, 25 METER: HARDER, ARMORED."],
+        ["CANCEL LADDER", "NORMAL, BLAST, SPECIAL, ULT. NEVER BACK DOWN."], ["COUNTER / PUNISH", "HIT MID-SWING OR IN RECOVERY FOR BONUS DAMAGE."],
+        ["GUARD METER", "BLOCKING FILLS IT. FULL = GUARD CRUSH. LATE GUARD = INSTANT BLOCK."], ["WAKEUP / TECH", "DOWN: TAP A WAY TO ROLL. PUNCH+KICK TECHS A THROW."]],
     ];
-    if (this.howPage < 4) {
+    if (this.howPage < 5) {
       let y = 30;
       for (const [h, d] of pages[this.howPage]) { text(g, h, 18, y, GOLD, 1, INK); const w = wrap(d, 31, 2); w.forEach((l, i) => text(g, l, 100, y + i * 8, "#fff", 1, INK)); y += 8 * Math.max(1, w.length) + 5; }
     } else {
@@ -336,7 +340,7 @@ export class Screens {
       }
       textC(g, "CHANGE THESE IN SETTINGS. CONTROLLERS WORK TOO.", 160, 154, MINT, 1, INK);
     }
-    textC(g, `< PAGE ${this.howPage + 1} / 5 >   ANY KEY: BACK`, 160, 170, "#fff", 1, INK);
+    textC(g, `< PAGE ${this.howPage + 1} / 6 >   ANY KEY: BACK`, 160, 170, "#fff", 1, INK);
   }
   private drawSettings(g: CanvasRenderingContext2D) {
     this.backdrop(g, .6); textC(g, "SETTINGS", 160, 4, "#fff", 1, "#7a2a6a");

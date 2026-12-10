@@ -14,7 +14,7 @@ import type { Audio8 } from "./audio";
 
 const G = 900, WALL_L = 14, WALL_R = 306, EDGE_L = 34, EDGE_R = 286;
 /** movement speeds in px/s (times the fighter's speed stat), and how many air hits a juggle takes before it ends in a knockdown */
-const WALK = 88, RUN = 210, DASH = 310, BACKDASH = 250, JUGGLE_MAX = 14;
+const WALK = 88, RUN = 210, DASH = 310, BACKDASH = 250, JUGGLE_MAX = 12;
 /** combo ranks: the hit count each starts at, its name and colour ("" = rainbow) */
 const RANKS: [number, string, string][] = [[3, "NICE", "#c9ffd8"], [6, "GREAT", "#c9ffd8"], [10, "AWESOME", "#fff3a0"], [15, "INSANE", "#ff9f5c"], [20, "CRAZY", "#ff6f8a"], [30, "GODLIKE", ""], [40, "LEGENDARY", ""], [50, "UNREAL", ""]];
 /** Share of the super meter a fighter keeps from each gain, and how much faster than its source art an ultimate plays. */
@@ -66,6 +66,9 @@ class Fighter {
   chase = false;
   /** a perfect guard pressed while being comboed (the burst window), and how many times they have been hit while down this combo */
   burstT = 0; otg = 0;
+  /** guard meter (blocking fills it, a full one is a guard crush), the throw-tech window, EX and link damage timers, the Roman cancel glow,
+   *  when a guard was last pressed and a move last ended, and how long a knockdown has been held */
+  guardM = 0; techT = 0; exT = 0; linkT = 0; rcT = 0; guardAt = -9; lastEnd = -9; wakeD = 0;
   /** the form gauge: fills with time and with damage dealt and taken; full, the form key goes to the next form (each one fills slower) */
   formG = 0; formTier = 0; nx: Char | null = null;
   ai: AI | null = null; inp: Inp = newInp();
@@ -111,7 +114,7 @@ interface Part { x: number; y: number; vx: number; vy: number; life: number; max
 interface Fx { kind: "slash" | "ring" | "star" | "text" | "spr"; x: number; y: number; t: number; max: number; a: number; c: string; r?: number; s?: string; row?: number; big?: boolean; flip?: boolean }
 interface Ghost { img: HTMLCanvasElement; x: number; y: number; face: number; t: number; max: number }
 
-export interface MatchOpts { /** whether a knockout film is loaded enough to play at once */ filmReady?: (src: string) => boolean; chars: Char[]; /** tag team: two fighters per side, the first one starts. Three sides is the 1v1v1 free-for-all. */ teams?: Char[][]; cpu: boolean[]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: number) => void }
+export interface MatchOpts { /** practice room: no timer or knockouts, a dummy that does what you set, frame data and hitboxes */ training?: boolean; /** whether a knockout film is loaded enough to play at once */ filmReady?: (src: string) => boolean; chars: Char[]; /** tag team: two fighters per side, the first one starts. Three sides is the 1v1v1 free-for-all. */ teams?: Char[][]; cpu: boolean[]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: number) => void }
 
 export class Match {
   fs: Fighter[]; bench: (Fighter | null)[] = []; team: Fighter[][]; pendingTag: number[] = [];
@@ -120,6 +123,8 @@ export class Match {
   timer: number; clock = 0; hitstop = 0; slow = 1; slowT = 0; shake = 0; flashA = 0; flashC = "255,255,255";
   fx: StageFx = STAGE_FX[0]; clash: { a: Fighter; b: Fighter; t: number; bar: number; dur: number; seed: number } | null = null; clashCd = 0; envT = 5;
   /** an ultimate on screen: "cut" is the cut-in flash before it (or the old drawn cutscene), "anim" the animated ultimate itself */
+  /** training mode: dummy behaviour, hitboxes on or off, the last combo, and the last block's frame advantage */
+  dummy: "stand" | "block" | "crouch" | "jump" | "cpu" = "stand"; boxes = true; trainIdle = 0; trLast = { hits: 0, dmg: 0 }; trAdv: number | null = null; trMove = "";
   cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; fx?: number; vx?: number; fz?: number; last?: number; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
   props: Prop[] = []; edgeL = EDGE_L; edgeR = EDGE_R; entrLen = 0; domain: { owner: Fighter; t: number } | null = null; crack: { x: number; y: number; t: number } | null = null;
   /** a side, -1 none yet, -2 a draw */
@@ -222,9 +227,10 @@ export class Match {
       f.layer = layer;
     }
     this.ambient(sdt);
+    if (this.o.training) this.trainTick(dt);
     this.fs.forEach((f, i) => { const d = f.meter - m0[i]; if (d > 0) f.meter = Math.min(100, m0[i] + d * this.ultBuild(f)); });
 
-    if (this.phase === "fight" && this.st.time > 0) {
+    if (this.phase === "fight" && this.st.time > 0 && !this.o.training) {
       this.timer -= dt;
       if (this.timer <= 0) { this.timer = 0; this.timeUp(); }
     }
@@ -276,6 +282,15 @@ export class Match {
     if (f.free && f.gotHit >= 5) this.comboEnd(o, f);
     if (f.free) { f.otg = 0; f.gotHit = 0; f.juggle = 0; f.bounced = false; f.wallBounced = false; f.slam = false; f.ki = Math.min(100, f.ki + 7 * dt); }
     if (ctrl || f.move) f.meter = Math.min(100, f.meter + .8 * dt);
+    f.techT = Math.max(0, f.techT - dt); f.exT = Math.max(0, f.exT - dt); f.linkT = Math.max(0, f.linkT - dt); f.rcT = Math.max(0, f.rcT - dt);
+    if (f.state !== "block" && f.state !== "back" && f.guardM > 0) f.guardM = Math.max(0, f.guardM - 16 * dt);
+    // press punch and kick together just as a throw lands and it is teched
+    if (f.inp.buf.punch > 0 && f.inp.buf.kick > 0 && f.state !== "hit" && f.state !== "air" && f.state !== "down") f.techT = .2;
+    // tension: closing the distance charges the super bar, backing away for long bleeds it, so running away stops being free
+    if (ctrl && this.phase === "fight" && f.grounded && !f.move && o.state !== "ko") {
+      if ((f.state === "run" || f.state === "walk") && f.vx * f.face > 20) f.meter = Math.min(100, f.meter + 2.2 * dt);
+      else if (f.state === "back" && f.vx * f.face < -20) f.meter = Math.max(0, f.meter - .9 * dt);
+    }
     if (f.grounded && f.state !== "ko") { f.jumps = 0; f.airDash = true; f.stall = 4; }
     const toward = f.face === 1 ? "right" : "left";
     switch (f.state) {
@@ -309,7 +324,17 @@ export class Match {
         if (ctrl && f.hp > 0 && f.gotHit >= 2 && f.parryCd <= 0 && (f.inp.edge.down || f.inp.edge[o.x >= f.x ? "left" : "right"])) { f.burstT = .12; f.parryCd = .6; }
         if (f.state === "hit") { f.stun -= dt; if (f.stun <= 0) { f.state = f.grounded ? "idle" : "jump"; f.t = 0; } }
         break;
-      case "down": if (f.t > .55) { f.state = "idle"; f.t = 0; f.inv = Math.max(f.inv, .25); } break;
+      case "down": {
+        // wakeup options: tap a direction to tech roll that way, tap up for a quick get-up, hold down to lie still and delay it
+        const I = f.inp; f.wakeD += dt;
+        if (ctrl && f.t > .18 && f.t < .5) {
+          if (I.edge.left || I.edge.right) { const d = I.edge.right ? 1 : -1; f.state = "idle"; f.t = 0; f.inv = Math.max(f.inv, .32); f.vx = d * 190; this.ghost(f); this.popup(f.x, f.y - 62, "TECH ROLL", "#aef4ff"); break; }
+          if (I.buf.up > 0) { I.buf.up = 0; f.state = "idle"; f.t = 0; f.inv = Math.max(f.inv, .22); this.popup(f.x, f.y - 62, "QUICK UP", "#aef4ff"); break; }
+        }
+        if (ctrl && I.held.down && f.t > .5 && f.wakeD < .55 + .45) { f.t = .5; break; }
+        if (f.t > .55) { f.state = "idle"; f.t = 0; f.inv = Math.max(f.inv, .25); f.wakeD = 0; }
+        break;
+      }
       default: break;
     }
     this.physics(f, o, dt);
@@ -322,6 +347,7 @@ export class Match {
     const I = f.inp, toward = f.face === 1 ? "right" : "left", away = f.face === 1 ? "left" : "right";
     if (f.grounded) f.face = o.x >= f.x ? 1 : -1;
     // parry: guard the instant before the hit lands
+    if (f.grounded && (I.edge.down || I.edge[away])) f.guardAt = this.clock;
     if (f.grounded && (I.edge.down || I.edge[away]) && f.parryCd <= 0) { f.parryT = .13; f.parryCd = .5; }
     if (f.aimT > 0) { f.vx = 0; if (f.grounded) f.state = "idle"; return; } // planted while the laser is on
     if (I.buf.tag > 0 && this.tag(f, o)) return;
@@ -479,21 +505,29 @@ export class Match {
     if (kind === "p") f.chainP = (i + 1) % seq.length; else f.chainK = (i + 1) % seq.length;
     return N[seq[i]];
   }
+  /** Cancel hierarchy: a connected move can cancel up the ladder (normal, blast, special, ultimate) but never into the same rung or back down,
+   *  except normal into normal, which is the chain. That is what makes a route: normals into a special into an ultimate. */
+  private rung(m: Move) { return m.state === "ult" ? 3 : m.state === "special" ? 2 : m.state === "blast" ? 1 : 0; }
   private tryAttack(f: Fighter, o: Fighter, cancel: boolean): boolean {
-    const I = f.inp;
+    const I = f.inp, cur = cancel && f.move ? this.rung(f.move) : -1, up = (r: number) => cur < 0 || r > cur || (r === 0 && cur === 0);
     if (I.buf.punch > 0 && I.buf.kick > 0 && !cancel && f.grounded && Math.abs(o.x - f.x) < 34 && f.state !== "dash") { I.buf.punch = I.buf.kick = 0; return this.start(f, throwMove, 0); }
     if (I.buf.ult > 0) { I.buf.ult = 0; if (f.meter >= 100 && f.grounded && f.state !== "ult") { this.startUlt(f); return true; } }
     if (I.buf.special > 0) {
       // special 1, or special 2 with DOWN or BACK held. Some second specials work in the air.
       I.buf.special = 0; const alt = I.held.down || I.held[f.face === 1 ? "left" : "right"], m = alt ? f.mv.special2 : f.mv.special;
-      if ((f.grounded || m.air) && f.ki >= m.cost) return this.start(f, m, m.cost);
+      if ((f.grounded || m.air) && f.ki >= m.cost && up(2)) {
+        // EX: blast held with the special spends a quarter of the super bar for a harder, armoured version
+        if (I.buf.blast > 0 && f.meter >= 25 && f.state !== "ult") { I.buf.blast = 0; f.meter -= 25; this.start(f, m, m.cost); f.exT = m.dur + .2; f.armor = 1; f.armorT = m.dur * .55; this.popup(f.x, f.y - 66, "EX", "#ff9fd8"); this.ring(f.x, f.y - 26, "#ff9fd8", 30); return true; }
+        return this.start(f, m, m.cost);
+      }
     }
-    if (I.buf.blast > 0) { I.buf.blast = 0; if (f.ki >= f.mv.blast.cost) return this.start(f, f.mv.blast, f.mv.blast.cost); }
+    if (I.buf.blast > 0 && up(1)) { I.buf.blast = 0; if (f.ki >= f.mv.blast.cost) return this.start(f, f.mv.blast, f.mv.blast.cost); }
     if (I.buf.kick > 0) { I.buf.kick = 0; return this.start(f, this.normal(f, "k", cancel), 0); }
     if (I.buf.punch > 0) { I.buf.punch = 0; return this.start(f, this.normal(f, "p", cancel), 0); }
     return false;
   }
   private start(f: Fighter, m: Move, cost: number): boolean {
+    if ((m.state === "punch" || m.state === "kick") && this.clock - f.lastEnd < .07 && this.other(f).state === "hit") { f.linkT = m.dur + .2; this.popup(f.x, f.y - 66, "LINK!", "#ffd86b"); }
     f.ki -= cost; f.move = m; f.state = m.state; f.t = 0; f.evI = 0; f.connected = false; f.active = []; f.serial++; f.dashT = 0; f.parryT = 0;
     this.beams = this.beams.filter((b) => b.owner !== f);
     if (f.grounded) f.vx *= .2;
@@ -513,7 +547,7 @@ export class Match {
     for (let i = 0; i < 24; i++) this.parts.push({ x: f.x + (rnd() - .5) * 20, y: f.y - rnd(50), vx: (rnd() - .5) * 140, vy: -rnd(90), life: .6, max: .6, c: f.col.l, s: 2, g: 0 });
   }
   private endMove(f: Fighter) {
-    const was = f.state;
+    const was = f.state; if (was !== "ult") f.lastEnd = this.clock;
     f.move = null; f.active = []; f.state = f.grounded ? "idle" : "jump"; f.t = 0; f.aura = 0;
     if (was === "ult") { f.inv = 0; if (this.domain?.owner === f) this.domain = null; }
     this.beams = this.beams.filter((b) => b.owner !== f);
@@ -522,6 +556,9 @@ export class Match {
   private runMove(f: Fighter, o: Fighter, dt: number) {
     const m = f.move;
     if (!m) { this.endMove(f); return; }
+    // ROMAN CANCEL: the ultimate key with half a bar (but not a full one) drops the move on the spot, hit or whiff, and keeps the
+    // combo alive. It is what turns a risky special into a safe one and a dropped string into a longer one.
+    if (f.inp.buf.ult > 0 && f.meter >= 50 && f.meter < 100 && f.state !== "ult" && f.state !== "throw" && this.phase === "fight") { f.inp.buf.ult = 0; this.romanCancel(f, o); return; }
     while (f.move === m && f.evI < m.ev.length && m.ev[f.evI].t <= f.t) this.fire(f, o, m.ev[f.evI++]);
     if (f.move !== m) return;
     f.active = f.active.filter((w) => {
@@ -542,6 +579,14 @@ export class Match {
     void dt;
   }
 
+  private romanCancel(f: Fighter, o: Fighter) {
+    f.meter -= 50; const hit = f.connected;
+    this.endMove(f); f.inv = Math.max(f.inv, .12); f.rcT = .9; f.ki = Math.min(100, f.ki + 20); f.chase = false;
+    // on a hit it also refreshes their stun so the next move still connects
+    if (hit && (o.state === "hit" || o.state === "air")) { o.stun = Math.max(o.stun, .5); o.juggle = Math.max(0, o.juggle - 3); }
+    this.popup(f.x, f.y - 66, "ROMAN CANCEL", "#ff6f8a"); this.ring(f.x, f.y - 26, "#ff6f8a", 46); this.ring(f.x, f.y - 26, "#fff", 30); this.burst(f.x, f.y - 26, 16, "#ff9fb0", 200);
+    this.sfx("select"); this.sfx("boom"); this.slowT = Math.max(this.slowT, .22); this.flashA = Math.max(this.flashA, .3); this.flashC = "255,90,120"; this.ghost(f);
+  }
   private inRange(f: Fighter, o: Fighter, range: number) {
     const dx = (o.x - f.x) * f.face;
     return dx > -9 && dx < range + 10 && Math.abs(o.y - f.y) < 48;
@@ -668,11 +713,10 @@ export class Match {
     // a fighter with a knockout film plays it instead, but only when this hit is certain to finish them: enough damage,
     // and no death form or revive waiting to get them back up (a film that ends with them standing would be a lie)
     const sure = dmg >= o.hp && !(o.tr.deathForm && !o.deathUsed) && !(o.tr.revive && o.revives > 0);
-    // the film is one fixed picture of one opponent, so it only plays against that opponent, and only if it is already loaded:
-    // a black screen or the wrong fighter being punched is worse than the pixel ultimate
-    const src = `/clash/film/${f.ch.slug}.mp4`, nm = `${o.ch.name} ${o.ch.form ?? ""}`.trim().toLowerCase();
-    const vs = !pk.kf || pk.kf.toLowerCase() === nm || pk.kf.toLowerCase() === o.ch.name.toLowerCase();
-    if (pk.ko && sure && vs && this.o.filmReady?.(src) !== false) {
+    // the film is one fixed picture (its own opponent, whoever you are really fighting), played on any knockout as long as it is
+    // already loaded: a black screen is worse than the live ultimate
+    const src = `/clash/film/${f.ch.slug}.mp4`;
+    if (pk.ko && sure && this.o.filmReady?.(src) !== false) {
       const fd = pk.ko / 1000 / ULT_SPEED;
       this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: src };
       this.sfx("boom"); return;
@@ -934,14 +978,31 @@ export class Match {
     const fromUlt = a.state === "ult", dir: 1 | -1 = v.x >= a.x ? 1 : -1, px = (a.x + v.x) / 2 + dir * 3, py = v.y - 14 - rnd(22);
     // PARRY: guard in the last instant, and the attack is turned back on its owner. Ultimates and throws cannot be parried.
     if (v.parryT > 0 && v.free && v.grounded && !fromUlt && !d.throw) { this.parry(a, v, px, py); return "parry"; }
+    // THROW TECH: press punch and kick together as the grab lands and both are pushed apart with nothing taken
+    if (d.throw && v.techT > 0 && v.free && v.grounded) {
+      a.move = null; a.active = []; a.state = "hit"; a.stun = .22; a.t = 0; a.vx = -dir * 170; v.vx = dir * 170; v.techT = 0;
+      this.popup((a.x + v.x) / 2, v.y - 62, "THROW TECH!", "#aef4ff"); this.ring(px, py, "#aef4ff", 26); this.sfx("block"); this.hitstop = Math.max(this.hitstop, 5 / 60);
+      return "parry";
+    }
     // a counter stance catches the attack and answers it (ultimates and throws go straight through)
     if (v.counterT > 0 && v.counterEv && !fromUlt && !d.throw && !d.trade) { this.reversal(a, v); return "parry"; }
     if (v.burstT > 0 && v.gotHit >= 2 && !fromUlt && !d.throw) { this.burstBreak(a, v); return "parry"; }
     // crouching blocks mid and low, standing (holding away) blocks mid and high
     const guard = !d.unb && v.grounded && ((v.state === "block" && d.ht !== "high") || (v.state === "back" && d.ht !== "low"));
     if (guard) {
-      const dmg = d.dmg * a.ch.power * a.pow * v.guard * (d.chip ?? .12);
-      v.hp = Math.max(1, v.hp - dmg); v.vx = dir * Math.min(d.kb, 140) * .55; v.ki = Math.min(100, v.ki + 3); v.glow = .1;
+      // INSTANT BLOCK: the guard went up in the last few frames before the hit, so it costs less, pushes back less and fills no guard meter
+      const inst = this.clock - v.guardAt < .26 && !fromUlt;
+      const dmg = d.dmg * a.ch.power * a.pow * v.guard * (d.chip ?? .12) * (inst ? .4 : 1);
+      v.hp = Math.max(1, v.hp - dmg); v.vx = dir * Math.min(d.kb, 140) * (inst ? .2 : .55); v.ki = Math.min(100, v.ki + (inst ? 6 : 3)); v.glow = .1;
+      if (this.o.training && a.move && a === this.fs[0]) this.trAdv = -Math.round((a.move.dur - a.t) * 60);
+      if (inst) { this.popup(v.x, v.y - 62, "INSTANT BLOCK", "#aef4ff"); v.meter = Math.min(100, v.meter + 3); }
+      else v.guardM += (d.heavy ? 18 : 10) + d.dmg * .7;
+      if (v.guardM >= 100) {
+        // GUARD CRUSH: out of guard, so the block breaks and they are left standing open
+        v.guardM = 30; v.state = "hit"; v.stun = 1.05; v.t = 0; v.vx = dir * 90; v.move = null; v.flash = .12; v.flashCol = "#ffb15c";
+        this.popup(v.x, v.y - 66, "GUARD CRUSH!", "#ffb15c"); this.ring(v.x, v.y - 26, "#ffb15c", 34); this.sfx("heavy"); this.hitstop = Math.max(this.hitstop, 9 / 60); this.shake = Math.max(this.shake, 3);
+        a.connected = true; return "hit";
+      }
       a.connected = true; a.meter = Math.min(100, a.meter + dmg * .4);
       if (a.grounded && !a.dashT && a.state !== "ult" && (v.x <= this.minX() + 2 || v.x >= this.maxX() - 2)) a.vx = -dir * Math.min(d.kb, 140) * .5;
       this.sfx("block"); this.burst(px, py, 5, "#9fe8ff", 80); this.fxs.push({ kind: "star", x: px, y: py, t: 0, max: .14, a: 0, c: "#bff3ff" });
@@ -958,8 +1019,10 @@ export class Match {
     if (d.ht && v.grounded && (v.state === "block" || v.state === "back")) this.popup(v.x, v.y - 62, d.ht === "high" ? "OVERHEAD!" : "LOW!", "#ffb15c");
     const stunned = v.state === "hit" || v.state === "air" || !v.grounded;
     const counter = !stunned && !d.throw && !d.trade && !fromUlt && !!v.move && v.state !== "ult" && v.evI < v.move.ev.length;
+    // PUNISH: they swung, it is over, and they are stuck in the recovery: it hurts more and gives a longer stun, so it can lead to a combo
+    const punish = !stunned && !counter && !d.throw && !d.trade && !fromUlt && !!v.move && v.state !== "ult" && v.evI >= v.move.ev.length;
     const scale = fromUlt || d.noScale ? 1 : Math.max(.22, 1 - v.gotHit * .048);
-    const dmg = d.dmg * a.ch.power * a.pow * v.guard * scale * (counter ? 1.25 : 1) * (otg ? .7 : 1) * (1 - v.buffDef);
+    const dmg = d.dmg * a.ch.power * a.pow * v.guard * scale * (counter ? 1.25 : punish ? 1.45 : 1) * (a.exT > 0 && a.state === "special" ? 1.35 : 1) * (a.linkT > 0 ? 1.15 : 1) * (otg ? .7 : 1) * (1 - v.buffDef);
     if (v.gotHit === 0) a.comboDmg = 0;
     v.hp = Math.max(0, v.hp - dmg); a.comboDmg += dmg;
     if (d.drain) a.hp = Math.min(a.maxHp, a.hp + d.drain);
@@ -974,7 +1037,8 @@ export class Match {
     // launching: the first hit lifts, every further hit in the air lifts a little less, and a long enough juggle ends in a knockdown
     const wasAir = !v.grounded || v.state === "air";
     let lift = d.launch ?? 0;
-    if (wasAir) { v.juggle++; lift = Math.max(60, (d.launch ?? 150) - v.juggle * 9); }
+    if (wasAir) { v.juggle += d.heavy ? 2 : 1; lift = Math.max(60, (d.launch ?? 150) - v.juggle * 9); }
+    if (!wasAir && lift >= 200) v.juggle += 2; // a launcher spends juggle points too, so a route has a budget to plan
     if (v.hp <= 0 && lift < 110) lift = 110;
     if (lift > 0 || d.slam || wasAir) {
       v.state = "air"; v.y = Math.min(v.y, GROUND - 1);
@@ -985,7 +1049,7 @@ export class Match {
       // blitz: a hit on the floor scoops them back up into the air for more
       v.state = "air"; v.y = GROUND - 1; v.vy = -185; v.vx = dir * 45; v.slam = false; v.juggle += 2; v.otg++;
       if (v.otg === 1) this.popup(v.x, v.y - 62, "BLITZ!", "#ff9fd8");
-    } else { v.state = "hit"; v.stun = (d.stun + (counter ? .12 : 0)) * Math.max(.5, 1 - Math.max(0, v.gotHit - 10) * .025); v.vx = dir * d.kb; } // long ground strings slowly run out of stun
+    } else { v.state = "hit"; v.stun = (d.stun + (counter ? .12 : 0) + (punish ? .24 : 0)) * Math.max(.5, 1 - Math.max(0, v.gotHit - 10) * .025); v.vx = dir * d.kb; } // long ground strings slowly run out of stun
     if (a.debuffNext && !d.trade) {
       const b = a.debuffNext; a.debuffNext = null; v.dot = { eff: b.eff, amt: b.amt, t: 0, max: Math.max(.6, b.s) };
       if (b.eff === "freeze" && v.state === "hit") v.stun += .3;
@@ -999,7 +1063,8 @@ export class Match {
     this.fxs.push({ kind: "spr", x: px, y: py, t: 0, max: d.heavy ? .24 : .16, a: 0, c: d.heavy ? "#fff3a0" : "#fff", row, big: !!d.heavy || v.gotHit >= 10, flip: dir < 0 });
     if (lift >= 200 && !wasAir) this.fxs.push({ kind: "spr", x: v.x, y: GROUND - 14, t: 0, max: .3, a: 0, c: "#ffd86b", row: FX_ROW.flame, big: true, flip: dir < 0 });
     if (counter) { this.popup(v.x, v.y - 62, "COUNTER!", "#ff9f5c"); this.ring(px, py, "#ff9f5c", 22); }
-    this.hitstop = Math.max(this.hitstop, ((d.hs ?? (fromUlt ? 0 : 3)) + (counter ? 3 : 0)) / 60);
+    else if (punish) { this.popup(v.x, v.y - 62, "PUNISH!", "#ff6f8a"); this.ring(px, py, "#ff6f8a", 26); }
+    this.hitstop = Math.max(this.hitstop, ((d.hs ?? (fromUlt ? 0 : 3)) + (counter ? 3 : 0) + (punish ? 5 : 0)) / 60);
     this.shake = Math.max(this.shake, d.heavy ? 2.5 : .8);
     if (v.hp <= 0 && this.phase === "fight") this.knockout(v, a, dir);
     return "hit";
@@ -1072,6 +1137,7 @@ export class Match {
   }
 
   private knockout(v: Fighter, a: Fighter, dir: number) {
+    if (this.o.training) { v.hp = v.ghost = v.maxHp; v.state = "hit"; v.stun = .4; this.popup(v.x, v.y - 66, "RESET", "#9fe8ff"); return; }
     if (this.lastStand(v, a)) return;
     const bn = this.bench[v.pl];
     if (bn && bn.hp > 0) {
@@ -1343,6 +1409,16 @@ export class Match {
     if (this.crack) { this.crack.t += dt; if (this.crack.t > 1.4) this.crack = null; }
     if (this.domain) this.domain.t += dt;
   }
+  /** Training: when nothing has happened for a moment everything refills, and the last combo and the move on screen are remembered. */
+  private trainTick(dt: number) {
+    const [a, b] = this.fs;
+    if (a.combo >= 2 || b.gotHit > 0) { this.trLast = { hits: Math.max(a.combo, b.gotHit), dmg: Math.round(Math.max(a.comboDmg, 0)) }; }
+    if (a.move) this.trMove = a.move.name;
+    const busy = this.fs.some((f) => f.state === "hit" || f.state === "air" || f.state === "down" || f.move || f.comboT > 0);
+    this.trainIdle = busy ? 0 : this.trainIdle + dt;
+    if (this.trainIdle > 1.2) for (const f of this.fs) { f.hp = f.ghost = f.maxHp; f.ki = 100; f.guardM = 0; if (f.meter < 75) f.meter = 75; f.armor = 0; f.dot = null; }
+    for (const f of this.fs) if (f.hp < f.maxHp * .1) { f.hp = f.ghost = f.maxHp; } // a long combo never ends the session
+  }
   /** How much of every point of super meter a fighter actually keeps. */
   private ultBuild(f: Fighter) { return f.ch.slug?.startsWith("saitama") ? ULT_BUILD / 4 : ULT_BUILD; }
   private ambient(dt: number) {
@@ -1352,8 +1428,24 @@ export class Match {
   }
 
   // ---------------------------------------------------------------- CPU ---------------------------------------------------
+  /** Training keys: V cycles what the dummy does, N shows or hides the hit and hurt boxes. */
+  trainKey(k: "v" | "n") {
+    if (!this.o.training) return;
+    if (k === "n") { this.boxes = !this.boxes; return; }
+    const order = ["stand", "block", "crouch", "jump", "cpu"] as const; this.dummy = order[(order.indexOf(this.dummy) + 1) % order.length];
+    this.sfx("select");
+  }
   private think(f: Fighter, o: Fighter, dt: number) {
     const ai = f.ai!, I = f.inp, lv = clamp(this.st.difficulty, 0, 5);
+    if (this.o.training && this.dummy !== "cpu") {
+      // the practice dummy: stands, blocks, crouch-blocks or hops, and never attacks
+      for (const a of Object.keys(I.held) as (keyof Inp["held"])[]) { I.held[a] = false; I.edge[a] = false; I.buf[a] = Math.max(0, I.buf[a] - dt); }
+      const away = f.face === 1 ? "left" : "right";
+      if (this.dummy === "block" && o.state !== "ko") I.held[away] = true;
+      else if (this.dummy === "crouch") I.held.down = true;
+      else if (this.dummy === "jump" && f.free && f.grounded && Math.random() < .03) I.buf.up = BUFFER;
+      return;
+    }
     const D = [
       { rt: .36, blk: .1, par: .02, agg: .45, sp: .1, chain: .2, dg: 0 }, { rt: .22, blk: .3, par: .08, agg: .7, sp: .2, chain: .45, dg: .05 },
       { rt: .14, blk: .5, par: .22, agg: .95, sp: .3, chain: .75, dg: .15 }, { rt: .07, blk: .7, par: .42, agg: 1.2, sp: .4, chain: .95, dg: .3 },
@@ -1509,12 +1601,14 @@ export class Match {
     for (const b of this.beams) this.drawBeam(g, b);
     for (const p of this.projs) this.drawProj(g, p);
     this.drawFx(g);
+    if (this.o.training && this.boxes) this.drawBoxes(g);
     for (const p of this.parts) { g.globalAlpha = clamp(p.life / (p.max * .6), 0, 1); g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
     g.globalAlpha = 1;
     if (this.crack) this.drawCrack(g);
     g.restore();
     if (this.flashA > 0) { g.fillStyle = `rgba(${this.flashC},${Math.min(1, this.flashA)})`; g.fillRect(0, 0, SW, SH); }
     this.drawHud(g);
+    if (this.o.training) this.drawTraining(g);
     if (this.clash) this.drawClash(g);
     if (this.cine) this.drawCine(g);
   }
@@ -1684,6 +1778,30 @@ export class Match {
     g.restore(); g.globalAlpha = 1;
   }
 
+  /** Training: blue hurtboxes on both fighters and a red box wherever a hit is live or about to land. */
+  private drawBoxes(g: CanvasRenderingContext2D) {
+    g.save(); g.lineWidth = 1;
+    for (const f of this.fs) {
+      g.strokeStyle = "#4aa8ff"; g.strokeRect(Math.round(f.x) - 9.5, Math.round(f.y) - 60.5, 19, 60);
+      const evs: HitEv[] = f.active.map((a) => a.ev); const m = f.move;
+      if (m) for (let i = f.evI; i < m.ev.length; i++) { const e = m.ev[i]; if (e.k === "hit" && e.t - f.t < .08) evs.push(e); }
+      g.strokeStyle = "#ff3b5c"; g.fillStyle = "rgba(255,59,92,.18)";
+      for (const e of evs) { const x0 = f.face === 1 ? f.x - 9 : f.x - e.range - 10; g.fillRect(Math.round(x0), Math.round(f.y) - 52, e.range + 19, 44); g.strokeRect(Math.round(x0) + .5, Math.round(f.y) - 52 + .5, e.range + 19, 44); }
+    }
+    g.restore();
+  }
+  /** Training: the dummy setting, the last combo, the move on screen with its frame data, and P1's held buttons. */
+  private drawTraining(g: CanvasRenderingContext2D) {
+    const a = this.fs[0], y0 = 60, I = a.inp.held;
+    g.fillStyle = "rgba(10,4,26,.7)"; g.fillRect(4, y0 - 2, 168, 34);
+    text(g, `TRAIN  V:${this.dummy.toUpperCase()}  N:BOXES ${this.boxes ? "ON" : "OFF"}`, 8, y0, "#ffd86b", 1, "#120a22");
+    const hits = a.move ? a.move.ev.filter((e) => e.k === "hit") : [], first = hits[0], last = hits[hits.length - 1];
+    const fd = a.move && first ? `${a.move.name.toUpperCase().slice(0, 10)} ${Math.round(first.t * 60)}/${Math.round((a.move.dur - last.t) * 60)}/${Math.round(a.move.dur * 60)}F` : "STARTUP/RECOVERY/TOTAL";
+    text(g, fd, 8, y0 + 10, "#9fe8ff", 1, "#120a22");
+    const adv = this.trAdv === null ? "" : `  BLOCK ${this.trAdv > 0 ? "+" : ""}${this.trAdv}`;
+    text(g, `COMBO ${this.trLast.hits}H ${this.trLast.dmg}${adv}`, 8, y0 + 20, this.trAdv !== null && this.trAdv < -3 ? "#ff6f8a" : "#fff", 1, "#120a22");
+    text(g, `${I.left ? "<" : "-"}${I.down ? "v" : "-"}${I.up ? "^" : "-"}${I.right ? ">" : "-"} ${I.punch ? "P" : "-"}${I.kick ? "K" : "-"}${I.blast ? "B" : "-"}${I.special ? "S" : "-"}${I.ult ? "U" : "-"}`, 100, y0 + 20, "#c9b8ff", 1, "#120a22");
+  }
   /** The swapped-in gun, held at the chest, pointing forward (the fighter's own facing is already applied).
    *  Pixel layout of a short AK-pattern carbine: wood handguard and grip, dark receiver, curved magazine, muzzle. */
   private drawGun(g: CanvasRenderingContext2D, gun: Gun, dy: number, kick: number) {
@@ -1900,6 +2018,9 @@ export class Match {
       this.bar(g, sx, 24, 70, 3, f.ki / 100, f.ki / 100, "#4aa8ff", "#9fd6ff", right);
       const full = f.meter >= 100, pulse = full && Math.floor(this.clock * 8) % 2 === 0;
       this.bar(g, sx, 30, 70, 4, f.meter / 100, f.meter / 100, full ? (pulse ? "#fff3a0" : "#ffc83d") : "#ff6fae", full ? "#fff" : "#ffc2dd", right);
+      // a tick at half the super bar (the Roman cancel / EX price), and the guard meter while it is filling
+      g.fillStyle = f.meter >= 50 ? "#fff" : "rgba(255,255,255,.35)"; g.fillRect(sx + 35, 29, 1, 6);
+      if (f.guardM > 1) this.bar(g, sx, 35, 70, 2, f.guardM / 100, f.guardM / 100, f.guardM > 75 ? "#ff4d6d" : "#ffb15c", "#fff3a0", right);
       // what is ready, under the bars (both ready: they take turns)
       const formReady = !!f.nx && f.formG >= 100, key = f.ai ? "" : keyName(this.st.binds[f.pl].form);
       const hint = full && (!formReady || Math.floor(this.clock) % 2 === 0) ? "ULT READY" : formReady ? (key && key.length <= 6 ? `FORM UP: ${key}` : "FORM UP") : "";

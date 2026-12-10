@@ -15,6 +15,8 @@ export interface ClashHandle { destroy(): void; /** the live game object, for te
 class Clash {
   settings = loadSettings(); audio = new Audio8(); input = new Input(() => this.settings);
   g: CanvasRenderingContext2D; screens: Screens | null = null; match: Match | null = null;
+  /** the next match is a practice room */
+  training = false;
   paused = false; pauseSel = 0; last: { chars: Char[]; cpu: boolean[]; stage: number; teams?: Char[][] } | null = null;
   /** the knockout film, a real video element over the canvas so it plays at full resolution, not through the 320x180 picture */
   private film: HTMLVideoElement | null = null; private filmAt = 0;
@@ -24,13 +26,13 @@ class Clash {
     this.audio.setVolumes(this.settings.master, this.settings.music, this.settings.sfx);
     // the roster (and every fighter's art) comes from /clash/roster.json; the screens are built once it is in
     loadIcons(); img("fx.png");
-    void loadPack().then(() => { if (!this.dead) this.screens = new Screens({ input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s, t) => this.startMatch(c, cpu, s, t), fullscreen: onFullscreen }); });
+    void loadPack().then(() => { if (!this.dead) this.screens = new Screens({ setTraining: (on: boolean) => { this.training = on; }, input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s, t) => this.startMatch(c, cpu, s, t), fullscreen: onFullscreen }); });
     window.addEventListener("keydown", this.kd); window.addEventListener("keyup", this.ku); window.addEventListener("blur", this.blur);
     document.addEventListener("visibilitychange", this.vis); canvas.addEventListener("pointerdown", this.pd);
     this.prev = performance.now(); this.raf = requestAnimationFrame(this.frame);
   }
   private unlock() { if (!this.unlocked) { this.unlocked = true; this.audio.unlock(); this.audio.playMusic(7); } }
-  private kd = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; this.unlock(); if (this.input.keydown(e)) e.preventDefault(); };
+  private kd = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; if (this.match && this.training && !e.repeat) { if (e.code === "KeyV") this.match.trainKey("v"); else if (e.code === "KeyN") this.match.trainKey("n"); } this.unlock(); if (this.input.keydown(e)) e.preventDefault(); };
   private ku = (e: KeyboardEvent) => this.input.keyup(e);
   private blur = () => { this.input.blur(); if (this.match && this.match.phase !== "done") this.paused = true; };
   private vis = () => { if (document.hidden) this.blur(); };
@@ -41,7 +43,7 @@ class Clash {
     this.input.soloMode = cpu[1]; this.input.flush();
     this.match = new Match({
       filmReady: (src) => { const v = this.films.get(src); return !!v && v.readyState >= 3; },
-      chars, teams, cpu, stage, settings: this.settings, audio: this.audio, input: this.input,
+      training: this.training, chars, teams, cpu, stage, settings: this.settings, audio: this.audio, input: this.input,
       onEnd: (winner) => {
         const m = this.match; this.match = null;
         if (!this.screens) return;
