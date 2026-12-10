@@ -9,7 +9,7 @@ import type { Input } from "./input";
 import type { Audio8 } from "./audio";
 
 export type Screen = "title" | "menu" | "how" | "settings" | "rebind" | "setup" | "select" | "stage" | "result";
-export interface Ctx { /** the next match is a practice room */ setTraining?(on: boolean): void; input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]): void; fullscreen(): void }
+export interface Ctx { /** the next match is a practice room */ setTraining?(on: boolean): void; /** the next three-fighter match is two humans against a boss */ setCoop?(on: boolean): void; input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]): void; fullscreen(): void }
 export interface MatchResult { winner: number; chars: Char[]; cpu: boolean[]; stage: number; rounds: number[]; teams?: Char[][]; star?: Char }
 
 const PINK = "#ff6fae", MINT = "#7fe8c8", GOLD = "#ffd86b", SKY = "#6fd6ff", INK = "#120a22", PLUM = "#2a1b4a", LILAC = "#c9b8ff";
@@ -60,7 +60,7 @@ export class Screens {
   private formOf(p: number) { const c = this.chars[this.sel.cur[p]]; return c.forms[this.sel.form[p] % c.forms.length]; }
   go(s: Screen) {
     if (this.surv && (s === "menu" || s === "title")) this.endSurv();
-    if (s === "menu" || s === "title") this.survMode = false;
+    if (s === "menu" || s === "title") { this.survMode = false; this.coop = false; }
     this.scr = s; this.t = 0; this.c.input.flush(); this.c.input.capture = null; this.listening = false;
     this.c.audio.playMusic(s === "select" || s === "stage" ? 3 : s === "result" ? 5 : 7);
     if (s === "select") { this.sel.ready = [false, false, false]; this.sel.picks = [[], [], []]; this.sel.go = 0; this.sel.roulette = 0; this.sel.cpuLocked = false; }
@@ -93,8 +93,10 @@ export class Screens {
   private get lim() { return this.phase === "protect" ? Math.max(1, this.banN >> 1) : this.banN; }
   isBanned(ci: number) { return this.bans[0].includes(ci) || this.bans[1].includes(ci); }
   isProtected(ci: number) { return this.prot[0].includes(ci) || this.prot[1].includes(ci); }
+  /** two humans against a boss: P3 is the CPU boss, picked at random once both players have locked in */
+  coop = false;
   startSelect(solo: boolean, tag = false, three = false, ban = false) {
-    void ban;
+    void ban; if (!three) this.coop = false; this.c.setCoop?.(this.coop && three);
     this.solo = solo; this.three = three; this.tag = tag && !three; this.teamN = this.tag ? Math.max(2, this.teamN) : 1;
     this.c.input.soloMode = solo; this.go("select"); this.c.input.soloMode = solo;
     this.bans = [[], [], []]; this.prot = [[], [], []]; this.banDone = [false, false]; this.phaseI = 0;
@@ -142,7 +144,7 @@ export class Screens {
     switch (this.scr) {
       case "title": if (nav.any || nav.ok) { this.sfx("fight"); this.go("menu"); } break;
       case "menu": {
-        const items = 10;
+        const items = 11;
         if (nav.up) { this.menuSel = (this.menuSel + items - 1) % items; this.sfx("select"); }
         if (nav.down) { this.menuSel = (this.menuSel + 1) % items; this.sfx("select"); }
         if (nav.back) { this.sfx("back"); this.go("title"); }
@@ -156,7 +158,8 @@ export class Screens {
           else if (this.menuSel === 5) this.startSelect(true, false, true);
           else if (this.menuSel === 6) this.startSelect(true);
           else if (this.menuSel === 7) { this.survMode = true; this.surv = null; this.startSelect(true); }
-          else if (this.menuSel === 8) { this.setSel = 0; this.go("settings"); }
+          else if (this.menuSel === 8) { this.coop = true; this.startSelect(false, false, true); }
+          else if (this.menuSel === 9) { this.setSel = 0; this.go("settings"); }
           else { this.howPage = 0; this.go("how"); }
         }
         break;
@@ -259,6 +262,7 @@ export class Screens {
     const inp = this.c.input.inp, S = this.sel, nav = this.c.input.nav, need = this.teamN;
     for (let p = 0; p < this.np; p++) {
       if (this.solo && p >= 1) break;
+      if (this.coop && p === 2) continue;
       const e = inp[p].edge, wasReady = S.ready[p];
       if (this.banPhase) {
         if (p > 1) continue;
@@ -294,6 +298,11 @@ export class Screens {
       this.banPhase = false; this.sfx("fight");
       // both cursors start on a character that is still allowed
       for (let p = 0; p < 2; p++) { let i = S.cur[p], n = 0; while (this.isBanned(i) && n++ < this.chars.length) i = (i + 1) % this.chars.length; S.cur[p] = i; }
+    }
+    if (this.coop && S.ready[0] && S.ready[1] && !S.ready[2]) {
+      // the boss is a random fighter; a short roulette like the CPU's in one-player games
+      S.roulette += dt; if (Math.floor(S.roulette * 18) !== Math.floor((S.roulette - dt) * 18)) { S.cur[2] = Math.floor(Math.random() * this.chars.length); S.form[2] = 0; this.sfx("select"); }
+      if (S.roulette > 1.3) { S.picks[2] = [this.formOf(2)]; S.ready[2] = true; this.sfx("fight"); }
     }
     if (nav.pause) { this.sfx("back"); this.go("menu"); return; }
     // in a one-player game the CPU picks its fighter(s) with a little roulette once you lock yours in
@@ -341,7 +350,7 @@ export class Screens {
       const stage = S.stage < 0 ? Math.floor(Math.random() * stageCount()) : S.stage;
       this.c.input.soloMode = this.solo;
       const teams = S.picks.slice(0, this.np).map((ps) => ps.map((i) => this.roster[i]));
-      this.c.start(teams.map((t) => t[0]), teams.map((_, p) => p > 0 && this.solo), stage, this.tag ? teams : undefined);
+      this.c.start(teams.map((t) => t[0]), teams.map((_, p) => this.coop ? p === 2 : p > 0 && this.solo), stage, this.tag ? teams : undefined);
     }
   }
   private drawStage(g: CanvasRenderingContext2D) {
@@ -432,7 +441,7 @@ export class Screens {
       }
       case "menu": {
         this.backdrop(g, .5); this.logo(g, 10, false);
-        this.menuList(g, ["VERSUS  2P", "VS CPU  1P", "TEAM BATTLE  2P", "TEAM VS CPU  1P", "1V1V1  3P", "1V1V1 VS 2 CPU", "TRAINING  1P", "SURVIVAL  1P", "SETTINGS", "HOW TO PLAY"], this.menuSel, 40, 12);
+        this.menuList(g, ["VERSUS  2P", "VS CPU  1P", "TEAM BATTLE  2P", "TEAM VS CPU  1P", "1V1V1  3P", "1V1V1 VS 2 CPU", "TRAINING  1P", "SURVIVAL  1P", "CO-OP BOSS  2P", "SETTINGS", "HOW TO PLAY"], this.menuSel, 36, 12);
         textC(g, "$ MADE BY JAH $", 160, 168, GOLD, 1, INK);
         break;
       }
@@ -561,8 +570,8 @@ export class Screens {
     this.drawSide(g, 0, 1); this.drawSide(g, 1, 253);
     if (this.three) {
       // no room for a third side panel: player 3's pick reads on one line under the grid
-      const ch = this.roster[this.formOf(2)], who = this.solo ? "CPU" : "P3", line = `${who} ${ch.name.toUpperCase()}${S.ready[2] ? "  READY" : ""}`.slice(0, 30);
-      if (!this.solo || S.ready[0]) textC(g, line, 160, 157, MINT, 1, INK);
+      const ch = this.roster[this.formOf(2)], who = this.coop ? "BOSS" : this.solo ? "CPU" : "P3", line = `${who} ${ch.name.toUpperCase()}${S.ready[2] ? "  READY" : ""}`.slice(0, 30);
+      if (!this.solo && (!this.coop || S.ready[1]) || this.solo && S.ready[0]) textC(g, line, 160, 157, MINT, 1, INK);
     } else if (this.banPhase) textC(g, this.phase === "protect" ? `P1 PROTECTS ${this.prot[0].length}/${this.lim}   P2 ${this.prot[1].length}/${this.lim}` : `P1 BANS ${this.bans[0].length}/${this.lim}   P2 BANS ${this.bans[1].length}/${this.lim}`, 160, 148, GOLD, 1, INK);
     else textC(g, "SPECIAL FORM  THEN PICK A STAGE", 160, 157, "#8a78b8", 1, INK);
     textC(g, this.banPhase ? (this.phase === "protect" ? "PUNCH PROTECT  KICK UNDO  BLAST RND" : "PUNCH BAN  KICK UNDO  BLAST RND") : "PUNCH OK  KICK BACK  BLAST RND", 160, 166, "#8a78b8", 1, INK);

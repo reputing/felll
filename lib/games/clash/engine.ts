@@ -27,7 +27,7 @@ class Clash {
     this.audio.setVolumes(this.settings.master, this.settings.music, this.settings.sfx);
     // the roster (and every fighter's art) comes from /clash/roster.json; the screens are built once it is in
     loadIcons(); img("fx.png");
-    void loadPack().then(() => { if (!this.dead) this.screens = new Screens({ setTraining: (on: boolean) => { this.training = on; }, input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s, t) => this.startMatch(c, cpu, s, t), fullscreen: onFullscreen }); });
+    void loadPack().then(() => { if (!this.dead) this.screens = new Screens({ setTraining: (on: boolean) => { this.training = on; }, setCoop: (on: boolean) => { this.coop = on; }, input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s, t) => this.startMatch(c, cpu, s, t), fullscreen: onFullscreen }); });
     window.addEventListener("keydown", this.kd); window.addEventListener("keyup", this.ku); window.addEventListener("blur", this.blur);
     document.addEventListener("visibilitychange", this.vis); canvas.addEventListener("pointerdown", this.pd);
     this.prev = performance.now(); this.raf = requestAnimationFrame(this.frame);
@@ -39,12 +39,13 @@ class Clash {
   private vis = () => { if (document.hidden) this.blur(); };
   private pd = () => { this.unlock(); if (this.screens?.scr === "title") this.screens.go("menu"); };
 
+  private coop = false;
   private startMatch(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]) {
     this.last = { chars, cpu, stage, teams }; this.paused = false; this.pauseSel = 0;
     this.input.soloMode = cpu[1]; this.input.flush();
     this.match = new Match({
       filmReady: (src) => { const v = this.films.get(src); return !!v && v.readyState >= 3; },
-      training: this.training, chars, teams, cpu, stage, settings: this.settings, audio: this.audio, input: this.input,
+      training: this.training, coop: this.coop && chars.length === 3, chars, teams, cpu, stage, settings: this.settings, audio: this.audio, input: this.input,
       onEnd: (winner) => {
         const m = this.match; this.match = null;
         if (!this.screens) return;

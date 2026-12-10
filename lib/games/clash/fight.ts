@@ -126,7 +126,7 @@ interface Part { x: number; y: number; vx: number; vy: number; life: number; max
 interface Fx { kind: "slash" | "ring" | "star" | "text" | "spr"; x: number; y: number; t: number; max: number; a: number; c: string; r?: number; s?: string; row?: number; big?: boolean; flip?: boolean }
 interface Ghost { img: HTMLCanvasElement; x: number; y: number; face: number; t: number; max: number }
 
-export interface MatchOpts { /** practice room: no timer or knockouts, a dummy that does what you set, frame data and hitboxes */ training?: boolean; /** whether a knockout film is loaded enough to play at once */ filmReady?: (src: string) => boolean; chars: Char[]; /** tag team: two fighters per side, the first one starts. Three sides is the 1v1v1 free-for-all. */ teams?: Char[][]; cpu: boolean[]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: number) => void; /** seeds the cinematic variant rolls, so a replay picks the same ones */ seed?: number }
+export interface MatchOpts { /** two humans (sides 0 and 1) against a boss CPU (side 2) with five times the life; one round */ coop?: boolean; /** practice room: no timer or knockouts, a dummy that does what you set, frame data and hitboxes */ training?: boolean; /** whether a knockout film is loaded enough to play at once */ filmReady?: (src: string) => boolean; chars: Char[]; /** tag team: two fighters per side, the first one starts. Three sides is the 1v1v1 free-for-all. */ teams?: Char[][]; cpu: boolean[]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: number) => void; /** seeds the cinematic variant rolls, so a replay picks the same ones */ seed?: number }
 
 export class Match {
   fs: Fighter[]; bench: (Fighter | null)[] = []; /** the rest of each team in rotation order: Q sends the front one in and the one leaving goes to the back */ queue: Fighter[][] = []; assistT: number[] = []; assists: { f: Fighter; pl: number; t: number; x0: number; x1: number; hit: boolean; gt: number }[] = []; team: Fighter[][]; pendingTag: number[] = [];
@@ -155,6 +155,7 @@ export class Match {
     this.team = sides.map((t, i) => t.slice(0, 10).map((c) => new Fighter(c, i)));
     for (let i = 0; i < this.team.length; i++) for (const f of this.team[i]) { if (o.cpu[i]) f.ai = { think: .5, dir: 0, block: 0, seen: -1, jumpWait: 0, chain: 0, mash: 0 }; else f.inp = o.input.inp[i]; }
     this.fs = this.team.map((t) => t[0]); this.queue = this.team.map((t) => t.slice(1)); this.bench = this.queue.map((q) => q.find((x) => x.hp > 0) ?? null); this.assistT = this.team.map(() => 0); this.wins = this.team.map(() => 0);
+    if (o.coop && this.team[2]) for (const f of this.team[2]) { f.maxHp = f.hp = f.ghost = Math.round(f.maxHp * 5); }
     for (const f of this.team.flat()) { preload(f.ch.slug); for (let c = nextForm(f.ch); c; c = nextForm(c)) preload(c.slug); } stageArt(o.stage);
     this.stage = getStage(o.stage); this.fx = ((ps) => (ps ? { edge: "wall" as const, ice: ps.surface === "ice", tint: "#ffffff" } : STAGE_FX[o.stage] ?? STAGE_FX[0]))(packStage(o.stage)); this.timer = o.settings.time || 99;
     for (let i = 0; i < 40; i++) this.embers.push({ x: rnd(SW), y: rnd(SH), vx: (rnd() - .5) * 8, vy: -4 - rnd(10), life: rnd(5), max: 5, c: "", s: 1, g: 0 });
@@ -166,11 +167,14 @@ export class Match {
   private other(f: Fighter) {
     if (this.fs.length === 2) return this.fs[1 - f.pl];
     let best: Fighter | null = null, bd = 1e9;
-    for (const o of this.fs) if (o !== f && !o.out) { const d = Math.abs(o.x - f.x) + Math.abs(o.y - f.y) * .5; if (d < bd) { bd = d; best = o; } }
+    for (const o of this.fs) if (o !== f && !o.out && !this.ally(f, o)) { const d = Math.abs(o.x - f.x) + Math.abs(o.y - f.y) * .5; if (d < bd) { bd = d; best = o; } }
     return best ?? this.fs.find((o) => o !== f)!;
   }
   /** Everyone a blow can land on, nearest first. */
-  private foes(f: Fighter) { return this.fs.length === 2 ? [this.fs[1 - f.pl]] : this.fs.filter((o) => o !== f && !o.out).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x)); }
+  /** In a co-op boss fight the two humans are on one side. */
+  private ally(a: Fighter, b: Fighter) { return !!this.o.coop && a !== b && a.pl !== 2 && b.pl !== 2; }
+  private get rounds() { return this.o.coop ? 1 : this.o.settings.rounds; }
+  private foes(f: Fighter) { return this.fs.length === 2 ? [this.fs[1 - f.pl]] : this.fs.filter((o) => o !== f && !o.out && !this.ally(f, o)).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x)); }
   /** A blow lands on its target, or in a three-way on whoever else is in the way. */
   private hitAny(f: Fighter, o: Fighter, e: HitEv) {
     if (this.tryHit(f, o, e)) return true;
@@ -267,7 +271,7 @@ export class Match {
       const w = this.roundWinner;
       if (w === -2) this.wins = this.wins.map((n) => n + 1); else if (w >= 0) this.wins[w]++;
       for (const f of this.fs) if (w === -2 || f.pl === w) { if (f.state !== "ko") { f.state = "win"; f.t = 0; f.move = null; f.vx = 0; } }
-      const need = this.st.rounds;
+      const need = this.rounds;
       if (this.wins.some((n) => n >= need)) {
         const top = Math.max(...this.wins), lead = this.wins.flatMap((n, i) => (n === top ? [i] : []));
         this.matchWinner = lead.length > 1 ? -1 : lead[0];
@@ -275,7 +279,7 @@ export class Match {
       } else { this.banner = w < 0 ? "DRAW" : `${this.fs[w].ch.name} TAKES IT`; this.bannerT = 0; }
     }
     if (this.phase === "roundend") {
-      const over = this.wins.some((n) => n >= this.st.rounds);
+      const over = this.wins.some((n) => n >= this.rounds);
       if (this.pt > (over ? 3 : 2.1)) {
         if (over) { this.phase = "done"; if (!this.ended) { this.ended = true; this.o.onEnd(this.matchWinner); } }
         else { this.round++; this.resetRound(); }
@@ -1348,7 +1352,12 @@ export class Match {
       // three-way: they are out, and the round goes on until one is left
       v.out = true; v.active = []; v.aura = 0; this.beams = this.beams.filter((b) => b.owner !== v);
       const left = this.fs.filter((f) => !f.out);
-      if (left.length > 1) {
+      if (this.o.coop) {
+        // humans against the boss: the round is over when the boss falls or both humans have
+        const humans = left.filter((f) => f.pl !== 2), bossUp = left.some((f) => f.pl === 2);
+        if (humans.length && bossUp) { this.popup(v.x, v.y - 62, "DOWN!", "#ff6f8a"); this.slowT = Math.max(this.slowT, .5); this.sfx("ko"); this.shake = Math.max(this.shake, 4); return; }
+        a = bossUp ? this.fs[2] : humans[0] ?? a;
+      } else if (left.length > 1) {
         this.popup(v.x, v.y - 62, "OUT!", "#ff6f8a"); this.burst(v.x, v.y - 24, 24, "#fff", 220);
         this.slowT = Math.max(this.slowT, .5); this.sfx("ko"); this.shake = Math.max(this.shake, 4); this.flashA = Math.max(this.flashA, .5); this.flashC = "255,255,255";
         return;
@@ -2308,7 +2317,7 @@ export class Match {
     this.bar(g, bx, 43, bw, 5, lf, gl, frac < .25 && Math.floor(this.clock * 6) % 2 === 0 ? "#ff9fb0" : mc, hc, false, cur > 0);
     this.bar(g, bx, 50, bw, 2, f.ki / 100, f.ki / 100, "#4aa8ff", "#9fd6ff", false);
     const full = f.meter >= 100; this.bar(g, bx, 54, bw, 2, f.meter / 100, f.meter / 100, full ? "#ffc83d" : "#ff6fae", full ? "#fff" : "#ffc2dd", false);
-    for (let i = 0; i < this.st.rounds; i++) { const x = bx + bw + 3 + i * 6, won = i < this.wins[f.pl]; g.fillStyle = "#120a22"; g.fillRect(x - 1, 42, 6, 6); g.fillStyle = won ? "#ffd86b" : "#3a2d5a"; g.fillRect(x, 43, 4, 4); }
+    for (let i = 0; i < this.rounds; i++) { const x = bx + bw + 3 + i * 6, won = i < this.wins[f.pl]; g.fillStyle = "#120a22"; g.fillRect(x - 1, 42, 6, 6); g.fillStyle = won ? "#ffd86b" : "#3a2d5a"; g.fillRect(x, 43, 4, 4); }
     if (f.nx) { const w = Math.round(12 * f.formG / 100); g.fillStyle = f.formG >= 100 ? "#fff3a0" : "#c9a23d"; g.fillRect(bx - 14, 48, w, 1); }
     if (f.combo >= 2 && f.comboT > 0 && f.tr.gim !== "komi") { const sTxt = `${f.combo} HITS  ${Math.round(f.comboDmg)} DMG`; textC(g, sTxt, 160, 60, f.comboPop > 0 ? "#fff" : MINT, 1, "#120a22"); }
   }
@@ -2352,7 +2361,7 @@ export class Match {
       const hint = full && (!formReady || Math.floor(this.clock) % 2 === 0) ? "ULT READY" : formReady ? (key && key.length <= 6 ? `FORM UP: ${key}` : "FORM UP") : "";
       if (hint) { const hy = this.team[f.pl].length > 2 ? 54 : this.bench[f.pl] ? 49 : 37; text(g, hint, right ? sx + 70 - textW(hint) : sx, hy, hint === "ULT READY" ? (pulse ? "#fff3a0" : "#ffc83d") : "#ffd86b", 1, "#120a22"); }
       // round pips
-      for (let i = 0; i < this.st.rounds; i++) {
+      for (let i = 0; i < this.rounds; i++) {
         const x = right ? 316 - 5 - i * 8 : 4 + i * 8, won = i < this.wins[f.pl];
         g.fillStyle = "#120a22"; g.fillRect(x - 1, 35, 7, 7); g.fillStyle = won ? "#ffd86b" : "#3a2d5a"; g.fillRect(x, 36, 5, 5); if (won) { g.fillStyle = "#fff"; g.fillRect(x + 1, 37, 2, 1); }
       }
