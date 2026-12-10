@@ -4,7 +4,7 @@ import { loadSettings, saveSettings } from "./settings";
 import { Audio8 } from "./audio";
 import { Input } from "./input";
 import { Screens } from "./screens";
-import { Match } from "./fight";
+import { Match, ULT_SPEED } from "./fight";
 import { textC, text, textW } from "./font";
 import { loadPack, type Char } from "./roster";
 import { loadIcons, img } from "./assets";
@@ -76,14 +76,14 @@ class Clash {
     }
     const v = this.film = this.filmFor(src);
     if (v.hidden) {
-      v.hidden = false; v.currentTime = 0; v.muted = false; v.volume = Math.min(1, this.settings.master / 10); this.filmAt = performance.now();
+      v.hidden = false; v.currentTime = 0; v.playbackRate = ULT_SPEED; v.muted = false; v.volume = Math.min(1, this.settings.master / 10); this.filmAt = performance.now();
       this.audio.stopMusic();
       v.play().catch(() => { v.muted = true; v.play().catch(() => { c.film = undefined; }); });
     }
     if (this.paused) { if (!v.paused) v.pause(); return; }
     if (v.paused && !v.ended) v.play().catch(() => {});
     // a slow connection stalls the film, not the fight forever: past a few seconds late the fight goes on without it
-    if (!v.ended && performance.now() - this.filmAt < (c.dur + 4) * 1000) c.t = Math.min(c.t, v.currentTime);
+    if (!v.ended && performance.now() - this.filmAt < (c.dur + 4) * 1000) c.t = Math.min(c.t, v.currentTime / ULT_SPEED);
   }
 
   private tick() {

@@ -17,6 +17,8 @@ const G = 900, WALL_L = 14, WALL_R = 306, EDGE_L = 34, EDGE_R = 286;
 const WALK = 88, RUN = 210, DASH = 310, BACKDASH = 250, JUGGLE_MAX = 14;
 /** combo ranks: the hit count each starts at, its name and colour ("" = rainbow) */
 const RANKS: [number, string, string][] = [[3, "NICE", "#c9ffd8"], [6, "GREAT", "#c9ffd8"], [10, "AWESOME", "#fff3a0"], [15, "INSANE", "#ff9f5c"], [20, "CRAZY", "#ff6f8a"], [30, "GODLIKE", ""], [40, "LEGENDARY", ""], [50, "UNREAL", ""]];
+/** Share of the super meter a fighter keeps from each gain, and how much faster than its source art an ultimate plays. */
+export const ULT_BUILD = .55, ULT_SPEED = 1.3;
 type St = "idle" | "walk" | "back" | "run" | "jump" | "block" | "punch" | "kick" | "blast" | "special" | "ult" | "throw" | "dash" | "dodge" | "hit" | "air" | "down" | "ko" | "win";
 const FREE: St[] = ["idle", "walk", "back", "run", "jump", "block"];
 /** What the arena does to you. Walls bounce you, cliffs and lava let you be kicked off, ice is slippery, and some stages throw things at you. */
@@ -198,6 +200,9 @@ export class Match {
       if (this.pt > t0 + 1.95) { this.phase = "fight"; this.pt = 0; }
     }
     const ctrl = this.phase === "fight";
+    // ultimates are earned slowly: whatever a tick adds to the super bar (hits, blocks, combos, time) is scaled down here, in one
+    // place, so no gain site can forget it. Saitama's takes four times longer still: he is the one who ends the round.
+    const m0 = this.fs.map((f) => f.meter);
     // a speedster's own clock runs fast (moving, swinging, recovering from their own moves) but not while
     // they are being hit: their opponent's hitstun stays normal, so they get far more hits in a combo
     for (const f of this.fs) this.step(f, this.other(f), sdt * (f.tr.quick > 1 && f.stopT <= 0 && !this.canFall(f) ? f.tr.quick : 1), ctrl);
@@ -217,6 +222,7 @@ export class Match {
       f.layer = layer;
     }
     this.ambient(sdt);
+    this.fs.forEach((f, i) => { const d = f.meter - m0[i]; if (d > 0) f.meter = Math.min(100, m0[i] + d * this.ultBuild(f)); });
 
     if (this.phase === "fight" && this.st.time > 0) {
       this.timer -= dt;
@@ -652,16 +658,18 @@ export class Match {
       return;
     }
     if (o.grounded && (o.state === "block" || o.state === "back")) { this.strike(f, o, { dmg: ultDamage(pk.g.ult), kb: 230, stun: .5, heavy: true, chip: .2, hs: 8 }); this.popup(o.x, o.y - 62, "GUARDED", "#9fe8ff"); return; }
-    const scale = Math.max(.55, 1 - o.gotHit * .035), ms = pk.u.ms, dur = animLen(ms) / 1000;
-    const imp = pk.u.imp.length ? pk.u.imp.map((x) => Math.min(dur - .1, x / 1000)) : [dur * .6];
+    const scale = Math.max(.55, 1 - o.gotHit * .035), ms = pk.u.ms, dur = animLen(ms) / 1000 / ULT_SPEED;
+    const imp = pk.u.imp.length ? pk.u.imp.map((x) => Math.min(dur - .1, x / 1000 / ULT_SPEED)) : [dur * .6];
     this.beams = this.beams.filter((b) => b.owner !== o); if (this.domain?.owner === o) this.domain = null;
     o.move = null; o.active = []; o.dashT = 0; o.parryT = 0; o.counterT = 0; o.aura = 0; o.state = "hit"; o.stun = 99; o.vx = 0; o.t = 0;
-    const dmg = ultDamage(pk.g.ult) * f.ch.power * f.pow * scale * (1 - o.buffDef) * o.guard;
+    let dmg = ultDamage(pk.g.ult) * f.ch.power * f.pow * scale * (1 - o.buffDef) * o.guard;
+    // Serious Punch is the whole joke of the character: it takes nearly everything off whoever it lands on
+    if (/serious punch/i.test(pk.g.ult.name ?? "")) dmg = Math.max(dmg, o.maxHp * .92);
     // a fighter with a knockout film plays it instead, but only when this hit is certain to finish them: enough damage,
     // and no death form or revive waiting to get them back up (a film that ends with them standing would be a lie)
     const sure = dmg >= o.hp && !(o.tr.deathForm && !o.deathUsed) && !(o.tr.revive && o.revives > 0);
     if (pk.ko && sure) {
-      const fd = pk.ko / 1000;
+      const fd = pk.ko / 1000 / ULT_SPEED;
       this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: `/clash/film/${f.ch.slug}.mp4` };
       this.sfx("boom"); return;
     }
@@ -1329,6 +1337,8 @@ export class Match {
     if (this.crack) { this.crack.t += dt; if (this.crack.t > 1.4) this.crack = null; }
     if (this.domain) this.domain.t += dt;
   }
+  /** How much of every point of super meter a fighter actually keeps. */
+  private ultBuild(f: Fighter) { return f.ch.slug?.startsWith("saitama") ? ULT_BUILD / 4 : ULT_BUILD; }
   private ambient(dt: number) {
     for (const e of this.embers) { e.x += (e.vx + Math.sin(this.clock + e.y) * 4) * dt; e.y += e.vy * dt; e.life -= dt; if (e.life <= 0 || e.y < -4) { e.x = rnd(SW); e.y = SH + rnd(10); e.life = 3 + rnd(4); } }
     // aura sparks while charging
@@ -1515,7 +1525,7 @@ export class Match {
     g.save(); g.translate(ox, oy);
     g.drawImage(stageArt(this.o.stage) ?? this.stage.img, 0, 0); this.drawProps(g);
     g.fillStyle = "rgba(8,4,20,.35)"; g.fillRect(0, 0, SW, SH);
-    if (!drawAnim(g, f.ch.slug!, "ult", frameAt(pk.u.ms, c.t * 1000), pk.u.c, 160, 90, 0, 0, 2, f.face < 0)) {
+    if (!drawAnim(g, f.ch.slug!, "ult", frameAt(pk.u.ms, c.t * 1000 * ULT_SPEED), pk.u.c, 160, 90, 0, 0, 2, f.face < 0)) {
       const art = cutinArt(f.ch.slug); if (art) g.drawImage(art, 0, 0, 160, 90, 0, 0, 320, 180);
     }
     g.restore();
