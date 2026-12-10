@@ -11,11 +11,24 @@ export function ClashClient() {
 
   useEffect(() => {
     let handle: { destroy(): void } | null = null, gone = false;
-    void import("@/lib/games/clash/engine").then(({ startClash }) => {
+    // key bindings and settings follow the member's account: fetch theirs before the game reads the browser's copy, and save every change back
+    let timer: ReturnType<typeof setTimeout> | undefined, off: (() => void) | undefined;
+    void (async () => {
+      const [{ startClash }, st] = await Promise.all([import("@/lib/games/clash/engine"), import("@/lib/games/clash/settings")]);
+      let signedIn = false;
+      try {
+        const r = await fetch("/api/clash/prefs", { cache: "no-store" });
+        if (r.ok) {
+          signedIn = true; const { prefs } = (await r.json()) as { prefs: unknown };
+          if (prefs) st.adoptSettings(prefs);
+          else { const mine = st.localSettingsJson(); if (mine) void fetch("/api/clash/prefs", { method: "POST", body: mine }); }
+        }
+      } catch { /* offline or signed out: the browser's copy is used */ }
       if (gone || !canvas.current) return;
+      if (signedIn) { st.watchSettings((json) => { clearTimeout(timer); timer = setTimeout(() => void fetch("/api/clash/prefs", { method: "POST", body: json }).catch(() => {}), 800); }); off = () => st.watchSettings(null); }
       handle = startClash(canvas.current);
-    });
-    return () => { gone = true; handle?.destroy(); };
+    })();
+    return () => { gone = true; clearTimeout(timer); off?.(); handle?.destroy(); };
   }, []);
 
   return (

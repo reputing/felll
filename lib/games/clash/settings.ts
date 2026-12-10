@@ -21,7 +21,13 @@ export function loadSettings(): Settings {
   } catch { /* first visit or blocked storage */ }
   return { ...DEFAULT_SETTINGS, binds: DEFAULT_BINDS.map((d) => ({ ...d })) };
 }
-export function saveSettings(s: Settings) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } }
+/** Called after every save, so the page can copy the settings to the member's account (components/games/clash-client.tsx). */
+let onSaved: ((json: string) => void) | null = null;
+export function watchSettings(fn: ((json: string) => void) | null) { onSaved = fn; }
+/** Settings that came from the member's account replace this browser's copy before the game starts. */
+export function adoptSettings(raw: unknown) { try { localStorage.setItem(KEY, JSON.stringify(raw)); } catch { /* ignore */ } }
+export function localSettingsJson(): string | null { try { return localStorage.getItem(KEY); } catch { return null; } }
+export function saveSettings(s: Settings) { try { const j = JSON.stringify(s); localStorage.setItem(KEY, j); onSaved?.(j); } catch { /* ignore */ } }
 
 const NAMES: Record<string, string> = { ArrowLeft: "LEFT", ArrowRight: "RIGHT", ArrowUp: "UP", ArrowDown: "DOWN", Comma: ",", Period: ".", Slash: "/", Semicolon: ";", Quote: "'", Space: "SPACE", ShiftLeft: "LSHIFT", ShiftRight: "RSHIFT", ControlLeft: "LCTRL", ControlRight: "RCTRL", Enter: "ENTER", Backslash: "\\", BracketLeft: "[", BracketRight: "]", Minus: "-", Equal: "=", Backquote: "`", NumpadEnter: "N-ENTER", NumpadAdd: "N+", NumpadSubtract: "N-" };
 export function keyName(code: string): string {
