@@ -40,6 +40,7 @@ class Clash {
     this.last = { chars, cpu, stage, teams }; this.paused = false; this.pauseSel = 0;
     this.input.soloMode = cpu[1]; this.input.flush();
     this.match = new Match({
+      filmReady: (src) => { const v = this.films.get(src); return !!v && v.readyState >= 3; },
       chars, teams, cpu, stage, settings: this.settings, audio: this.audio, input: this.input,
       onEnd: (winner) => {
         const m = this.match; this.match = null;
@@ -80,6 +81,8 @@ class Clash {
       this.audio.stopMusic();
       v.play().catch(() => { v.muted = true; v.play().catch(() => { c.film = undefined; }); });
     }
+    // never leave the player looking at a frozen or black frame: if it has not really started within a second and a half, drop it
+    if (!this.paused && !v.ended && performance.now() - this.filmAt > 1500 && v.currentTime < .3) { c.film = undefined; return; }
     if (this.paused) { if (!v.paused) v.pause(); return; }
     if (v.paused && !v.ended) v.play().catch(() => {});
     // a slow connection stalls the film, not the fight forever: past a few seconds late the fight goes on without it

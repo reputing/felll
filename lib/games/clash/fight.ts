@@ -111,7 +111,7 @@ interface Part { x: number; y: number; vx: number; vy: number; life: number; max
 interface Fx { kind: "slash" | "ring" | "star" | "text" | "spr"; x: number; y: number; t: number; max: number; a: number; c: string; r?: number; s?: string; row?: number; big?: boolean; flip?: boolean }
 interface Ghost { img: HTMLCanvasElement; x: number; y: number; face: number; t: number; max: number }
 
-export interface MatchOpts { chars: Char[]; /** tag team: two fighters per side, the first one starts. Three sides is the 1v1v1 free-for-all. */ teams?: Char[][]; cpu: boolean[]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: number) => void }
+export interface MatchOpts { /** whether a knockout film is loaded enough to play at once */ filmReady?: (src: string) => boolean; chars: Char[]; /** tag team: two fighters per side, the first one starts. Three sides is the 1v1v1 free-for-all. */ teams?: Char[][]; cpu: boolean[]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: number) => void }
 
 export class Match {
   fs: Fighter[]; bench: (Fighter | null)[] = []; team: Fighter[][]; pendingTag: number[] = [];
@@ -120,7 +120,7 @@ export class Match {
   timer: number; clock = 0; hitstop = 0; slow = 1; slowT = 0; shake = 0; flashA = 0; flashC = "255,255,255";
   fx: StageFx = STAGE_FX[0]; clash: { a: Fighter; b: Fighter; t: number; bar: number; dur: number; seed: number } | null = null; clashCd = 0; envT = 5;
   /** an ultimate on screen: "cut" is the cut-in flash before it (or the old drawn cutscene), "anim" the animated ultimate itself */
-  cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
+  cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; fx?: number; vx?: number; fz?: number; last?: number; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
   props: Prop[] = []; edgeL = EDGE_L; edgeR = EDGE_R; entrLen = 0; domain: { owner: Fighter; t: number } | null = null; crack: { x: number; y: number; t: number } | null = null;
   /** a side, -1 none yet, -2 a draw */
   roundWinner = -1; banner = ""; bannerT = 0; stage: Stage; matchWinner = -1; ended = false; sfxFlag = 0;
@@ -668,17 +668,22 @@ export class Match {
     // a fighter with a knockout film plays it instead, but only when this hit is certain to finish them: enough damage,
     // and no death form or revive waiting to get them back up (a film that ends with them standing would be a lie)
     const sure = dmg >= o.hp && !(o.tr.deathForm && !o.deathUsed) && !(o.tr.revive && o.revives > 0);
-    if (pk.ko && sure) {
+    // the film is one fixed picture of one opponent, so it only plays against that opponent, and only if it is already loaded:
+    // a black screen or the wrong fighter being punched is worse than the pixel ultimate
+    const src = `/clash/film/${f.ch.slug}.mp4`, nm = `${o.ch.name} ${o.ch.form ?? ""}`.trim().toLowerCase();
+    const vs = !pk.kf || pk.kf.toLowerCase() === nm || pk.kf.toLowerCase() === o.ch.name.toLowerCase();
+    if (pk.ko && sure && vs && this.o.filmReady?.(src) !== false) {
       const fd = pk.ko / 1000 / ULT_SPEED;
-      this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: `/clash/film/${f.ch.slug}.mp4` };
+      this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: src };
       this.sfx("boom"); return;
     }
-    this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg, imp, next: 0 };
+    this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg, imp, next: 0, fx: f.x, vx: o.x };
     this.flashA = .8; this.flashC = "255,255,255"; this.sfx("boom");
   }
   private updateCine(dt: number) {
     const c = this.cine!; c.t += dt;
     if (c.kind === "anim") {
+      if (c.fz! > 0) { c.fz! -= dt; c.t -= dt; return; } // a frame of stillness on every blow
       while (c.next! < c.imp!.length && c.t >= c.imp![c.next!]) { c.next!++; this.ultImpact(c, c.next === c.imp!.length); }
       if (c.t >= c.dur) this.endUlt(c);
       return;
@@ -695,6 +700,7 @@ export class Match {
     v.hp = last ? Math.max(0, v.hp - share) : Math.max(1, v.hp - share); f.comboDmg += share; v.gotHit++; f.combo = v.gotHit; f.comboT = 2.2; f.comboPop = .12;
     v.meter = Math.min(100, v.meter + share * .5);
     this.flashA = Math.max(this.flashA, .55); this.flashC = "255,255,255"; this.shake = Math.max(this.shake, 4); this.sfx("heavy"); if (last) this.sfx("boom");
+    if (!c.film) { c.fz = last ? .16 : .07; c.last = c.t; }
   }
   private endUlt(c: NonNullable<Match["cine"]>) {
     this.cine = null;
@@ -1484,7 +1490,7 @@ export class Match {
     const sh = this.st.shake && this.shake > 0 ? this.shake : 0, ox = Math.round((rnd(2) - 1) * sh), oy = Math.round((rnd(2) - 1) * sh);
     // the film itself is a video element the page lays over the canvas; under it the canvas just holds black
     if (this.cine?.film) { g.fillStyle = "#000"; g.fillRect(0, 0, SW, SH); return; }
-    if (this.cine?.kind === "anim") { this.drawUltAnim(g, ox, oy); return; }
+    if (this.cine?.kind === "anim") { if (hasCell(this.cine.f.ch.slug!, CELL.ultGo)) this.drawUltLive(g, ox, oy); else this.drawUltAnim(g, ox, oy); return; }
     g.save(); g.translate(ox, oy);
     g.drawImage(stageArt(this.o.stage) ?? this.stage.img, 0, 0);
     this.drawProps(g);
@@ -1518,6 +1524,75 @@ export class Match {
       const im = propArt(this.o.stage, p.broken ? p.d.broken : p.d.intact);
       if (im) g.drawImage(im, p.d.x + (p.shake > 0 ? Math.round(rnd(2) - 1) : 0), p.d.y);
     }
+  }
+
+  /** The ultimate, staged live at 60 fps with the two fighters actually in the match instead of the pack's fixed 30 fps scene: the camera
+   *  pushes in on the caster, a cut-in slashes across, the caster dashes through afterimages, then every impact lands as its own
+   *  attack frame, a freeze, a camera punch and sparks, and the last one throws the victim across the stage. */
+  private drawUltLive(g: CanvasRenderingContext2D, ox: number, oy: number) {
+    const c = this.cine!, f = c.f, v = c.v!, slug = f.ch.slug!, imps = c.imp!, T = c.t, D = c.dur, dir = (c.vx! >= c.fx! ? 1 : -1) as 1 | -1;
+    const i0 = imps[0], lastT = imps[imps.length - 1], wind = Math.min(i0 * .55, D * .25), ease = (k: number) => k * k * (3 - 2 * k), cl = (k: number) => Math.max(0, Math.min(1, k));
+    // how many blows have landed, and how long ago the latest did
+    let n = 0; for (const t of imps) if (T >= t) n++;
+    const since = n ? T - imps[n - 1] : 9, flung = T >= lastT;
+    // the caster: winds up in place, dashes in, then stays at striking distance
+    const reach = c.vx! - dir * 24, dashK = ease(cl((T - wind) / Math.max(.05, i0 - wind - .08)));
+    const fx = c.fx! + (reach - c.fx!) * dashK, dashing = T > wind && dashK < 1;
+    // the victim: shoved back a little with each blow, then thrown on the last
+    const push = n * 3 + (since < .12 ? (1 - since / .12) * 5 : 0), fl = flung ? T - lastT : 0;
+    const vx = c.vx! + dir * (push + fl * 210), vy = v.y - (flung ? Math.sin(Math.min(1, fl * 1.1) * Math.PI) * 46 : 0);
+    // camera: wide on the opening, tight on the exchange, punching in on every blow
+    const mid = (fx + vx) / 2, zoom = 1.15 + .45 * ease(cl(T / Math.max(.2, wind))) * (1 - ease(cl((T - lastT) / .9))) + (since < .14 ? .3 * (1 - since / .14) : 0);
+    const cx = T < wind ? fx : mid, cy = GROUND - 30;
+    g.save(); g.translate(ox, oy);
+    g.translate(SW / 2, 112); g.scale(zoom, zoom); g.translate(-cx, -cy);
+    g.drawImage(stageArt(this.o.stage) ?? this.stage.img, 0, 0); this.drawProps(g);
+    g.fillStyle = "rgba(10,4,26,.4)"; g.fillRect(-200, -100, SW + 400, SH + 300);
+    const put = (img: HTMLCanvasElement | null, x: number, y: number, face: number, a = 1, rot = 0, tint?: string) => {
+      if (!img) return; g.save(); g.globalAlpha = a; g.translate(Math.round(x), Math.round(y - (rot ? 26 : 0))); g.scale(face, 1); if (rot) g.rotate(rot * face);
+      g.drawImage(img, -OX, -OY + (rot ? 26 : 0)); if (tint) { g.globalAlpha = a * .8; g.drawImage(silhouette(img, tint), -OX, -OY + (rot ? 26 : 0)); } g.restore();
+    };
+    // what the caster is doing: wind-up pose, dash pose, then a strip frame for the blow that is about to land or just did
+    const blow = Math.min(imps.length - 1, n), toNext = imps[blow] - T, row = blow % 5, swinging = n > 0 && since < .2 ? true : toNext < .2 && T > wind;
+    const phase = swinging ? cl(since < .2 && n > 0 ? .5 + since / .4 : 1 - toNext / .2) : 0;
+    const cast = T < wind ? sheetFrame(slug, CELL.ultWind) : dashing ? sheetFrame(slug, CELL.dash) ?? sheetFrame(slug, CELL.ultGo) : swinging ? (atkFrame(slug, row, Math.min(7, Math.floor(phase * 8))) ?? sheetFrame(slug, CELL.punch + (blow % 3))) : sheetFrame(slug, CELL.ultGo);
+    // afterimages while dashing, and a charge aura during the wind-up
+    if (dashing) for (let i = 4; i >= 1; i--) put(sheetFrame(slug, CELL.dash) ?? cast, fx - dir * i * 9, f.y, dir, .4 - i * .07, 0, f.col.l);
+    if (T < wind) { g.save(); g.globalCompositeOperation = "lighter"; for (let i = 0; i < 3; i++) { g.globalAlpha = .18 + .06 * Math.sin(T * 30 + i); g.fillStyle = f.col.b; this.ell(g, fx, f.y - 26, 12 + i * 5 + (T / wind) * 8, 28 + i * 8); } g.restore(); }
+    const hitImg = flung ? sheetFrame(slug === v.ch.slug ? slug : v.ch.slug, CELL.koFall) : sheetFrame(v.ch.slug, since < .1 ? CELL.airHit : CELL.hit);
+    put(hitImg, vx + (since < .1 ? (Math.random() - .5) * 3 : 0), vy, -dir, 1, flung ? Math.min(1.4, fl * 3) * -1 : 0, since < .06 ? "#ffffff" : undefined);
+    put(cast, fx, f.y, dir);
+    // sparks and a burst of lines where each blow lands
+    if (n > 0 && since < .35) {
+      const k = since / .35, px = vx - dir * 4, py = vy - 30;
+      g.save(); g.globalAlpha = 1 - k; g.strokeStyle = "#fff"; g.lineWidth = 1.5;
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + n * .7, r0 = 6 + k * 10, r1 = 16 + k * 34 + (i % 3) * 6; g.beginPath(); g.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0); g.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1); g.stroke(); }
+      g.fillStyle = f.col.l; g.beginPath(); g.arc(px, py, 10 * (1 - k) + 2, 0, 7); g.fill(); g.restore();
+    }
+    g.restore();
+    // speed lines on the screen itself while dashing and while blows are landing
+    if (dashing || (n > 0 && since < .3)) {
+      g.save(); g.strokeStyle = dashing ? "rgba(255,255,255,.55)" : `rgba(255,255,255,${.6 * (1 - since / .3)})`; g.lineWidth = 1; const seed = Math.floor(T * 30);
+      for (let i = 0; i < 26; i++) { const y = ((Math.sin(seed * 7.7 + i * 12.9) * 43758) % 1 + 1) % 1 * SH, x0 = ((Math.sin(seed * 3.1 + i * 5.3) * 12345) % 1 + 1) % 1 * SW, len = 40 + (i % 5) * 26; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + dir * -len, y); g.stroke(); }
+      g.restore();
+    }
+    // letterbox bars close in for the exchange, and the cut-in slashes across at the start
+    const bar = Math.round(ease(cl(T / .25)) * 16 * (1 - ease(cl((T - (D - .3)) / .3))));
+    g.fillStyle = "#06020f"; g.fillRect(0, 0, SW, bar); g.fillRect(0, SH - bar, SW, bar);
+    const art = cutinArt(slug);
+    if (art && T < .85) {
+      const k = cl(T / .85), sl = ease(cl(T / .18)) * (1 - ease(cl((k - .75) / .25)));
+      g.save(); g.beginPath(); g.moveTo(0, 52); g.lineTo(SW * sl, 40); g.lineTo(SW * sl, 128); g.lineTo(0, 140); g.closePath(); g.clip();
+      g.drawImage(art, 0, 0, 160, 90, -10 - (1 - k) * 18, 28, 340, 130); g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(0, 0, SW, SH); g.restore();
+    }
+    if (this.flashA > 0) { g.fillStyle = `rgba(${this.flashC},${Math.min(1, this.flashA) * .7})`; g.fillRect(0, 0, SW, SH); }
+    if (T < 1.8) {
+      const nm = f.ch.ult.toUpperCase().slice(0, 30), w = textW(nm), x = f.pl === 0 ? 6 : SW - 6 - w, a = Math.min(1, T / .15, (1.8 - T) / .3);
+      g.globalAlpha = a; g.fillStyle = "rgba(18,10,34,.8)"; g.fillRect(x - 4, bar + 6, w + 8, 12); g.fillStyle = f.col.b; g.fillRect(x - 4, bar + 17, w + 8, 1);
+      text(g, nm, x, bar + 8, "#fff3a0", 1, "#120a22"); g.globalAlpha = 1;
+    }
+    const dealt = Math.round(f.comboDmg);
+    if (n > 0 && dealt > 0) { const s2 = `${dealt} DMG`; text(g, s2, f.pl === 0 ? SW - 8 - textW(s2) : 8, SH - bar - 14, "#fff", 1, "#120a22"); }
   }
   /** The animated ultimate, full screen at 2x over the frozen arena. The art faces right, so a fighter facing left gets it mirrored. */
   private drawUltAnim(g: CanvasRenderingContext2D, ox: number, oy: number) {

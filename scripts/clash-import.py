@@ -101,7 +101,7 @@ def main():
                 "e": {"n": en, "c": ec, "ms": ea["frame_ms"], "w": ea["width"], "h": ea["height"], "a": ea["anchor"]},
                 "h": {"n": hn, "c": hc, "ms": ha["frame_ms"], "t": ha.get("title", ""), "a": ha.get("action", "")},
                 **({"a": {"rows": ca["rows"], "c": ca["columns"]}} if ca else {}),
-                **({"ko": ko} if ko else {}),
+                **({"ko": ko, "kf": d["ultimate_animation"]["knockout_film"]["opponent"]} if ko else {}),
             })
         chars.append({"n": ch["name"], "src": ch["series"], "forms": idx})
         print(f"{ci + 1}/{len(roster)} {ch['name']}", flush=True)
