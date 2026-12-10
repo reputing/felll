@@ -59,10 +59,19 @@ export class Screens {
   }
   private formOf(p: number) { const c = this.chars[this.sel.cur[p]]; return c.forms[this.sel.form[p] % c.forms.length]; }
   go(s: Screen) {
+    if (this.surv && (s === "menu" || s === "title")) this.endSurv();
+    if (s === "menu" || s === "title") this.survMode = false;
     this.scr = s; this.t = 0; this.c.input.flush(); this.c.input.capture = null; this.listening = false;
     this.c.audio.playMusic(s === "select" || s === "stage" ? 3 : s === "result" ? 5 : 7);
     if (s === "select") { this.sel.ready = [false, false, false]; this.sel.picks = [[], [], []]; this.sel.go = 0; this.sel.roulette = 0; this.sel.cpuLocked = false; }
-    if (s === "result") this.resSel = 0;
+    if (s === "result") {
+      this.resSel = 0;
+      if (this.surv && this.result) {
+        if (this.result.winner === 0) this.surv.streak++;
+        else this.surv.over = true;
+        if (this.surv.streak > this.surv.best) { this.surv.best = this.surv.streak; try { localStorage.setItem("cupcake.clash.best.v1", String(this.surv.best)); } catch { /* ignore */ } }
+      }
+    }
     this.c.input.soloMode = false;
   }
   /** Versus on one keyboard opens with a ban phase: each player bans five characters, and nobody can pick them. */
@@ -71,6 +80,15 @@ export class Screens {
   static readonly SIZES = [1, 2, 3, 4, 5, 10]; static readonly COUNTS = [1, 2, 3, 5, 8, 10];
   teamN = 1; banMode = 1; banN = 5; setupRow = 0; private setupSolo = false;
   private phases: ("protect" | "ban")[] = []; private phaseI = 0;
+  /** survival: beat CPU fighters in a row, each tougher than the last. State lives here between matches. */
+  surv: { ch: Char; streak: number; base: number; over: boolean; best: number } | null = null; private survMode = false;
+  private survBest() { try { return +(localStorage.getItem("cupcake.clash.best.v1") || 0); } catch { return 0; } }
+  private endSurv() { if (this.surv) this.c.settings.difficulty = this.surv.base; this.surv = null; this.survMode = false; }
+  private survFight() {
+    const sv = this.surv!; this.c.settings.difficulty = Math.min(5, sv.base + Math.floor(sv.streak / 2));
+    const foe = this.roster[this.chars[Math.floor(Math.random() * this.chars.length)].forms[0]];
+    this.c.input.soloMode = true; this.c.start([sv.ch, foe], [false, true], Math.floor(Math.random() * stageCount()));
+  }
   private get phase() { return this.phases[this.phaseI] ?? "ban"; }
   private get lim() { return this.phase === "protect" ? Math.max(1, this.banN >> 1) : this.banN; }
   isBanned(ci: number) { return this.bans[0].includes(ci) || this.bans[1].includes(ci); }
@@ -124,7 +142,7 @@ export class Screens {
     switch (this.scr) {
       case "title": if (nav.any || nav.ok) { this.sfx("fight"); this.go("menu"); } break;
       case "menu": {
-        const items = 9;
+        const items = 10;
         if (nav.up) { this.menuSel = (this.menuSel + items - 1) % items; this.sfx("select"); }
         if (nav.down) { this.menuSel = (this.menuSel + 1) % items; this.sfx("select"); }
         if (nav.back) { this.sfx("back"); this.go("title"); }
@@ -137,7 +155,8 @@ export class Screens {
           else if (this.menuSel === 4) this.startSelect(false, false, true);
           else if (this.menuSel === 5) this.startSelect(true, false, true);
           else if (this.menuSel === 6) this.startSelect(true);
-          else if (this.menuSel === 7) { this.setSel = 0; this.go("settings"); }
+          else if (this.menuSel === 7) { this.survMode = true; this.surv = null; this.startSelect(true); }
+          else if (this.menuSel === 8) { this.setSel = 0; this.go("settings"); }
           else { this.howPage = 0; this.go("how"); }
         }
         break;
@@ -152,9 +171,15 @@ export class Screens {
       case "select": this.updSelect(dt); break;
       case "stage": this.updStage(dt); break;
       case "result": {
-        if (nav.up) { this.resSel = (this.resSel + 2) % 3; this.sfx("select"); }
-        if (nav.down) { this.resSel = (this.resSel + 1) % 3; this.sfx("select"); }
-        if (nav.ok && this.t > .5) {
+        const n = this.surv ? 2 : 3;
+        if (nav.up) { this.resSel = (this.resSel + n - 1) % n; this.sfx("select"); }
+        if (nav.down) { this.resSel = (this.resSel + 1) % n; this.sfx("select"); }
+        if (nav.ok && this.t > .5 && this.surv) {
+          this.sfx("select");
+          if (this.resSel === 1) this.go("menu");
+          else if (this.surv.over) { this.endSurv(); this.survMode = true; this.startSelect(true); }
+          else this.survFight();
+        } else if (nav.ok && this.t > .5) {
           this.sfx("select"); const r = this.result;
           if (this.resSel === 0 && r) { this.c.input.soloMode = r.cpu[1]; this.c.start(r.chars, r.cpu, r.stage, r.teams); }
           else if (this.resSel === 1) this.startSelect(this.result?.cpu[1] ?? false, !!this.result?.teams, this.result?.chars.length === 3);
@@ -293,6 +318,7 @@ export class Screens {
       S.go += dt;
       if (S.go > .9) {
         // both sides are locked in: now the stage
+        if (this.survMode) { this.surv = { ch: this.roster[S.picks[0][0]], streak: 0, base: this.c.settings.difficulty, over: false, best: this.survBest() }; this.survFight(); return; }
         this.stSel = S.stage + 1; this.stDir = null; this.stDirI = -9; this.stRand = 0; this.go("stage");
       }
     } else S.go = 0;
@@ -406,7 +432,7 @@ export class Screens {
       }
       case "menu": {
         this.backdrop(g, .5); this.logo(g, 10, false);
-        this.menuList(g, ["VERSUS  2P", "VS CPU  1P", "TEAM BATTLE  2P", "TEAM VS CPU  1P", "1V1V1  3P", "1V1V1 VS 2 CPU", "TRAINING  1P", "SETTINGS", "HOW TO PLAY"], this.menuSel, 46, 13);
+        this.menuList(g, ["VERSUS  2P", "VS CPU  1P", "TEAM BATTLE  2P", "TEAM VS CPU  1P", "1V1V1  3P", "1V1V1 VS 2 CPU", "TRAINING  1P", "SURVIVAL  1P", "SETTINGS", "HOW TO PLAY"], this.menuSel, 40, 12);
         textC(g, "$ MADE BY JAH $", 160, 168, GOLD, 1, INK);
         break;
       }
@@ -577,6 +603,11 @@ export class Screens {
       wrap(`"${ch.quote}"`, 26, 3).forEach((l, i) => text(g, l, 146, 46 + i * 9, "#fff", 1, INK));
     }
     textC(g, `ROUNDS  ${r.rounds.join(" - ")}`, 226, 90, LILAC, 1, INK);
+    if (this.surv) {
+      const sv = this.surv;
+      textC(g, sv.over ? `GAME OVER  STREAK ${sv.streak}` : `STREAK ${sv.streak}  NEXT IS TOUGHER`, 226, 98, sv.over ? "#ff6f8a" : GOLD, 1, INK); textC(g, `BEST ${sv.best}`, 226, 106, LILAC, 1, INK);
+      this.menuList(g, [sv.over ? "TRY AGAIN" : "NEXT FIGHT", "MAIN MENU"], this.resSel, 122, 18); return;
+    }
     this.menuList(g, ["REMATCH", "CHARACTER SELECT", "MAIN MENU"], this.resSel, 112, 18);
   }
 }
