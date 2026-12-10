@@ -1,5 +1,5 @@
 // Every screen that is not the fight: title, main menu, how to play, settings, key rebinding, fighter select, results.
-import { SW, SH, GROUND, STAGE_COUNT, getStage, frameFor, portrait, OX, OY } from "./gfx";
+import { SW, SH, GROUND, stageCount, getStage, frameFor, portrait, OX, OY } from "./gfx";
 import { text, textC, textW } from "./font";
 import { getRoster, getChars, ARCH_NAME, type Char, type Pick } from "./roster";
 import { drawAnim, frameAt, animLen, img, stageArt, drawIcon } from "./assets";
@@ -198,7 +198,7 @@ export class Screens {
         if (S.picks[p].length > 0) { S.picks[p].pop(); this.sfx("back"); }
         else if (!S.ready.some((r, i) => r && i !== p && i < this.np)) { this.sfx("back"); this.go("menu"); return; }
       }
-      if (e.ult) { S.stage = ((S.stage + 2) % (STAGE_COUNT + 1)) - 1; this.sfx("select"); }
+      if (e.ult) { S.stage = ((S.stage + 2) % (stageCount() + 1)) - 1; this.sfx("select"); }
     }
     if (nav.pause) { this.sfx("back"); this.go("menu"); return; }
     // in a one-player game the CPU picks its fighter(s) with a little roulette once you lock yours in
@@ -222,7 +222,7 @@ export class Screens {
     if (S.ready.slice(0, this.np).every(Boolean)) {
       S.go += dt;
       if (S.go > .9) {
-        const stage = S.stage < 0 ? Math.floor(Math.random() * STAGE_COUNT) : S.stage;
+        const stage = S.stage < 0 ? Math.floor(Math.random() * stageCount()) : S.stage;
         this.c.input.soloMode = this.solo;
         const teams = S.picks.slice(0, this.np).map((ps) => ps.map((i) => this.roster[i]));
         this.c.start(teams.map((t) => t[0]), teams.map((_, p) => p > 0 && this.solo), stage, this.tag ? teams : undefined);
@@ -246,7 +246,7 @@ export class Screens {
       const fade = Math.min(1, this.home.t / .4); if (fade < 1) { g.fillStyle = `rgba(18,8,40,${1 - fade})`; g.fillRect(0, 0, SW, SH); }
     } else {
       const a = getStage(this.bgI), b = getStage(this.bgI + 1), k = (this.t % 9) / 9, fade = k > .88 ? (k - .88) / .12 : 0;
-      g.drawImage(stageArt(this.bgI % STAGE_COUNT) ?? a.img, 0, 0); if (fade > 0) { g.globalAlpha = fade; g.drawImage(stageArt((this.bgI + 1) % STAGE_COUNT) ?? b.img, 0, 0); g.globalAlpha = 1; }
+      g.drawImage(stageArt(this.bgI % stageCount()) ?? a.img, 0, 0); if (fade > 0) { g.globalAlpha = fade; g.drawImage(stageArt((this.bgI + 1) % stageCount()) ?? b.img, 0, 0); g.globalAlpha = 1; }
     }
     g.fillStyle = `rgba(18,8,40,${dark})`; g.fillRect(0, 0, SW, SH);
     for (const p of this.petals) { g.fillStyle = Math.floor(p.p * 3) % 2 ? "#ffb3d4" : "#ff8fbf"; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); g.fillRect(Math.round(p.x) + 1, Math.round(p.y) + 1, 1, 1); }

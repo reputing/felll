@@ -1,7 +1,9 @@
 // The roster. The real one is the anime-fighter-roster pack (155 characters, 347 playable forms, each with a hand-made sprite sheet,
 // cut-in, animated ultimate, entrance and home scene), imported into public/clash by scripts/clash-import.py and fetched at boot.
 // Below it is the old code-drawn cast, kept only as the fallback if roster.json cannot be fetched.
+import type { StageAnim, StageEv } from "./stageev";
 import { mulberry } from "./gfx-core";
+import { stageMeta } from "./stagemeta";
 
 export type Arch = "ki" | "ninja" | "sword" | "mage" | "brawler" | "speed" | "dark" | "light" | "gun";
 export type UltKind = "beam" | "flurry" | "barrage" | "meteors" | "domain" | "nova" | "fist" | "wave";
@@ -44,7 +46,7 @@ export interface PackForm {
   h: { n: number; c: number; ms: number[]; t: string; a: string };
 }
 export interface PackProp { id: string; label: string; x: number; y: number; width: number; height: number; hp: number; weakness: string; collapse?: [number, number]; intact: string; broken: string; debrisColors: string[] }
-export interface PackStage { id: number; name: string; respawn: [number, number]; hazard: string; surface: string; fallDamage: number; objects: PackProp[] }
+export interface PackStage { id: number; name: string; series?: string; respawn: [number, number]; hazard: string; surface: string; fallDamage: number; objects: PackProp[]; /** looping ambient strips and the stage's events (stageev.ts) */ anim?: StageAnim[]; events?: StageEv[]; signature?: string }
 /** A character on the select screen: its name, series and its forms (indices into getRoster()). */
 export interface Pick { n: string; src: string; forms: number[] }
 
@@ -67,7 +69,7 @@ export function loadPack(): Promise<boolean> {
     if (!d?.forms?.length) return false;
     const chars: Pick[] = d.chars.map((c) => ({ n: c.n, src: c.src, forms: c.forms }));
     pack = { chars, forms: d.forms.map((f, i) => fromPack(f, i, chars)), stages: d.stages };
-    roster = null;
+    roster = null; stageMeta.names = d.stages.map((x) => x.name);
     return true;
   }).catch(() => false);
   return loading;

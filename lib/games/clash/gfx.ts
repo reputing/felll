@@ -1,6 +1,7 @@
 // Everything on screen is generated: fighters are assembled from shaded shapes each time a new pose is needed (then cached), and stages are painted from seeds.
 import { Mask, Pix, Sprite, hsl, ramp, mulberry, mix, type FillOpt, type Ramp, type RGB } from "./gfx-core";
 import { SKINS, type Char } from "./roster";
+import { stageMeta } from "./stagemeta";
 import { portraitArt, sheetFrame, cellFor } from "./assets";
 
 export const FW = 64, FH = 72, OX = 32, OY = 66; // fighter frame size and the feet origin inside it
@@ -740,15 +741,17 @@ const STAGES: { name: string; build: (g: CanvasRenderingContext2D, r: () => numb
   { name: "Frost Cavern", build: (g, r) => { gradient(g, [[10, 30, 70], [30, 80, 130], [90, 170, 200], [200, 240, 250]], 0, GROUND); for (let i = 0; i < 16; i++) { const x = Math.floor(r() * SW), h = 20 + Math.floor(r() * 40), w = 5 + Math.floor(r() * 6); g.fillStyle = hex([170, 220, 240]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w / 2, h); g.closePath(); g.fill(); } hills(g, r, 134, 60, [120, 180, 220], true); hills(g, r, 146, 34, [70, 120, 170]); stars(g, r, 40, 70); const f: RGB = [150, 200, 228]; floor(g, f, 0, r); return { ember: [200, 240, 255], floor: f }; } },
   { name: "Star Arena", build: (g, r) => { gradient(g, [[6, 6, 24], [18, 14, 56], [50, 24, 90]], 0, GROUND); stars(g, r, 150, 150); disc(g, 70, 70, 28, [120, 150, 230]); disc(g, 76, 64, 5, [150, 180, 255]); disc(g, 250, 50, 12, [250, 170, 110]); for (let i = 0; i < 10; i++) { const x = 20 + i * 30; g.fillStyle = hex([70, 80, 150]); g.fillRect(x, 132 - (i % 3) * 8, 2, 18 + (i % 3) * 8); } const f: RGB = [64, 70, 110]; floor(g, f, 0, r); for (let x = 0; x < SW; x += 16) { g.fillStyle = hex([140, 200, 255]); g.fillRect(x, GROUND + 2, 8, 1); } return { ember: [170, 200, 255], floor: f }; } },
 ];
-export const STAGE_COUNT = STAGES.length;
+/** Stages beyond the eight drawn ones come from the pack: it supplies their names and art. */
+export const stageCount = () => Math.max(STAGES.length, stageMeta.names.length);
 const stageCache = new Map<number, Stage>();
 export function getStage(i: number): Stage {
+  const named = stageMeta.names[i];
   i = ((i % STAGES.length) + STAGES.length) % STAGES.length;
   let s = stageCache.get(i);
-  if (s) return s;
+  if (s) return named ? { ...s, name: named, music: i } : s;
   const c = document.createElement("canvas"); c.width = SW; c.height = SH;
   const g = c.getContext("2d")!, r = mulberry(1000 + i * 77), res = STAGES[i].build(g, r);
   s = { name: STAGES[i].name, img: c, ember: res.ember, floor: res.floor, music: i };
   stageCache.set(i, s);
-  return s;
+  return named ? { ...s, name: named } : s;
 }
