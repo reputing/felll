@@ -1100,9 +1100,9 @@ export class Match {
   }
   private updateClash(dt: number) {
     const c = this.clash!; c.t += dt;
-    const lv = clamp(this.st.difficulty, 0, 3);
+    const lv = clamp(this.st.difficulty, 0, 5);
     const presses = (f: Fighter) => {
-      if (f.ai) { f.ai.mash += [5, 7, 9, 12][lv] * (.65 + rnd(.7)) * dt; let n = 0; while (f.ai.mash >= 1) { f.ai.mash--; n++; } return n; }
+      if (f.ai) { f.ai.mash += [5, 7, 9, 12, 15, 18][lv] * (.65 + rnd(.7)) * dt; let n = 0; while (f.ai.mash >= 1) { f.ai.mash--; n++; } return n; }
       const e = f.inp.edge; return (e.punch ? 1 : 0) + (e.kick ? 1 : 0) + (e.blast ? 1 : 0) + (e.special ? 1 : 0);
     };
     const pa = presses(c.a), pb = presses(c.b);
@@ -1337,15 +1337,17 @@ export class Match {
 
   // ---------------------------------------------------------------- CPU ---------------------------------------------------
   private think(f: Fighter, o: Fighter, dt: number) {
-    const ai = f.ai!, I = f.inp, lv = clamp(this.st.difficulty, 0, 3);
+    const ai = f.ai!, I = f.inp, lv = clamp(this.st.difficulty, 0, 5);
     const D = [
       { rt: .36, blk: .1, par: .02, agg: .45, sp: .1, chain: .2, dg: 0 }, { rt: .22, blk: .3, par: .08, agg: .7, sp: .2, chain: .45, dg: .05 },
       { rt: .14, blk: .5, par: .22, agg: .95, sp: .3, chain: .75, dg: .15 }, { rt: .07, blk: .7, par: .42, agg: 1.2, sp: .4, chain: .95, dg: .3 },
+      // NIGHTMARE and PERFECT: near frame-perfect reactions, parries most of what it sees, never drops a combo
+      { rt: .035, blk: .55, par: .7, agg: 1.45, sp: .55, chain: 1, dg: .2 }, { rt: .016, blk: .45, par: .88, agg: 1.7, sp: .7, chain: 1, dg: .12 },
     ][lv];
     for (const a of Object.keys(I.held) as (keyof Inp["held"])[]) { I.held[a] = false; I.edge[a] = false; I.buf[a] = Math.max(0, I.buf[a] - dt); }
     const toward = f.face === 1 ? "right" : "left", away = f.face === 1 ? "left" : "right", dist = Math.abs(o.x - f.x);
     // being comboed: now and then the CPU tries to burst out (it is a guess, so it often whiffs and gets locked out)
-    if ((f.state === "hit" || f.state === "air") && f.gotHit >= 3 && lv >= 1 && Math.random() < .006 * lv) I.edge.down = true;
+    if ((f.state === "hit" || f.state === "air") && f.gotHit >= 3 && lv >= 1 && Math.random() < (lv >= 4 ? .05 : .006 * lv)) I.edge.down = true;
     // a special press is the second special (DOWN + SPECIAL) four times in ten, when there is ki for it
     const press = (a: keyof Inp["held"]) => { I.buf[a] = BUFFER; if (a === "special" && Math.random() < .4 && f.ki >= f.mv.special2.cost) I.held.down = true; };
     if (ai.block > 0) { ai.block -= dt; I.held.down = true; }
@@ -1393,6 +1395,16 @@ export class Match {
       else if (lv >= 2 && dist > 70 && r < .2 && f.airDash) { I.edge.dodge = true; I.held[toward] = true; }
       else ai.dir = 1;
       return;
+    }
+    if (lv >= 4 && f.grounded) {
+      // whiff punish: they swung and missed, and are now stuck in the recovery of it. Hit them for it before they can act.
+      const rec = o.move && !o.connected && o.t > o.move.dur * .55 && o.state !== "ult" && o.state !== "throw";
+      if (rec && dist < 48) { I.held[toward] = true; if (lv >= 5 && f.ki >= f.mv.special.cost && r < .5) press("special"); else if (r < .5) press("kick"); else press("punch"); return; }
+      if (rec && dist < 110) { ai.dir = 1; this.startDash(f, 1); return; }
+      // anti-air: they are coming down on top of us, so the uppercut
+      if (o.state === "air" && !o.grounded && dist < 54 && Math.abs(o.x - f.x) < 40) { ai.block = 0; I.held.down = true; press("punch"); return; }
+      // a knocked-down opponent is a setup, not a rest: stand over them and hit as they wake
+      if (o.state === "down" && dist < 34) { press("kick"); return; }
     }
     if (f.meter >= 100 && o.state !== "ko" && (ultFar || dist < 120) && r < D.sp * 2) { press("ult"); return; }
     if (projNear && r < .55) { if (r < .2 * (lv + 1) / 2) { I.edge.down = true; } else if (lv > 0) { I.buf.up = BUFFER; I.held[toward] = true; } else ai.block = .3; return; }

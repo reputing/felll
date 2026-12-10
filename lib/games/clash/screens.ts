@@ -122,7 +122,7 @@ export class Screens {
       { label: "MASTER VOLUME", kind: "num", key: "master" }, { label: "MUSIC", kind: "num", key: "music" }, { label: "SOUND FX", kind: "num", key: "sfx" },
       { label: "ROUND TIME", kind: "opt", key: "time", opts: [30, 60, 90, 99, 120, 180, 240, 300, 0], fmt: (v) => (!v ? "INFINITE" : v >= 120 ? `${v / 60} MIN` : String(v)) },
       { label: "ROUNDS TO WIN", kind: "opt", key: "rounds", opts: [1, 2, 3, 4], fmt: String },
-      { label: "CPU LEVEL", kind: "opt", key: "difficulty", opts: [0, 1, 2, 3], fmt: (v) => ["EASY", "NORMAL", "HARD", "INSANE"][v] },
+      { label: "CPU LEVEL", kind: "opt", key: "difficulty", opts: [0, 1, 2, 3, 4, 5], fmt: (v) => ["EASY", "NORMAL", "HARD", "INSANE", "NIGHTMARE", "PERFECT"][v] },
       { label: "SCREEN SHAKE", kind: "bool", key: "shake" }, { label: "CONTROL HINTS", kind: "bool", key: "hints" },
       { label: "PLAYER 1 CONTROLS", kind: "act", act: "p1" }, { label: "PLAYER 2 CONTROLS", kind: "act", act: "p2" }, { label: "PLAYER 3 CONTROLS", kind: "act", act: "p3" },
       { label: "RESET ALL", kind: "act", act: "reset" }, { label: "BACK", kind: "act", act: "back" },
