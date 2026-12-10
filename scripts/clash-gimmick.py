@@ -152,8 +152,10 @@ def head(sheet, size):
     cell = sheet.crop((0, 0, 64, 72))
     bbox = cell.getbbox()
     top = bbox[1] if bbox else 0
-    cx = (bbox[0] + bbox[2]) // 2 if bbox else 32
-    box = (max(0, cx - 17), max(0, top - 1), max(0, cx - 17) + 34, max(0, top - 1) + 34)
+    # centre on the head itself: the median column of the top rows, so a pod, sword or guitar beside it does not drag the crop sideways
+    xs = sorted(x for y in range(top, min(72, top + 20)) for x in range(64) if cell.getpixel((x, y))[3] > 40)
+    cx = xs[len(xs) // 2] if xs else 32
+    box = (max(0, cx - 14), max(0, top - 1), max(0, cx - 14) + 28, max(0, top - 1) + 28)
     return cell.crop(box).resize((size, size), Image.NEAREST if size >= 28 else Image.LANCZOS)
 
 

@@ -71,7 +71,7 @@ class Fighter {
   /** gimmick state (gimTick / gimE / gimFire): a deleted move, scrambled inputs, held bullets, a save point, anxiety, the box, invisibility,
    *  harmless hits left, the first-attacker mark, the pod timer, E locked, the mech */
   lockName: string | null = null; lockT = 0; lastMove = ""; scr: { t: number; map: string[] } | null = null; holdT = 0; saved: { x: number; hp: number } | null = null; rewound = false; eCd = 0;
-  anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
+  luck = 0; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
   guardM = 0; techT = 0; exT = 0; linkT = 0; rcT = 0; guardAt = -9; lastEnd = -9; wakeD = 0;
   /** the form gauge: fills with time and with damage dealt and taken; full, the form key goes to the next form (each one fills slower) */
   formG = 0; formTier = 0; nx: Char | null = null;
@@ -551,12 +551,16 @@ export class Match {
     // Osaka does whatever comes to mind: any attack key is a random move from her whole kit
     if (f.tr.gim === "osaka" && m.state !== "ult" && m.state !== "throw" && m.name !== "reversal") {
       const pool = (f.grounded ? [f.mv.punch, f.mv.kick, f.mv.blast, f.mv.special, f.mv.special2, NORMALS.p1, NORMALS.p2, NORMALS.p3, NORMALS.k1, NORMALS.k2, NORMALS.sweep, NORMALS.up, NORMALS.smash, NORMALS.lunge] : [NORMALS.airp, NORMALS.airk, f.mv.special2]).filter((x) => x.cost <= f.ki && (f.grounded || x.air || x === NORMALS.airp || x === NORMALS.airk));
-      if (pool.length) { m = pool[Math.floor(Math.random() * pool.length)]; cost = m.cost; this.popup(f.x, f.y - 66, "?", "#ffd86b"); }
+      // what you pressed comes out half the time; the rest is whatever she thought of. One in five is a lucky one that hits 60% harder.
+      f.luck = 0;
+      if (pool.length && Math.random() < .5) { const w = pool.filter((x) => x.state === m.state && !x.name.startsWith("p") && x !== m); if (Math.random() < .5 && w.length) m = w[Math.floor(Math.random() * w.length)]; else m = pool[Math.floor(Math.random() * pool.length)]; cost = m.cost; if (Math.random() < .4) { f.luck = 1; this.popup(f.x, f.y - 66, "LUCKY!", "#ffd86b"); } else this.popup(f.x, f.y - 66, "?", "#ffd86b"); }
     }
     // Kaguya's rule: the first to move in an exchange has shown their hand and takes 10% more for 3s. Monika sees it coming.
     if (m.state !== "ult" && (f.tr.gim === "kaguya" || o2.tr.gim === "kaguya") && !o2.move && o2.loveT <= 0 && f.loveT <= 0) { f.loveT = 3; this.popup(f.x, f.y - 70, "FIRST!", "#ff9f5c"); }
     if (o2.tr.gim === "monika" && m.state !== "ult" && m.state !== "throw") this.fxs.push({ kind: "text", x: f.x, y: f.y - 72, t: 0, max: .35, a: 0, c: "#6fe08a", s: "!" });
     f.lastMove = m.name;
+    // a fighter whose blast throws nothing gets armour on it instead: it hurts, but they walk through it and can keep the combo going
+    if (m.state === "blast" && !m.ev.some((e) => e.k === "proj" || e.k === "beam" || e.k === "meteor" || e.k === "pillar") && f.armorT <= 0) { f.armor = 2; f.armorT = m.dur * .9; this.popup(f.x, f.y - 62, "ARMOUR", "#ffd86b"); }
     if ((m.state === "punch" || m.state === "kick") && this.clock - f.lastEnd < .07 && this.other(f).state === "hit") { f.linkT = m.dur + .2; this.popup(f.x, f.y - 66, "LINK!", "#ffd86b"); }
     f.ki -= cost; f.move = m; f.state = m.state; f.t = 0; f.evI = 0; f.connected = false; f.active = []; f.serial++; f.dashT = 0; f.parryT = 0;
     this.beams = this.beams.filter((b) => b.owner !== f);
@@ -1159,7 +1163,7 @@ export class Match {
     // PUNISH: they swung, it is over, and they are stuck in the recovery: it hurts more and gives a longer stun, so it can lead to a combo
     const punish = !stunned && !counter && !d.throw && !d.trade && !fromUlt && !!v.move && v.state !== "ult" && v.evI >= v.move.ev.length;
     const scale = fromUlt || d.noScale ? 1 : Math.max(.22, 1 - v.gotHit * .048);
-    const dmg = d.dmg * a.ch.power * a.pow * v.guard * scale * (counter ? 1.25 : punish ? 1.45 : 1) * (a.exT > 0 && a.state === "special" ? 1.35 : 1) * (v.loveT > 0 ? 1.1 : 1) * (a.mechT > 0 ? 1.4 : 1) * (a.tr.gim === "zerotwo" && !this.bench[a.pl] ? 1.25 : 1) * this.beatK() * (a.linkT > 0 ? 1.15 : 1) * (otg ? .7 : 1) * (1 - v.buffDef);
+    const dmg = d.dmg * a.ch.power * a.pow * v.guard * scale * (counter ? 1.25 : punish ? 1.45 : 1) * (a.exT > 0 && a.state === "special" ? 1.35 : 1) * (v.loveT > 0 ? 1.1 : 1) * (a.mechT > 0 ? 1.4 : 1) * (a.luck > 0 ? 1.6 : 1) * (a.tr.gim === "zerotwo" && !this.bench[a.pl] ? 1.25 : 1) * this.beatK() * (a.linkT > 0 ? 1.15 : 1) * (otg ? .7 : 1) * (1 - v.buffDef);
     if (v.gotHit === 0) a.comboDmg = 0;
     v.hp = Math.max(0, v.hp - dmg); a.comboDmg += dmg;
     if (d.drain) a.hp = Math.min(a.maxHp, a.hp + d.drain);
