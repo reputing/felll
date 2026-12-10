@@ -55,7 +55,7 @@ export default {
   async fetch(request: Request, env: CloudflareEnv, ctx: { waitUntil(p: Promise<unknown>): void }) {
     const url = new URL(request.url);
     // Clash knockout films live in R2. The browser asks for byte ranges to seek and start early, so honour them.
-    const film = /^\/clash\/film\/([a-z0-9]{1,80})\.mp4$/.exec(url.pathname);
+    const film = /^\/clash\/film\/([a-z0-9-]{1,80})\.mp4$/.exec(url.pathname);
     if (film && env.CLASH_FILMS && (request.method === "GET" || request.method === "HEAD")) {
       const rng = request.headers.get("Range")?.match(/^bytes=(\d*)-(\d*)$/);
       const head = await env.CLASH_FILMS.head(`${film[1]}.mp4`);

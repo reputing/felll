@@ -11,6 +11,7 @@ import { blastMove, kickMove, punchMove, specialMove, ultMove, throwMove, packMo
 import { keyName, type Settings } from "./settings";
 import { newInp, BUFFER, type Inp, type Input } from "./input";
 import type { Audio8 } from "./audio";
+import { pickVariant, seeded, ultFilm } from "./variant";
 
 const G = 900, WALL_L = 14, WALL_R = 306, EDGE_L = 34, EDGE_R = 286;
 /** movement speeds in px/s (times the fighter's speed stat), and how many air hits a juggle takes before it ends in a knockdown */
@@ -71,7 +72,7 @@ class Fighter {
   /** gimmick state (gimTick / gimE / gimFire): a deleted move, scrambled inputs, held bullets, a save point, anxiety, the box, invisibility,
    *  harmless hits left, the first-attacker mark, the pod timer, E locked, the mech */
   lockName: string | null = null; lockT = 0; lastMove = ""; scr: { t: number; map: string[] } | null = null; holdT = 0; saved: { x: number; hp: number } | null = null; rewound = false; eCd = 0;
-  luck = 0; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
+  luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
   guardM = 0; techT = 0; exT = 0; linkT = 0; rcT = 0; guardAt = -9; lastEnd = -9; wakeD = 0;
   /** the form gauge: fills with time and with damage dealt and taken; full, the form key goes to the next form (each one fills slower) */
   formG = 0; formTier = 0; nx: Char | null = null;
@@ -118,7 +119,7 @@ interface Part { x: number; y: number; vx: number; vy: number; life: number; max
 interface Fx { kind: "slash" | "ring" | "star" | "text" | "spr"; x: number; y: number; t: number; max: number; a: number; c: string; r?: number; s?: string; row?: number; big?: boolean; flip?: boolean }
 interface Ghost { img: HTMLCanvasElement; x: number; y: number; face: number; t: number; max: number }
 
-export interface MatchOpts { /** practice room: no timer or knockouts, a dummy that does what you set, frame data and hitboxes */ training?: boolean; /** whether a knockout film is loaded enough to play at once */ filmReady?: (src: string) => boolean; chars: Char[]; /** tag team: two fighters per side, the first one starts. Three sides is the 1v1v1 free-for-all. */ teams?: Char[][]; cpu: boolean[]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: number) => void }
+export interface MatchOpts { /** practice room: no timer or knockouts, a dummy that does what you set, frame data and hitboxes */ training?: boolean; /** whether a knockout film is loaded enough to play at once */ filmReady?: (src: string) => boolean; chars: Char[]; /** tag team: two fighters per side, the first one starts. Three sides is the 1v1v1 free-for-all. */ teams?: Char[][]; cpu: boolean[]; stage: number; settings: Settings; audio: Audio8; input: Input; onEnd: (winner: number) => void; /** seeds the cinematic variant rolls, so a replay picks the same ones */ seed?: number }
 
 export class Match {
   fs: Fighter[]; bench: (Fighter | null)[] = []; team: Fighter[][]; pendingTag: number[] = [];
@@ -129,6 +130,8 @@ export class Match {
   /** an ultimate on screen: "cut" is the cut-in flash before it (or the old drawn cutscene), "anim" the animated ultimate itself */
   /** training mode: dummy behaviour, hitboxes on or off, the last combo, and the last block's frame advantage */
   /** the arena rule Monika's Edit has rewritten, for how long; the dark Mai's ultimate pulls over the arena */
+  /** seeded roll for ultimate cinematics, and every pick so far (for a replay or netplay to check) */
+  vrng: () => number = seeded(0); ultLog: { pl: number; slug: string; ult: number; variant: number }[] = [];
   rule: "" | "float" | "heavy" | "mirror" | "timer" = ""; ruleT = 0; dark = 0; hush = false;
   dummy: "stand" | "block" | "crouch" | "jump" | "cpu" = "stand"; boxes = true; trainIdle = 0; trLast = { hits: 0, dmg: 0 }; trAdv: number | null = null; trMove = "";
   cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; fx?: number; vx?: number; fz?: number; last?: number; taps?: number; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
@@ -138,6 +141,7 @@ export class Match {
   private embers: Part[] = [];
 
   constructor(public o: MatchOpts) {
+    this.vrng = seeded(o.seed ?? (Math.random() * 4294967296) >>> 0);
     const sides = o.teams ?? o.chars.map((c) => [c]);
     this.team = sides.map((t, i) => t.slice(0, 2).map((c) => new Fighter(c, i)));
     for (let i = 0; i < this.team.length; i++) for (const f of this.team[i]) { if (o.cpu[i]) f.ai = { think: .5, dir: 0, block: 0, seen: -1, jumpWait: 0, chain: 0, mash: 0 }; else f.inp = o.input.inp[i]; }
@@ -574,8 +578,15 @@ export class Match {
     }
     return true;
   }
+  private ultName(f: Fighter) { const uv = f.ch.pack?.uv; return uv ? uv.n[f.ultN - 1] ?? f.ch.ult : f.ch.ult; }
   private startUlt(f: Fighter) {
     f.meter = 0; this.start(f, f.mv.ult, 0); f.inv = 99; f.vx = 0;
+    // fighters with three ultimates: down + ult is the second, up + ult the third. The cinematic variant is rolled once, here.
+    const uv = f.ch.pack?.uv;
+    if (uv) {
+      f.ultN = f.inp.held.down ? 2 : f.inp.held.up ? 3 : 1; f.ultVar = pickVariant(this.vrng());
+      this.ultLog.push({ pl: f.pl, slug: f.ch.slug!, ult: f.ultN, variant: f.ultVar });
+    }
     // pack fighters flash their cut-in, then throw the opening; the animated ultimate only plays if the opening lands
     this.cine = f.ch.pack ? { f, t: 0, dur: .8, kind: "cut" } : { f, t: 0, dur: f.ch.ultKind === "fist" ? 2.2 : 1.9 }; this.sfx("ult");
     for (let i = 0; i < 24; i++) this.parts.push({ x: f.x + (rnd() - .5) * 20, y: f.y - rnd(50), vx: (rnd() - .5) * 140, vy: -rnd(90), life: .6, max: .6, c: f.col.l, s: 2, g: 0 });
@@ -840,13 +851,23 @@ export class Match {
     // the film is one fixed picture (its own opponent, whoever you are really fighting), played on any knockout as long as it is
     // already loaded: a black screen is worse than the live ultimate
     const src = `/clash/film/${f.ch.slug}.mp4`;
-    if (pk.ko && sure && this.o.filmReady?.(src) !== false) {
+    // the three-ultimate fighters play their chosen cinematic whenever the ultimate connects, lethal or not; damage and timing are the same either way
+    const uv = pk.uv, usrc = uv ? ultFilm(f.ch.slug!, f.ultN, f.ultVar) : "";
+    if (uv && this.o.filmReady?.(usrc) !== false) {
+      const fd = (uv.d[f.ultN - 1]?.[f.ultVar - 1] ?? 9) / ULT_SPEED;
+      this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: usrc };
+      this.ultFx(f, o); this.sfx("boom"); return;
+    }
+    if (pk.ko && !uv && sure && this.o.filmReady?.(src) !== false) {
       const fd = pk.ko / 1000 / ULT_SPEED;
       this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: src };
       this.sfx("boom"); return;
     }
     this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg, imp, next: 0, fx: f.x, vx: o.x };
-    // what each gimmick fighter's ultimate does on top of its hits
+    this.ultFx(f, o);
+  }
+  /** what each gimmick fighter's ultimate does on top of its hits */
+  private ultFx(f: Fighter, o: Fighter) {
     const gk = f.tr.gim;
     if (gk === "monika") { const ks = ["left", "right", "up", "down", "punch", "kick", "blast", "special"]; const map = ks.slice(); for (let i = map.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [map[i], map[j]] = [map[j], map[i]]; } o.scr = { t: 5, map }; this.popup(o.x, o.y - 66, "INPUTS REWRITTEN", "#6fe08a"); }
     if (gk === "kaguya") o.dud = 5;
@@ -1848,7 +1869,7 @@ export class Match {
     }
     if (this.flashA > 0) { g.fillStyle = `rgba(${this.flashC},${Math.min(1, this.flashA) * .7})`; g.fillRect(0, 0, SW, SH); }
     if (T < 1.8) {
-      const nm = f.ch.ult.toUpperCase().slice(0, 30), w = textW(nm), x = f.pl === 0 ? 6 : SW - 6 - w, a = Math.min(1, T / .15, (1.8 - T) / .3);
+      const nm = this.ultName(f).toUpperCase().slice(0, 30), w = textW(nm), x = f.pl === 0 ? 6 : SW - 6 - w, a = Math.min(1, T / .15, (1.8 - T) / .3);
       g.globalAlpha = a; g.fillStyle = "rgba(18,10,34,.8)"; g.fillRect(x - 4, bar + 6, w + 8, 12); g.fillStyle = f.col.b; g.fillRect(x - 4, bar + 17, w + 8, 1);
       text(g, nm, x, bar + 8, "#fff3a0", 1, "#120a22"); g.globalAlpha = 1;
     }
@@ -1868,7 +1889,7 @@ export class Match {
     if (this.flashA > 0) { g.fillStyle = `rgba(${this.flashC},${Math.min(1, this.flashA) * .7})`; g.fillRect(0, 0, SW, SH); }
     // the move's name, briefly, in the corner of the caster's side
     if (c.t < 1.8) {
-      const nm = f.ch.ult.toUpperCase().slice(0, 30), w = textW(nm), x = f.pl === 0 ? 6 : SW - 6 - w, a = Math.min(1, c.t / .15, (1.8 - c.t) / .3);
+      const nm = this.ultName(f).toUpperCase().slice(0, 30), w = textW(nm), x = f.pl === 0 ? 6 : SW - 6 - w, a = Math.min(1, c.t / .15, (1.8 - c.t) / .3);
       g.globalAlpha = a; g.fillStyle = "rgba(18,10,34,.8)"; g.fillRect(x - 4, 6, w + 8, 12); g.fillStyle = f.col.b; g.fillRect(x - 4, 17, w + 8, 1);
       text(g, nm, x, 8, "#fff3a0", 1, "#120a22"); g.globalAlpha = 1;
     }

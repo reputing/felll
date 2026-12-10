@@ -24,3 +24,6 @@ Give each move a purpose in the character's rule, not just damage. Blast = cheap
 ## 6. Delivery
 Put each character in `review/gimmick-batch-NN/<slug>/` with `sheet.png`, `notes.json`, `ultimate-1..3.mp4`. Then the owner runs `python3 scripts/clash-gimmick.py <batch dir>`, which copies the sheet, builds the cut-in and head icons, and registers the roster entry from `notes.json`.
 Rules: lowercase warm copy, no em dashes, no text bigger than 1x in the art, nobody copies another fighter's silhouette.
+
+## 7. Video format (required)
+Encode every ultimate clip as H.264 **yuv420p** (`-pix_fmt yuv420p -colorspace bt709 -movflags +faststart`), 960x540, silent. 4:4:4 / RGB H.264 shows green or fails in browsers. Name them `ultimate-<1-3>-variant-<1-3>.mp4` (variant 1 plays 70% of the time, 2 25%, 3 5%). The game picks the variant once when the ultimate starts; the three ultimates are chosen with T, Down+T and Up+T.

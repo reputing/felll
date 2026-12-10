@@ -5,6 +5,7 @@ import { Audio8 } from "./audio";
 import { Input } from "./input";
 import { Screens } from "./screens";
 import { Match, ULT_SPEED } from "./fight";
+import { ultFilm } from "./variant";
 import { textC, text, textW } from "./font";
 import { loadPack, type Char } from "./roster";
 import { loadIcons, img } from "./assets";
@@ -53,7 +54,7 @@ class Clash {
     });
     this.audio.playMusic(getStage(stage).music);
     // fetch each fighter's knockout film up front so it starts the instant it is earned
-    for (const c of [...chars, ...(teams ?? []).flat()]) if (c.pack?.ko) this.filmFor(`/clash/film/${c.slug}.mp4`);
+    for (const c of [...chars, ...(teams ?? []).flat()]) { if (c.pack?.uv) this.filmFor(ultFilm(c.slug!, 1, 1)); else if (c.pack?.ko) this.filmFor(`/clash/film/${c.slug}.mp4`); }
   }
   /** One video element per film, made on first need and kept (hidden) so a second ultimate is instant. */
   private films = new Map<string, HTMLVideoElement>();
@@ -72,7 +73,10 @@ class Clash {
   private syncFilm() {
     const c = this.match?.cine, src = c?.film;
     // the ultimate's opening is the warning: start fetching this fighter's film now if it was not already
-    if (c && !src && c.kind === "cut" && c.f.ch.pack?.ko) this.filmFor(`/clash/film/${c.f.ch.slug}.mp4`);
+    if (c && !src && c.kind === "cut") {
+      if (c.f.ch.pack?.uv) this.filmFor(ultFilm(c.f.ch.slug!, c.f.ultN, c.f.ultVar));
+      else if (c.f.ch.pack?.ko) this.filmFor(`/clash/film/${c.f.ch.slug}.mp4`);
+    }
     if (!c || !src) {
       if (this.film && !this.film.hidden) { this.film.pause(); this.film.hidden = true; if (this.match) this.audio.playMusic(getStage(this.match.o.stage).music); }
       return;

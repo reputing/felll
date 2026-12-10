@@ -9,7 +9,7 @@ are already in public/clash/roster.json are updated in place.
 
 To add more fighters like this, put a kit in KITS and give the script a folder with their sheet.png. See art/clash/GIMMICK-PROMPT.md.
 """
-import json
+import json, subprocess
 import os
 import sys
 
@@ -131,7 +131,7 @@ KITS = {
         slot("Darling Lunge", 32, .85, [{"type": "warp", "t": .1, "side": "front", "dist": 24}, hit(.25, 6, 34, 1, .25, .04), hit(.37, 6, 34, 1, .25, .04), hit(.5, 12, 38, 5, .4, .06, True)]),
         ult("Strelizia Rush", 46, "fist")), [900, 1400, 1900, 2500, 3000, 3600], 184, ),
 }
-ORDER = ["homura", "bocchi", "mai", "osaka", "kaguya", "komi", "miku", "twob"]  # monika and zerotwo wait for real sheets (their review art is a copy of 2B)
+ORDER = ["monika", "homura", "bocchi", "mai", "osaka", "kaguya", "komi", "miku", "twob", "zerotwo"]
 NAMES = {"monika": "Monika", "homura": "Homura", "bocchi": "Bocchi", "mai": "Mai", "osaka": "Osaka", "kaguya": "Kaguya", "komi": "Komi", "miku": "Miku", "twob": "2B", "zerotwo": "Zero Two"}
 
 
@@ -184,6 +184,17 @@ def main():
                 "e": {"n": 0, "c": 8, "ms": [], "w": 160, "h": 90, "a": [80, 80]}, "h": {"n": 0, "c": 8, "ms": [], "t": "", "a": ""},
                 # sheet-only: the normals pick one of several poses at random (fight.ts m1Cell)
                 "v": 1}
+        # the three ultimates and their cinematic variants: names from notes.json, real clip lengths from the mp4s (ffprobe)
+        notes = json.load(open(os.path.join(src, slug, "notes.json")))
+        names, lens = [], []
+        for ui, u in enumerate(notes["ultimate_cutscenes"], 1):
+            names.append(u["name"]); row = []
+            for vi in (1, 2, 3):
+                fp = os.path.join(src, slug, f"ultimate-{ui}-variant-{vi}.mp4")
+                out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", fp], capture_output=True, text=True).stdout.strip()
+                row.append(round(float(out), 2))
+            lens.append(row)
+        form["uv"] = {"n": names, "d": lens}
         if slug in have:
             i = have[slug]; form["c"] = forms[i]["c"]; forms[i] = form
         else:
