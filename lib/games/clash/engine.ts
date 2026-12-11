@@ -75,7 +75,8 @@ class Clash {
     });
     this.audio.playMusic(getStage(stage).music); if (!this.training) this.startRecording();
     // fetch each fighter's knockout film up front so it starts the instant it is earned
-    if (USE_FILMS) for (const c of [...chars, ...(teams ?? []).flat()]) { if (c.pack?.uv) this.filmFor(ultFilm(c.slug!, 1, 1)); else if (c.pack?.ko) this.filmFor(`/clash/film/${c.slug}.mp4`); }
+    // a 10v10 team match used to queue up to 20 full-size videos at once; the first three of each side are enough, anyone else's film starts fetching when their ultimate begins (syncFilm)
+    if (USE_FILMS) for (const c of [...chars, ...(teams ?? []).flatMap((t) => t.slice(0, 3))]) { if (c.pack?.uv) this.filmFor(ultFilm(c.slug!, 1, 1)); else if (c.pack?.ko) this.filmFor(`/clash/film/${c.slug}.mp4`); }
   }
   /** One video element per film, made on first need and kept (hidden) so a second ultimate is instant. */
   private films = new Map<string, HTMLVideoElement>();
@@ -147,6 +148,8 @@ class Clash {
     if (n === 6) this.acc = 0;
     const g = this.g;
     this.syncFilm();
+    // The game steps at a fixed 60 Hz and draws no in-between frames, so on a 120/144 Hz screen every refresh that ran no step would repaint the exact same picture. Skip those (the loading text is the only thing that animates by wall clock).
+    if (n === 0 && (this.match || this.screens)) return;
     if (this.match) {
       this.match.draw(g); if (this.paused) this.drawPause(g);
     } else if (this.screens) this.screens.draw(g);

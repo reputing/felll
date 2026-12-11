@@ -21,9 +21,16 @@ export class Audio8 {
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .02);
   }
+  private noiseBufs = new Map<number, AudioBuffer>();
   private noise(dur: number, vol: number, dest: AudioNode, hp = 0, at = 0) {
-    const c = this.ctx!, n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const c = this.ctx!, key = Math.round(dur * 1000);
+    // one decaying noise burst per length, built once: this used to allocate and fill a fresh buffer for every hit sound
+    let b = this.noiseBufs.get(key);
+    if (!b) {
+      const n = Math.floor(c.sampleRate * dur); b = c.createBuffer(1, n, c.sampleRate); const d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      this.noiseBufs.set(key, b);
+    }
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g);
     if (hp) { const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = hp; g.connect(f); f.connect(dest); } else g.connect(dest);
     s.start(c.currentTime + at);
