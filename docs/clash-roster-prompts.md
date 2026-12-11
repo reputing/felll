@@ -1,6 +1,6 @@
 # Clash roster brief: every character, every form
 
-167 characters, 359 forms (the repo roster today; the 6 forms you counted past that are slots to fill, see the end).
+167 characters, 359 forms (the whole roster in public/clash/roster.json today; add 6 more and they slot in at the end).
 Each entry has a **look** (what ChatGPT draws), a **GIMMICK** (a mechanic that is theirs alone) and a
 **ULT** (a one-of-a-kind ultimate animation). Paste one entry into the master prompt below.
 
@@ -355,13 +355,459 @@ The ULTIMATE: [ULT]. Every keyframe must differ clearly from the last so it can 
 - **Ackerman Awakening** (glowing eyes, gas bursts). GIMMICK *Awakened Power*: a flash makes her 30% faster. ULT *Red Seam Cut*: a red seam draws across the screen and opens like a zipper.
 
 **ARMIN**
-- **Base** (blond bob, survey jacket). GIMMICK *Plan*: marks an enemy habit; counters it afterwards with a free hit. ULT *Colossal Steam*: a wall of steam, the enemy cannot see.
-- **Colossal Titan** (huge skinless, steam). GIMMICK *Steam Aura*: damages enemies nearby. ULT *Colossal*: a blast of steam and fire.
+- **Base** (blond bob, survey jacket, thin). GIMMICK *Battle Plan*: standing still 2s marks the enemy's habit; the next time they repeat that move he counters for a free combo. Low damage otherwise. ULT *Colossal Steam*: a chalkboard plan appears with arrows, the arrows become real, steam floods the stage white, the enemy is lost inside and gets hit from every arrow at once.
+- **Colossal Titan** (huge skinless giant, steaming muscle). GIMMICK *Steam Aura*: nearby enemies take 1 HP a second and cannot see his hurtbox (it is hidden by steam). ULT *Colossal*: the flash and shockwave of the wall explosion, drawn as a huge white dome that sweeps the arena then reveals a flattened plain.
 
 **ERWIN**
-- **Base** (blond parted hair, one arm, green cloak). GIMMICK *Charge Order*: his dash buffs allies; solo it makes him unflinching. ULT *Survey Charge Line*: a line of soldiers run in a row across the frame.
+- **Base** (blond parted hair, one arm, green cloak). GIMMICK *Charge Order*: tapping special calls a charge; for 4s his movement is +40% and he cannot be knocked back, then he is slow 2s (the cost of leading from the front). ULT *Survey Charge Line*: a line of silhouetted soldiers sprints across the frame in layers, each rank a hit, the last is Erwin alone with a raised hand, flag in the wind.
 
 **REINER**
-- **Base** (broad, blond, soldier). GIMMICK *Shield Wall*: guarding absorbs 50% more. ULT *Armored Breach*: a charge.
-- **Armored Titan** (plated). GIMMICK *Plate*: armour. ULT *Armored Titan Charge*: a plated charge.
+- **Base** (broad, blond, scarred, survey jacket). GIMMICK *Shield Wall*: guarding takes 50% less guard-meter damage and returns 2 ki. Slow. ULT *Armored Breach*: a shoulder charge through three layers of wall, each layer a different stage prop, the frame ends with the enemy in the wall.
+- **Armored Titan** (plated giant, hardened skin). GIMMICK *Hardened Plate*: the first 3 hits each exchange do 70% less damage; plates crack visibly and fall off. ULT *Armored Titan Charge*: a shoulder tackle with a freight-train screen shake, plates flying off and the stage floor splintering.
 
+# SWORD ART ONLINE
+
+**KIRITO**
+- **Base** (black coat, black hair, one sword). GIMMICK *Skill Chain*: hitting the next sword skill within 0.5s of the last chains for +15% each, up to 5. ULT *Starburst Stream*: 16 blue-white slashes drawn as a glowing grid, each slash has a number, the last is a flash.
+- **Dual Wield** (two swords, blue-black coat). GIMMICK *Dual Overdrive*: alternate left and right normals to build a gauge; at full, hits become unblockable for 4s. ULT *Eclipse Bladework*: 27 hits drawn as a solar eclipse, a black disc with gold edges.
+- **Alfheim Spriggan** (black wings, green accents). GIMMICK *Free Flight*: can hover for 3s and dive. ULT *Spriggan Night Dive*: a swoop from the moon, the whole screen dark except a slash line.
+- **Underworld Blue Rose Sword** (white-blue sword, ice). GIMMICK *Frost Zone*: each hit freezes a patch of floor. ULT *Night Sky Frost*: a night sky of ice stars, a rose of frost blooms around the enemy.
+- **GGO Avatar** (futuristic coat, photon blade, pistol). GIMMICK *Bullet Line*: sees projectile paths as red lines and can slash bullets. ULT *Photon Blade Rush*: green-lit digital wireframe corridor, he cuts through it.
+
+**ASUNA**
+- **Base** (red-white knight outfit, long brown hair, rapier). GIMMICK *Flash Thrust*: all her attacks are thrusts with long reach; a perfect-spaced hit gives crit. ULT *Mother's Rosario*: 11 thrusts in a perfect line, each a gold spark, a rosary of light.
+- **Alfheim Undine** (blue hair, water sprite). GIMMICK *Healing Water*: special heals 8 HP over 4s but she cannot attack while casting. ULT *Water Rapier Rush*: a rapier of water, a stream through an underwater cathedral.
+
+**SINON**
+- **Base** (cyan hair, scarf, cat ears). GIMMICK *Snipe Focus*: crouch and hold to steady a shot; the longer, the more damage. ULT *Phantom Bullet*: a bullet viewed in slow motion flying through three obstacles to the target.
+- **Hecate II Sniper Mode** (huge rifle). GIMMICK *Anti-Materiel*: shots pierce props and guard. ULT *Hecate Anti-Materiel*: a scope view with crosshair, one shot, a long bullet trail.
+
+# JOJO'S BIZARRE ADVENTURE
+
+**JOTARO**
+- **With Star Platinum** (long black coat, cap, Star Platinum behind). GIMMICK *Stand Rush*: attacking with a Stand hits twice; if the Stand is hit, he takes 30% damage. ULT *Platinum Barrage*: Star Platinum's fists drawn in a blur of 'ORA' text, each hit a manga katakana letter, the final ORA is a full-screen word.
+- **Star Platinum: The World** (same). GIMMICK *Time Stop*: once a round he can stop time for 2s; he moves, the enemy and projectiles freeze. ULT *Star Platinum World*: the screen goes grey with a clock tick, he walks calmly, darts hang in the air, time restarts with a clock chime.
+
+**DIO**
+- **Vampire (Part 1)** (shirtless, blond hair, cape). GIMMICK *Blood Drain*: grabs heal him by 20% of the damage. ULT *Space Ripper Ray*: his eyes fire two thin beams that cut a line across the stage.
+- **The World** (yellow jacket, The World behind). GIMMICK *Time Stop*: stops time for 3s once per round, throws knives that hover. ULT *The World*: a clock face on the sky, he stops time and throws knives, a road roller falls on the enemy.
+- **Heaven Ascension** (white, glowing, floating). GIMMICK *Heaven's Gravity*: pulls the enemy into the air. ULT *Heaven's Falling Hour*: stars shift in the sky, time folds, the enemy aged.
+
+**GIORNO**
+- **Gold Experience** (blond curls, pink suit, Stand). GIMMICK *Life Giver*: special creates plants that heal him and block shots. ULT *Gold Experience Rush*: a rush of ten fists, each hit makes a flower bloom on the enemy.
+- **Gold Experience Requiem** (golden Stand, serpent). GIMMICK *Return to Zero*: the first fatal hit each round is nullified and the enemy is stunned 2s. ULT *Requiem Reversal*: an arrow pierces the frame, the enemy's attack plays backwards.
+
+**JOSUKE**
+- **Crazy Diamond** (pompadour, school uniform). GIMMICK *Restore*: his punches repair stage props, which then fire pieces at the enemy. ULT *Restoration Smash*: the arena is broken in pieces, each piece flies back into place and crushes the enemy.
+
+**JOLYNE**
+- **Stone Free** (green hair, buns, strings). GIMMICK *String Trap*: special leaves strings that stun when crossed. ULT *Jailbreak Web*: the stage is a spiderweb of her own body unraveled into string.
+
+**JOSEPH JOESTAR**
+- **Young Hermit Purple** (brown hair, scarf, Hamon). GIMMICK *Hamon Overdrive*: touching the enemy shocks them. ULT *Hamon Overdrive*: a golden sun-lit shock, he shouts the lines and predicts the enemy's next move.
+- **Old** (white hair, coat, cane). GIMMICK *Predict Move*: his speech bubble shows what the enemy will do next. ULT *Hermit Overdrive*: a purple vine web that shocks.
+
+# FULLMETAL ALCHEMIST
+
+**EDWARD**
+- **Base** (blond braid, red coat, automail arm). GIMMICK *Clap Alchemy*: claps hands to turn the floor into a wall, blade or pillar; each is a different move. ULT *Stone Fist Foundry*: a fist made of stone rises and pounds, alchemy circles flash.
+- **Automail Blade Arm** (arm blade). GIMMICK *Blade Arm*: extra reach. ULT *Automail Spiral*: spinning blade in a vortex.
+- **Philosopher's Stone Alchemy** (red glow, no clap). GIMMICK *No Clap*: instant alchemy. ULT *Philosopher's Fault*: the ground splits in a ring, red lightning from alchemy circles.
+
+**ALPHONSE**
+- **Armor** (huge suit of armour, empty). GIMMICK *Hollow Body*: his head can be knocked off; he fights on for 5s until it is replaced. ULT *Alchemist Bastion*: a bastion of walls built on the stage.
+- **Restored Body** (young boy, thin). GIMMICK *Quick Hands*: fast. ULT *Alkahestry Rampart*: a gold rampart.
+
+**ROY MUSTANG**
+- **Base** (black hair, blue uniform, ignition gloves). GIMMICK *Spark Snap*: snaps leave a flame at the enemy's position. ULT *Pinpoint Inferno*: a tiny spark, then oxygen flickers, the entire frame becomes a wall of orange.
+- **Flame Alchemy Full Power** (flames). GIMMICK *Oxygen Control*: flames draw all projectiles. ULT *Flame Alchemy Cascade*: a cascade of flames.
+
+**SCAR**
+- **Base** (scarred face, tattooed arm, sunglasses). GIMMICK *Destruction Touch*: touching a prop destroys it into shrapnel. ULT *Destruction Faultline*: a crack along the ground in a straight line to the enemy.
+- **Destruction Arm** (tattooed arm glows). GIMMICK *Decompose*: guards break. ULT *Destruction Arm*: a hand that breaks the frame.
+
+# HUNTER x HUNTER
+
+**GON**
+- **Base** (green jacket, spiky black hair, fishing rod). GIMMICK *Jajanken Dial*: special cycles rock (slow heavy punch), paper (ranged wave), scissors (fast cut); a match to the enemy's last move deals double. ULT *Rock Paper Scissors*: a fist charges rock, a hand opens paper, two fingers cut; the three shapes drawn as big icons.
+- **Jajanken** (aura fist, glowing). GIMMICK *Aura Charge*: holding special charges the fist, 3s max, but he stands still. ULT *Full Power Jajanken*: a giant aura fist that fills the screen, drawn as a 3D wireframe.
+- **Adult Gon** (tall, long spiky hair, black aura). GIMMICK *Life for Power*: loses 2 HP a second, but all attacks are unblockable. ULT *Final Jajanken*: a black-red giant hand that eats the horizon.
+
+**KILLUA**
+- **Base** (white spiky hair, cat eyes, yo-yos). GIMMICK *Assassin Step*: a dash leaves an afterimage that holds the enemy's attention 0.4s. ULT *Thunderbolt Chain*: yo-yos tangle the enemy in electric wire.
+- **Godspeed (Thunderbolt Mode)** (lightning hair, blue aura). GIMMICK *Reflex Mode*: every dodge is instant and he gets a free 1-hit counter, but his nerves cost 1 HP per dodge. ULT *Godspeed Thunderbolt*: a white-blue line crosses the screen 8 times, each line leaves a thin lightning outline.
+
+**KURAPIKA**
+- **Base** (blond hair, blue tabard, chain nails). GIMMICK *Chain Judgment*: marks an enemy with a chain on hit; the chain pulls them back toward him once. ULT *Judgment Chain*: a chain of the judgment piercing the chest.
+- **Scarlet Eyes (Emperor Time)** (red eyes, golden aura). GIMMICK *Emperor Time*: uses all chain types for 6s; the cost is drained health. ULT *Emperor Judgment*: five chains, five colours, each a different effect.
+
+**HISOKA**
+- **Base** (red hair, clown face, card deck). GIMMICK *Card Trap*: throws cards that stay on the stage; stepping on one triggers an effect. ULT *Elastic Deck*: a deck of cards flies, each is a mini-slash, drawn as a magician's trick.
+- **Bungee Gum** (pink elastic aura). GIMMICK *Bungee Pull*: pulls the enemy to him or himself to the enemy. ULT *Bungee Gum Web*: pink threads fill the stage like a spider web.
+
+**MERUEM**
+- **Base** (green-grey skin, antennae, wings, hair in a mane). GIMMICK *Royal Dominance*: the first 2 hits each round cannot stun him, and every time he is hit he stores 3% damage reduction (max 30%). ULT *Royal Checkmate*: the stage becomes a chess board seen from above, the enemy is a pawn, he moves a piece and the matching square explodes, three moves, checkmate text.
+- **Final Form** (dark purple-black skin, spiked white hair, glowing eyes). GIMMICK *Evolution*: gains +10% damage every 10s of the round and never loses it. ULT *Royal Rage Blast*: a violet energy ring around his chest, the beam is drawn as a rectangle of dark light that wipes the stage left to right.
+
+# CHAINSAW MAN
+
+**DENJI**
+- **Base** (blond hair, school-uniform shirt, a cord on his chest). GIMMICK *Blood Transfusion*: holding special drinks his own blood to heal 10 HP over 2s but he cannot move; being hit during it cancels it. ULT *Ripcord Rampage*: he pulls the cord, a lot of blood shows as a red filter, the screen glitches to a comic panel and he leaps in with both saws.
+- **Chainsaw Man** (chainsaw head, chainsaw arms, grin). GIMMICK *Rev*: holding attack spins the saws; each hit while revving shreds for +1 damage per second held, up to 10, and he is vulnerable while revving. ULT *Chainsaw Shredder*: the frame shakes like a saw, scraps of tooth and blood across the screen, the camera runs through the enemy.
+
+**MAKIMA**
+- **Base** (red-orange hair in a braid, ringed yellow eyes, black suit). GIMMICK *Obey*: the first time she is hit each round, the enemy is forced to repeat the same move for 2s (they cannot change input). ULT *Sacrificial Pressure*: a ringed eye on the sky, a ripple of yellow rings, the enemy kneels, the words 'kneel' shown as a subtitle.
+- **Control Devil** (floating, ringed eyes, no expression). GIMMICK *Control*: flips the enemy's left-right controls for 3s. ULT *Control Procession*: a line of dead soldiers and monsters marches in from the horizon in silhouette, each takes a hit at her wave of hand.
+
+**POWER**
+- **Base** (blond hair, two horns, pink eyes, necktie). GIMMICK *Blood Weapons*: each weapon (spear, hammer, axe) costs 4 HP but replaces her next special with a stronger one. ULT *Blood Weapons Rain*: she spills blood on the floor, a hundred spears of blood grow up from it in rows, the enemy is a pincushion.
+- **Blood Fiend** (large, red horns, bloodied). GIMMICK *Bloodlust*: each hit heals her 2 HP, but she cannot block. ULT *Blood Fiend Storm*: she shapes a huge blood hammer and an axe at once, spins both like a typhoon.
+
+**AKI**
+- **Base** (black hair, black suit, katana, tired eyes). GIMMICK *Fox Contract*: special gives up his next 5 seconds of ki regen to summon a fox head that bites the enemy's feet. ULT *Fox Head Bite*: a huge fox head drawn like a shadow puppet bites the stage in half, a giant mouth.
+- **Fox Devil** (fox mask, long black coat). GIMMICK *Kon*: every bite steals 2 ult bar from the enemy. ULT *Kon Fox Contract*: a contract page with a red stamp flies, the fox devil is drawn in a single thick brush stroke, the enemy is swallowed.
+
+# FAIRY TAIL
+
+**NATSU**
+- **Base** (pink spiky hair, scale scarf, flame fist, vest). GIMMICK *Fire Eater*: standing in fire (his own or the enemy's) refills ki 1 per second and boosts damage 20%. ULT *Crimson Lotus Fist*: a lotus of flame opens around his fist, the petals are fists, the stem is a dragon.
+- **Dragon Force** (red scales on face and arms, flame aura). GIMMICK *Dragon Force*: a 10s window with +30% speed; ends with 3s of exhaustion. ULT *Dragon King Demolition*: a fire dragon in a cathedral of flame, each blow breaks a pillar.
+- **Lightning Flame Dragon Mode** (yellow lightning and flame, dark skin, white scarf). GIMMICK *Double Element*: alternate attacks between flame and lightning; a lightning hit that follows flame stuns, a flame hit after lightning explodes. ULT *Lightning Flame Lotus*: a lotus of lightning that blooms into a lotus of fire, two colours, the enemy in the centre.
+
+**ERZA**
+- **Base** (long red hair, plate armour, sword). GIMMICK *Requip Swap*: special swaps armour mid-combo: a free change of her next move (sword, spear, axe). ULT *Heaven's Wheel*: a ring of a hundred swords opens like a clock behind her.
+- **Heaven's Wheel Armor** (angel-wing armour, flying blades). GIMMICK *Sword Ring*: swords orbit her and block 3 projectiles, then fire. ULT *Circle Sword Rain*: blades rain from a halo in a perfect ring pattern.
+- **Flame Empress Armor** (red armour with flame). GIMMICK *Flame Edge*: her sword burns, +2 burn per hit. ULT *Flame Empress Cleave*: a single flame blade split into two flame wings.
+- **Black Wing Armor** (black armour, bat wings). GIMMICK *Moon Cut*: air attacks create crescent moon projectiles. ULT *Black Wing Moon*: a black moon rises and she cuts it.
+
+**LUCY**
+- **Base** (blond side-ponytail, whip, key ring). GIMMICK *Spirit Key*: special rotates among three spirits (a bull that smashes, a ram that puts the enemy to sleep, a maid that heals); each has its own cooldown. ULT *Urano Metria*: a galaxy surrounds the stage, planets cross, she points and stars collide in a flash.
+- **Star Dress** (star-print costume). GIMMICK *Star Power*: hitting the enemy for 3s fills a star gauge for a free star beam. ULT *Star Dress Torrent*: a torrent of star-shaped beams lights up the horizon.
+
+**GRAY**
+- **Base** (black hair, shirtless, ice-make stance). GIMMICK *Ice-Make Shapes*: special cycles between a floor wall, a lance, and a hammer. ULT *Ice-Make Lance*: a hundred ice lances fall as constellations.
+- **Ice Devil Slayer** (white and blue, dark ice marks). GIMMICK *Devil Ice*: his attacks freeze patches of ground that slow enemies. ULT *Silver's Ice Cataclysm*: an ice dragon covers the whole map in a glacier.
+
+# BLACK CLOVER
+
+**ASTA**
+- **Base** (short spiky white-ash hair, black tank top, five-leaf grimoire, anti-magic sword). GIMMICK *Anti-Magic*: his sword cancels any projectile it touches and refunds 2 ki; he has zero ranged moves. ULT *Black Meteorite*: a black sword grows to the size of a comet, the camera shows the swing from inside the blade, black flames split the sky.
+- **Black Asta Demon Slayer Sword** (black cracked skin, black flame hair, red eyes). GIMMICK *Black Surge*: below 50% HP all swings grow a black afterimage that hits again 0.3s later. ULT *Demon Slayer Black*: a giant black blade with an X-shaped sword slash, the sky is torn by two diagonal lines.
+- **Demon Dweller Form** (demon horns, horns of black, huge demon behind him). GIMMICK *Rebound*: any hit he absorbs is returned to the enemy at +50%, but his own HP does not heal. ULT *Dweller Rebound*: the demon takes the enemy's attack, grins, hits back in the same animation, drawn as a mirrored twin frame.
+
+**YUNO**
+- **Base** (black hair, Golden Dawn robe, four-leaf grimoire). GIMMICK *Wind Mirror*: the first projectile each exchange is bent around him and fired back at 70% power. ULT *Spirit Storm*: a tornado made of ten thousand green blades, the top is an eye, the enemy is lifted into the eye.
+- **Spirit of Zephyr** (green wings, wind armour, elf-like face). GIMMICK *Zephyr Wings*: air dashes leave a wind blade. ULT *Spirit of Zephyr*: a green spirit with a long robe unfolds from his back and conducts a symphony of wind, the stage is a stormy sea.
+
+# NEON GENESIS EVANGELION
+
+**REI AYANAMI**
+- **Plugsuit** (pale blue hair, red eyes, white plugsuit). GIMMICK *AT Field*: holding guard creates a hex-pattern field that absorbs one projectile fully; recharge 8s. ULT *AT Field Burst*: orange hex walls expand from her feet, each wall a hit, the stage warns EMERGENCY in katakana.
+- **Unit 00** (blue-grey mech, single eye). GIMMICK *Lance of Longinus*: a thrown spear that pierces guard; she cannot attack for 3s after. ULT *Unit Zero Lance*: a red lance leaves the earth, goes through a moon, comes back in a ring of light.
+
+**ASUKA**
+- **Plugsuit** (red twintails, red plugsuit, headset). GIMMICK *Sync Ratio*: a visible sync number rises with combos (up to 400%) and boosts damage; getting hit resets it. ULT *Crimson Sync Rush*: red-lit hallway, her sync number counts up on screen, kicks from every side.
+- **Unit 02 Beast Mode** (red mech, four eyes, ripped armour). GIMMICK *Berserker Bite*: below 40% HP she gains lifesteal on each bite but cannot block. ULT *Unit Two Wild Hunt*: the mech runs on all fours, four-eyed, tearing through the stage, the enemy is hunted down.
+
+**SHINJI**
+- **Plugsuit** (dark hair, blue plugsuit). GIMMICK *Pilot Hesitation*: standing still for 3s gives him a free guard bonus; being hit midair costs ki. ULT *Synchronization Break*: grey-blue noise, his reflection splits into a dozen Shinjis, each throws a punch.
+- **Unit 01 Berserk** (purple mech, glowing eyes, jaw open). GIMMICK *Berserk*: below 30% HP, loses control: attacks auto-fire in a combo but he cannot be guarded. ULT *Unit One Breakout*: the mech tears off its restraints, the screen shows blood-red noise and a roar, then a cut to a silent white.
+
+# COWBOY BEBOP
+
+**SPIKE SPIEGEL**
+- **Base** (green suit, blue shirt, messy hair, pistol). GIMMICK *Jeet Kune Do*: a perfect parry reverses into a free combo, and his punches are all quick jabs. ULT *Last Hallway*: slow-motion shot in a hallway, his silhouette in the doorway, a gunshot, he falls back in a fade, the colour palette stays jazz-blue.
+
+**FAYE VALENTINE**
+- **Base** (short dark hair, yellow vest, pistol). GIMMICK *Gambler's Luck*: each attack has a 25% chance of a crit and a 10% chance of a miss. ULT *Red Tail Crossfire*: cards and bullets scattered in a spin, a poker hand appears over the enemy and it is a royal flush.
+
+# DEATH NOTE
+
+**LIGHT YAGAMI**
+- **Student** (brown hair, school uniform). GIMMICK *Plan Gauge*: standing in neutral fills a plan gauge; when full, the next enemy attack is predicted and countered. ULT *Kira's Judgment*: a notebook flips to a page, the enemy's name is written, a heart-attack clutch with sound off.
+- **Kira** (black coat, red-eyed grin). GIMMICK *Death Note Page*: special writes the enemy's name; if he then avoids being hit for 8s, they lose a full health bar (a countdown shows over them). ULT *Names in the Dark*: a pitch-black screen, only a pen scratching, names scroll up in white like end credits, one name turns red, and the enemy's health bar drops in the silence.
+
+**L**
+- **Base** (messy black hair, white shirt, crouching). GIMMICK *Detective Deduction*: studying the enemy for 3s reveals their ult bar and slows the gain. ULT *Detective Trap*: a string of evidence photos and red lines, a final photo of the enemy, a sugar cube.
+
+# MOB PSYCHO 100
+
+**MOB**
+- **Base** (bowl cut, school uniform, blank). GIMMICK *Emotion Meter*: a hidden % rises when he is hit; at 100% the form changes. ULT *Psychic Pressure*: a psychic blob of pink-blue light, the enemy squashed against the wall, pastel style.
+- **100% Rage** (white-blue aura, glowing). GIMMICK *Rage Unleashed*: a 100% counter that fills as he is hit; at full, all attacks have super armour for 6s and the screen edge pulses pink. ULT *One Hundred Pressure*: the frame warps like a TV losing signal, the aura expands from a tiny dot to a sphere of pink-blue light with his silhouette in it, and the picture goes back to normal with the enemy gone.
+- **??? Awakened** (black hair, red-eyed dark aura). GIMMICK *Hidden Power*: each hit rolls a random effect (stun, push, freeze, ki drain) and the chance of a miss is 0. ULT *Psychic Blackout*: the stage lights switch off one by one until only his eyes glow, a black wave from his body erases the stage in a circle, drawn as a bold black ring.
+
+**REIGEN**
+- **Base** (black suit, red tie, slick hair). GIMMICK *Bluff*: special fakes a move; if the enemy blocks, they are stunned. ULT *Special Technique*: a salt shaker toss, the enemy flinches at nothing and is hit by a dramatic effect, his ad banner flashes.
+
+# CODE GEASS
+
+# CODE GEASS
+
+**LELOUCH**
+- **Student** (black hair, school uniform, purple eyes). GIMMICK *Chess Plan*: standing still marks 3 squares on the floor; whoever the enemy steps on first triggers a free trap. ULT *Obey the Order*: his eye with the red bird sigil fills the screen, the enemy's body turns and walks into a wall by itself.
+- **Zero** (black cape, mask with a visor). GIMMICK *Black Knights Call*: summons 2 allies who each hit once and vanish. ULT *Black Knights Ambush*: a map of the stage with chess pieces, a pincer closes, each piece fires.
+- **Geass Emperor** (white-purple robe, red-glowing eye). GIMMICK *Absolute Order*: once a round, forces the enemy to stop attacking for 2s; costs half the ult bar. ULT *Emperor's Command*: a throne rises, his voice echoes as text, the enemy bows and the screen cracks.
+
+**C.C.**
+- **Base** (long green hair, white outfit, pizza). GIMMICK *Immortal Contract*: when KO'd she revives once at 40% HP, and the enemy loses 50 ult bar. ULT *Code Resonance*: a bright white-blue room of floating memories, the enemy views them and is drained.
+
+**SUZAKU**
+- **Student** (brown hair, school uniform). GIMMICK *Parkour Fighter*: wall-runs and air-dashes; every extra jump deals +5% damage. ULT *Live Command Roundhouse*: the world flashes red with a 'live' command, a spinning kick that cuts through the frame.
+- **Knight of Zero** (white knight uniform, mech). GIMMICK *Lancelot Armor*: his hits are heavy and he is slow; the mech parries once per round. ULT *Lancelot Albion Charge*: a white mech with green slash harkens, the stage a battlefield, one thrust shown from 8 camera angles.
+
+# YU YU HAKUSHO
+
+**YUSUKE**
+- **Base** (slick black hair, green school uniform, pointing finger). GIMMICK *Spirit Gun Shots*: special loads up to 4 shots (one per second); each shot is weak, but all 4 fired together become a 'shotgun'. ULT *Spirit Mega Cannon*: a finger gun, a soft blue ball grows until it is bigger than the stage, then he shoots it with a tiny 'bang' and the beam fills the screen in white.
+- **Demon Awakening** (black markings, purple skin, silver hair). GIMMICK *Demon Blood*: his punches heal him 2 HP, but each use costs ki. ULT *Demon Spirit Gun*: a dark purple beam with a skull in its tip, the sound of heartbeats.
+- **Spirit Gun Max** (glowing blue aura, full-power stance). GIMMICK *Max Charge*: charging a spirit gun can go to 8 shots at the cost of 1 HP per shot; being hit cancels it and wastes everything. ULT *Spirit Gun Maximum*: eight shots become eight separate blue beams that cross into a star on the enemy.
+
+**HIEI**
+- **Base** (black spiky hair with a white streak, black cloak, sword). GIMMICK *Speed Cuts*: each dash leaves a trail that cuts anyone who crosses it 1s later. ULT *Darkness Flame Dragon*: a black flame wraps his arm, the dragon bursts out and roars with a drawn-on-parchment look.
+- **Jagan Eye** (third eye open on forehead, white bandage gone). GIMMICK *Evil Eye*: staring 2s at the enemy lets him read their next move; his next hit is a guaranteed counter. ULT *Jagan Shadow Rift*: a purple eye on the forehead opens, the stage splits to a mirror image, and the enemy is cut in both worlds.
+- **Dragon of the Darkness Flame** (black dragon arm, flame). GIMMICK *Black Dragon*: the dragon arm fires a free projectile every 4s but he takes 3 damage each time. ULT *Black Dragon Release*: the dragon eats the lights of the stage, a black-and-white silhouette world, the enemy is bitten.
+
+**KURAMA**
+- **Human Shuichi** (red hair, school uniform, rose). GIMMICK *Rose Whip*: flicks a rose to an arc that stays on stage as a trap. ULT *Death Plant Bloom*: a tiny seed, a grotesque flower with eyes grows from the enemy's feet and eats them.
+- **Youko Kurama** (long silver hair, fox ears, silver tails). GIMMICK *Thorn Garden*: leaves 3 plants that bloom after 5s and root the enemy for 1s. ULT *Youko Death Tree*: a giant tree with a face rises, drops fruit that explodes, the sky is purple leaves.
+
+# INUYASHA
+
+**INUYASHA**
+- **Half-Demon** (long silver hair, dog ears, red haori, Tessaiga). GIMMICK *Wind Scar Read*: slashing the sword at the right time reveals the 'wind scar' (a cut line in the air); hitting the line with the second slash does triple. ULT *Wind Scar*: a golden-yellow set of claw lines rips along the ground to the enemy, one sword swing, the wind lines drawn as thin lightning.
+- **Full Demon** (red eyes, purple jaw stripes, claws). GIMMICK *Blood Lust*: no control: auto-attacks nearest enemy, ignores guard, loses control if hit 3 times. ULT *Full Demon Rake*: a berserk slash with a wolf scream, the screen turns red-black.
+
+**KAGOME**
+- **Base** (school uniform, black hair, bow). GIMMICK *Sacred Arrow*: charge a shot to purify; at full she hits all enemy buffs and clones. ULT *Sacred Light Rain*: a rain of pink-white light arrows from a pure sky.
+- **Sacred Archer** (miko outfit, glow). GIMMICK *Barrier*: a pink dome that takes 20 damage. ULT *Sacred Archer Burst*: a single arrow becomes a burst of light that purifies the stage.
+
+**SESSHOMARU**
+- **Base** (long silver hair, white and red robe, fluffy boa). GIMMICK *Poison Whip*: his claw whip poisons for 3s; he deals more damage the further the enemy is. ULT *Dragon Strike*: a light-green whip, a dragon of poison in a line.
+- **True Dog Demon** (giant white dog). GIMMICK *Giant Stomp*: slow but huge reach. ULT *Giant Poison Fang*: a gigantic white dog bites down with a poisonous green mist.
+
+# RUROUNI KENSHIN
+
+**KENSHIN**
+- **Rurouni** (red hair, cross scar, pink gi, reverse-blade sword). GIMMICK *Non-Lethal*: his sword never takes the last bar of HP; instead the enemy is knocked out for 3s. ULT *Amakakeru Slash*: a draw cut at the speed of light, the frame shows the sheathing click before the enemy falls.
+- **Battosai** (fierce amber eyes, same clothes, no smile). GIMMICK *Killer Mode*: attacks are 30% faster, he stops using non-lethal. ULT *Hiten Flash*: a flash of speed with 9 simultaneous hits, an afterimage grid.
+
+# GINTAMA
+
+**GINTOKI**
+- **Base** (silver permed hair, blue-white kimono, wooden sword). GIMMICK *Lazy Fighter*: his attack power grows the longer he does not attack; a 5s wait doubles his next hit. ULT *White Demon Rush*: a comedy-drama panel with a cut to a serious silhouette, the wooden sword glints.
+- **Shiroyasha** (white haori with flame, red eyes). GIMMICK *Demon Aura*: all enemies near him lose 2 guard per second. ULT *Joui War Dance*: a dance of a hundred cuts on a battlefield of old war corpses, he wipes blood from his cheek.
+# FATE
+
+**ARTORIA**
+- **Saber** (blond hair in a bun, blue dress and silver armour, invisible sword). GIMMICK *Invisible Air*: her sword has no visible blade; the enemy's guard reacts to a slightly random distance. Her charge meter builds from guarding. ULT *Excalibur*: a golden sword is raised, the sky is lit by a column, the beam is cut with a horizontal line of light that wipes the stage.
+- **Saber Alter** (black armour, pale skin, dark aura). GIMMICK *Corrupted*: her attacks drain the enemy's ki; she loses 1 HP a second. ULT *Excalibur Morgan*: a black-red beam, the sword burning with dark flames, the camera trembles.
+
+**GILGAMESH**
+- **Base** (blond hair, golden armour, red eyes). GIMMICK *Gate of Babylon*: gold portals open behind him; every combo spawns one free sword that fires at the enemy. ULT *Enuma Elish*: a rotating three-cylinder sword, red wind, the world gets torn into layers like paper.
+- **Golden Armor** (full gold). GIMMICK *Gold Armor*: takes 25% less, 5% of damage reflected. ULT *Ea World Cleave*: a thousand golden gates open, a hundred swords drop, then one huge Ea from the centre cuts the ground.
+
+**EMIYA**
+- **Base** (white hair, dark skin, red cloak, twin swords). GIMMICK *Trace On*: holding special traces a random weapon (spear, sword, bow); each has a different range. ULT *Unlimited Blade Works*: a barren field of swords and burning sky, he walks, picks a sword and throws it, ten thousand follow.
+- **Unlimited Blade Works** (reality marble open). GIMMICK *Sword Field*: the whole stage has swords stuck in the ground; props explode into projectiles. ULT *Blade Works Arsenal*: gear wheels in the sky and a flood of blades.
+
+# RE:ZERO
+
+**REM**
+- **Base** (blue hair, maid dress, morning star). GIMMICK *Flail Spin*: she swings her flail; the flail ball stays out until she recalls it. ULT *Oni Flail Dance*: her flail is drawn as a blue blur, a dance, an Oni horn grows.
+- **Oni Mode** (horn, blue aura). GIMMICK *Oni Power*: +40% damage, +15% speed, but guard cannot be used. ULT *Oni Rem Rampage*: a rampage with a blue demon silhouette behind her and a rain of flail balls.
+
+**EMILIA**
+- **Base** (silver hair, purple eyes, white-and-purple outfit). GIMMICK *Ice Shards*: small blasts leave shards on the floor that slow the enemy. ULT *Frozen Garden*: a garden of ice flowers, the enemy a statue in the middle.
+- **Frozen Spirit Form** (bright ice crystals). GIMMICK *Spirit Link*: Puck, a cat spirit, floats beside her and fires a small beam every 3s. ULT *Spirit Ice Cathedral*: an ice cathedral grows with Puck as a giant ice cat.
+
+**SUBARU**
+- **Base** (black hair, tracksuit). GIMMICK *Return by Death*: revives up to 3 times when KO'd, back at full health, each reset gives the enemy 20 ult bar; he is weak otherwise. ULT *Invisible Providence*: invisible hands show as dark ghost outlines, a tug-of-war of the screen.
+- **Witch's Curse Return by Death** (black hands, red eyes). GIMMICK *Rewind*: a rewind of 3 seconds on KO. ULT *Return by Death*: a loop, the screen rewinds with a clock, the death is replayed and avoided.
+
+# KONOSUBA
+
+**MEGUMIN**
+- **Base** (brown hair, black witch hat and cape, staff). GIMMICK *Explosion Only*: she has no blast or special; her ult bar charges 3x faster, she collapses 3s after using it. ULT *Explosion*: a dramatic chant, each line fills a magic circle, she says 'EXPLOSION' and a wide white nova.
+- **Explosion Mode** (red eyes, glowing hat). GIMMICK *Mana Overflow*: the ult has bigger radius but she loses 20% HP. ULT *Greater Explosion*: a multi-layer red-white explosion with a crater in the shape of her hat.
+
+**AQUA**
+- **Base** (long blue hair, blue dress). GIMMICK *Party Trick*: special randomly summons a water show (heals or soaks). ULT *God Blow Festival*: a goddess-style punch with fireworks.
+- **Goddess Mode** (white aura, wings). GIMMICK *Purify*: removes all her debuffs and the enemy's buffs. ULT *Sacred Flood Festival*: a flood of holy water.
+
+**DARKNESS**
+- **Base** (blond ponytail, heavy armour, sword). GIMMICK *Masochist Guard*: taking hits builds her ult bar 2x and she cannot be knocked back, but her attacks miss often. ULT *Last Bastion*: a wall of shield rises, enemies hit it, blushing.
+- **Crusader Armor** (shining silver armour). GIMMICK *Aegis*: reflects 20% of blocked damage. ULT *Unyielding Crusade*: a heavy armoured charge with a banner.
+
+**KAZUMA**
+- **Base** (brown hair, green cape, short sword). GIMMICK *Steal*: special steals 10 ult bar from the enemy; a lucky 5% chance steals their move. ULT *Cunning Ambush*: a sneak with a flashlight, a surprise from behind.
+- **Steal Mode** (wild eyes, thief). GIMMICK *Snatch*: grabs steal projectiles. ULT *Thief's Reversal*: swaps health bars with the enemy.
+# ISEKAI AND DARK FANTASY
+
+**RIMURU**
+- **Slime** (a blue slime blob with a smile). GIMMICK *Predator*: absorbs the enemy's first projectile each round and fires it back as a copy. ULT *Megiddo Rain*: the slime splits into thousands of tiny slimes, each fires a beam from the sky.
+- **Human** (long blue hair, gold eyes, black coat). GIMMICK *Skill Copy*: copies the last special the enemy used for 8s. ULT *Predator's Torrent*: a black liquid wave swallows the stage, the enemy is eaten and recreated.
+- **Demon Lord** (black wings, horns, crown). GIMMICK *Harvest*: killing blow heals him fully; every hit steals 1 ki. ULT *Harvest Festival Rain*: a rain of black stars, a dark sun, a coronation.
+
+**ANOS VOLDIGOAD**
+- **Base** (black hair, red eyes, black coat). GIMMICK *Reverse Magic*: a counter that returns any projectile at double power. ULT *Source Ruin Beam*: a black-red beam that deletes anything in its path, drawn as blank white.
+- **True Demon King** (horned crown, lightning). GIMMICK *Death Is Beneath Me*: once a round, revives at 50% HP. ULT *Egil Grone Angdroa*: a black sun and a demon king's roar, the stage rewritten.
+
+**AINZ OOAL GOWN**
+- **Base** (skeleton in a black robe, purple flame eyes). GIMMICK *Undead Resilience*: cannot be poisoned or bled; revives once at 40%. ULT *Fallen Down*: a giant magic circle of 12 black suns.
+- **World Item Armor** (gold-black armour, many ornaments). GIMMICK *World Item*: gains a different relic each round (a shield, a staff, a ring). ULT *Goal of All Life*: a death god's scythe, an ominous choir.
+
+**ALUCARD**
+- **Base** (black hair, red coat, red eyes, hat, huge pistol). GIMMICK *Regenerate*: heals 3 HP a second when not hit. ULT *Crimson Hound Tide*: his shadow becomes a thousand red hounds with eyes.
+- **Level 0 Release** (black tendrils, many eyes). GIMMICK *Release*: lowers max HP to gain absorption. ULT *Level Zero Release*: a sea of eyes and shadows, the screen reads 'RELEASED'.
+
+**KANEKI**
+- **Base** (black hair, one red-black eye, white mask pieces). GIMMICK *Rinkaku Reach*: red tentacle hits from behind his back: every punch also fires a delayed tentacle 0.3s later. ULT *Scarlet Rinkaku*: a dark room, one eye glowing red, four red tentacles lash out in the shape of a spider, the final frame is a white mask half-covered in blood.
+- **Centipede Kakuja** (armoured centipede body, jagged plates, spine). GIMMICK *Segment Armour*: each of 4 plates absorbs 1 hit then breaks and slowly regrows; with plates gone he is slow. ULT *Centipede Kakuja Rush*: the armoured body coils around the whole stage like a snake, one bite, the screen is a spiral of black plates.
+- **One-Eyed King** (white hair, black-and-red armour, a crown). GIMMICK *Ghoul King*: each hit steals 2 ki and adds it to him; his guard has no meter. ULT *One-Eyed Throne*: a throne of bones grows up from the stage, he sits, bony hands lift the enemy toward him, a king's grin.
+
+**SUNG JINWOO**
+- **E-Rank** (black hair, plain clothes, two daggers). GIMMICK *Level Up*: each round won adds +10% to all stats for the rest of the match; a pop-up window shows the level. ULT *Arise Legion*: a game-like blue system window, the word 'ARISE', shadow soldiers climb out of the floor in silhouette.
+- **Shadow Monarch** (black armour, purple eyes and flames, cape). GIMMICK *Shadow Exchange*: swaps places with one of his 3 shadow soldiers to dodge anything. ULT *Monarch's Shadow Army*: an army of a thousand shadows with glowing eyes fills the screen, the enemy is swallowed by a black tide, 'ARISE' flashes in the corner.
+
+# FRIEREN: BEYOND JOURNEY'S END
+
+**FRIEREN**
+- **Base** (long white twin-tails, pointed ears, white mage coat, staff). GIMMICK *Mana Suppression*: her ult bar is hidden from the enemy, and she can fake a low reading; standing still raises damage by 10% per second up to 50%. ULT *Zoltraak Purge*: a thin magic circle appears, a clean white beam cuts a perfect line across the stage, the stage splits in a line and the lines of grass part.
+- **Offensive Magic** (staff glowing, lines of runes). GIMMICK *Spell Book*: special cycles through 3 spells (a flower field that heals her, a flame arc, a mist that hides her). ULT *Frieren's Zoltraak*: a library of floating spell pages, she flips through them as each page casts, the enemy is hit by a rainbow of seven.
+
+**FERN**
+- **Base** (long purple hair, black dress, staff). GIMMICK *Rapid Cast*: blasts have no windup and cost 1 less ki. ULT *Zoltraak Salvo*: a machine-gun of small beams, each firing in rhythm like drumming, the enemy is in a lattice of lines.
+- **Zoltraak** (casting stance, magic circle). GIMMICK *Calm Focus*: cannot be flinched while casting; stands rooted. ULT *Fern's Zoltraak Array*: a grid of 20 magic circles on the sky, each fires one beam, the beams cross in a net.
+
+**STARK**
+- **Base** (red hair, huge axe, brown armour, nervous face). GIMMICK *Coward's Resolve*: starts with half damage and a shaking animation; each health bar he loses gives +15% damage and removes the shake. ULT *Lightning Axe Fault*: he trembles, closes his eyes, an enormous axe swing makes the ground lightning-fork.
+- **Resolve** (steady stance, no shaking). GIMMICK *Stand Firm*: cannot be knocked down, but is slow. ULT *Warrior's Resolve*: a single step forward, the axe lifted with both hands, and the whole stage seems to wait for the strike.
+
+# SPY X FAMILY
+
+**LOID FORGER**
+- **Twilight Spy** (slicked blond hair, round glasses, grey suit). GIMMICK *Disguise*: dash swaps his outfit; his next hit hits from the enemy's blind side. ULT *Twilight Crossfire*: a rotating spotlight room, bullets drawn as thin red lines, each shot ricochets off a prop and hits.
+- **Base** (home outfit, apron). GIMMICK *Family Man*: blocking heals 1 HP a hit and boosts his guard. ULT *Forger's Extraction*: a quick smash into a picture frame of a family, a grab and a toss from the frame.
+
+**YOR FORGER**
+- **Civilian** (black hair, red sweater, shy). GIMMICK *Secret Strength*: clumsy and weak until she is hit; then a hidden assassin awakens for 5s. ULT *Quiet Protective Rush*: a hushed rush with stabs drawn as thin red lines, she says 'sorry' in a speech bubble.
+- **Thorn Princess** (black dress, red roses, golden daggers). GIMMICK *Assassin Step*: attacks from behind do double. ULT *Princess's Rose Waltz*: a dance of blades in a dark ballroom, rose petals drawn as red slashes.
+
+**SAILOR MOON**
+- **Base** (blond odango twin tails, sailor suit, tiara). GIMMICK *Tiara Boomerang*: a thrown tiara returns for another hit; she can catch it in a pose. ULT *Moon Healing Spiral*: a pink spiral, a transformation sequence with ribbons, then a heal-beam.
+- **Super Sailor Moon** (wings, long white skirt). GIMMICK *Heart Charge*: collected 'hearts' power the next special. ULT *Rainbow Moon Heart*: a rainbow-heart-shaped beam, a drawn 90s sparkle layer.
+- **Eternal Sailor Moon** (angel wings, white dress, crystal). GIMMICK *Crystal Light*: allies and herself heal 1 HP per second while in the light. ULT *Silver Moon Crystal*: a silver crystal opens in the sky with a choir, the whole stage is washed in white-pink.
+
+**HINATA SHOYO**
+- **Base** (small, orange hair, black jersey, volleyball). GIMMICK *Quick Spike*: a leaping dive attack in 0.2s with a ball; hitting a ball launches it as a projectile. ULT *Quick Spike Rally*: a rally across the screen, the ball goes back and forth like a ping-pong, speed doubles each time, the last spike is a streak.
+- **Super Hinata** (jersey number 10, glow). GIMMICK *Little Giant Jump*: a high jump with a free air attack. ULT *Little Giant's Spike*: a huge jump to the sky, the sun behind him, a spike that shakes the stage.
+
+# DANDADAN, PLUNDERER, NEKOPARA
+
+**MOMO**
+- **Base** (long dark hair with a gold tip, school uniform). GIMMICK *Psychic Grip*: holds the enemy in place with a pink psychic hand for 0.8s; costs ki per second. ULT *Psychic Giant Grip*: a giant pink hand rises, grabs the enemy, squeezes, then throws them across the stage.
+- **Psychic Burst** (pink aura, glowing eyes). GIMMICK *Burst Wave*: each hit builds a pink wave; at full, a burst pushes the enemy across the map. ULT *Psychic Spiral Press*: a spiral of pink light, the enemy is pressed like a spring.
+
+**OKARUN**
+- **Base** (black hair, glasses, school uniform). GIMMICK *Turbo Wind*: dashes grant 25% speed for 2s. ULT *Turbo Granny Rush*: a rush in a stream of white, trail of a long-haired ghost.
+- **Turbo Granny Possessed** (yellow hair, horns, body of a ghost). GIMMICK *Ghost Speed*: each dash leaves a ghost trail hitting enemies for chip damage; moving continuously builds speed. ULT *All-Out Turbo Run*: a run through the stage in one long line, the whole stage is blurred in speed lines, ending with a heavy hit.
+
+**HINA**
+- **Base** (Plunderer, short hair, school uniform). GIMMICK *Count*: the enemy's attacks are counted on a HUD 'count'; the 7th hit of any kind is amplified for him. ULT *Count of Trust*: a counter on the screen climbs to 100 as a chain of friendly strikes.
+
+**LYNN MAY**
+- **Base** (Plunderer, blue hair, medic outfit). GIMMICK *Count*: a count that rises on each hit; at 5 she heals 5 HP. ULT *Count of Kindness*: a warm glowing count of 100 with a heal and a hit.
+
+# NEKOPARA (the six catgirl sisters, TV-anime designs)
+
+**CHOCOLA**
+- **Base** (long black hair, red ribbon, black cat ears and tail, maid outfit). GIMMICK *Pounce Dash*: a clean dash opens a free pounce; she is the fastest and weakest of the sisters. ULT *Red Ribbon Rush*: her red ribbon unrolls across the stage like a racing line, she runs along it on all fours, a trail of paw prints, ending in a big pounce with a cat 'nyaa' in a speech bubble.
+
+**VANILLA**
+- **Base** (long white hair, blue ribbon, white cat ears, calm face). GIMMICK *Ribbon Bind*: a landed special ties the enemy with a ribbon and slows them 30% for 3s. ULT *Blue Ribbon Lock*: blue ribbons lace the whole stage into a cat's cradle, the enemy is caught in the web, she pulls it tight with one finger.
+
+**AZUKI**
+- **Base** (brown hair, red ribbon, sleepy, a Japanese sweet motif). GIMMICK *Sweet Stock*: collects bean-sweets from hits; at 3 she eats one and heals 8 HP. ULT *Red Bean Rally*: a pastry shop rally, red bean buns shower like a rain, each hit is a thump, the enemy is stuffed.
+
+**MAPLE**
+- **Base** (blond long hair, gold ribbon, elegant, tea set). GIMMICK *Hostess*: blocking serves tea that heals 2 HP and her next special is cheaper. ULT *Golden Service*: a golden tea table sets itself on the stage, silver trays fly like blades, the enemy ends as the tea.
+
+**CINNAMON**
+- **Base** (light purple hair, lavender ribbon, shy, tail curled). GIMMICK *Hide Away*: crouch hides her in a box for 1s (invulnerable), then a free hit. ULT *Lavender Room*: a lavender bedroom opens on the stage, soft light, a pillow fight with pillows as hammers, the enemy falls asleep.
+
+**COCONUT**
+- **Base** (short tan hair, green ribbon, energetic, tropical). GIMMICK *Sugar Rush*: each combo adds a sugar gauge: +5% speed per stack, then a crash of 2s at 10 stacks. ULT *Palm-Sugar Thunder*: a tropical storm, palm leaves, a coconut like a bomb, thunder in a sugar-pink sky.
+
+# ORIGINAL MARTIAL ARTISTS
+
+**AYA KUROGANE**
+- **Base** (black bob, white gi, wind-themed, red sash). GIMMICK *Wind Vault*: jumps off walls three times in a row; each vault adds a gust that pushes the enemy. ULT *Eight Wind Vaults*: eight parkour jumps across the arena, each leaving a green wind ring, the last is a spinning kick that cuts the ring.
+
+**MARA VOSS**
+- **Base** (tall, red short hair, kick-boxing outfit). GIMMICK *Roundhouse Count*: each roundhouse that lands adds a count; the 7th is a stun with huge knockback. ULT *Seven Roundhouses*: seven kicks in seven angles, a number appears each time, the last kick shatters the number 7.
+
+**RIKA VALE**
+- **Base** (broad, wrestler, blond braid, a belt). GIMMICK *Grapple Armour*: during grabs she cannot be hit; grabs ignore guard. ULT *Avalanche Suplex*: she lifts the enemy over her head, a mountain of snow falls behind her, the suplex shakes the stage and snow explodes.
+
+**IMANI REED**
+- **Base** (dark skin, twin braids, boxer, yellow trim). GIMMICK *Corner Trap*: pushes the enemy to a wall; at the wall her hits have +50% damage and a free stun. ULT *Lightning Corner Trap*: a boxing ring, a bell, a flurry that follows the enemy corner to corner, a knockout count 1-2-3.
+
+# DRAGON BALL SUPER
+
+**WHIS**
+- **Base** (lavender skin, tall hair, blue robe, staff). GIMMICK *Angel Timing*: after an angel dash, evades the next punish and answers with a free palm; he can rewind 3 seconds once per round. ULT *Temporal Do-Over*: the clock rewinds, the stage re-plays the last 3 seconds in reverse, then he acts differently.
+
+# LITERATURE CLUB (original)
+
+**POPPY BELL**
+- **Base** (short pink hair, hair clips, cardigan, book). GIMMICK *Bookmark*: leaves a bookmark; teleports back to it once. ULT *Last Line Punch*: a punchline written in a page, the punch is a typeset line, the page turns.
+
+**REINA WREN**
+- **Base** (long dark blue hair, glasses, school blazer, fountain-pen sword). GIMMICK *Ink Spacing*: hits at the edge of her reach grant 3 ki and leave ink that slows. ULT *Ocean in the Margins*: a blue ocean spills across the margins of a book page, waves of ink wash the stage.
+
+**MINA QUILL**
+- **Base** (blond hair, quill, oversized sweater). GIMMICK *Unwritten Page*: special writes a blank page: the enemy's next special is cancelled. ULT *The Unwritten Page*: a blank white page, he draws a line, a world appears on it and the enemy is erased with an eraser.
+
+**IRIS ROWAN**
+- **Base** (silver hair, lantern, library dress). GIMMICK *Lantern Light*: special sets lanterns that reveal invisible enemies and burn. ULT *Library of Lights*: a library of floating lanterns, each shelf opens with a beam, a rain of books.
+
+# GUN GALE ONLINE
+
+**LLENN**
+- **Base** (pink bodysuit, pink beret, tiny, P-Chan SMG). GIMMICK *P-Chan Spray*: the form key sprays an SMG 5s with fast shots; tiny hurtbox. ULT *Pink Devil Spray*: a pink neon firing range, she weaves around bullets, a hundred pink bullets form a heart.
+
+**PITOHUI**
+- **Base** (long black hair, pale, red beret, huge smile, KTR-09). GIMMICK *Snipe and Spray*: a red laser marks the enemy for 2s, then a 25-damage shot; she is crazy and takes 5% extra damage. ULT *Kill Them All*: a crazy smile, a blood-red room, a hundred bullets fired as a laugh, the screen is spattered.
+
+# SCHOOL LIFE AND SPECIALS
+
+**HOMURA**
+- **Base** (long black hair, purple soldier outfit, shield with gears). GIMMICK *Time Stop*: a shield flip stops time for 1.5s; the enemy and projectiles freeze, she throws grenades. ULT *Shield of Time*: gears turn, the world goes monochrome, grenades hang in the air, the stop ends in an explosion.
+
+**BOCCHI**
+- **Base** (pink hair, tracksuit jacket, guitar). GIMMICK *Anxiety Meter*: it grows when hit and reduces damage, but at 100 she stops everything; tapping to rhythm in ults boosts damage. ULT *Rhythm Finale*: a stage with a spotlight, she shakes and plays a solo as the camera zooms into her sweat, the audience.
+
+**MAI**
+- **Base** (long black hair, bunny-girl outfit, black tights). GIMMICK *Invisible*: half-there; after a dash, she is nearly invisible for 2s; her ult darkens the stage 5s. ULT *Vanishing Chase*: the screen darkens, only her bunny silhouette flickers, a chase through empty corridors, then she is behind the enemy.
+
+**OSAKA**
+- **Base** (brown hair, school uniform, sleepy). GIMMICK *Daydream*: random moments she spaces out; hits during that are ignored but she misses a turn. ULT *Sleep Snores*: she falls asleep and a dream bubble opens: a funny cartoon stage with giant sheep, the enemy is bonked.
+
+**KAGUYA**
+- **Base** (black hair, red ribbon, student council uniform). GIMMICK *Love is War*: whoever acts first in a clash ('FIRST!') is marked; the other side's next move becomes a dud for 5s. ULT *How Cute*: a high-society dinner table, a gentle smile, the enemy is struck by a heart attack drawn as a comic panel.
+
+**KOMI**
+- **Base** (long black hair, school uniform, silent). GIMMICK *Hush*: her combos are silent: no hit counter, no hit sound, and the enemy cannot read her combo count. ULT *Hundred Friends*: a notebook with a hundred names, each friend appears as a chibi sticker and helps hit, the enemy is overwhelmed by kindness.
+
+**MIKU**
+- **Base** (long teal twin tails, tech outfit). GIMMICK *Beat*: a beat metronome shows on the HUD; a hit on the beat deals 30% more for either fighter. ULT *Concert Finale*: a stage of glowing teal lights, a thousand audience light sticks, six meteors fall in time to the song.
+
+**2B**
+- **Base** (white hair, black dress, blindfold, sword). GIMMICK *Pod Support*: a floating pod fires a free shot with each combo; her ult leaves her at 1 HP. ULT *Self Destruct*: a blast of white-light, the screen goes 'ERROR', the explosion leaves her as a tiny memorial flower.
+
+**MONIKA**
+- **Base** (long brown hair, big white ribbon, school uniform). GIMMICK *Controls Scramble*: hitting scrambles the enemy's buttons (left, right, punch, kick randomised for 3s) and a green '!' appears. ULT *Monika.chr*: the screen glitches, text boxes, a file is deleted, the enemy is a deleted character, the dialogue box reads 'just Monika'.
+
+**ZERO TWO**
+- **Base** (long pink hair, red horns, pilot suit). GIMMICK *Partner Link*: with a partner on the bench she gains power; without one, she burns 1 HP per second. ULT *Strelizia Rush*: a red-white mech with a pink dragon, a lance, a rush through a stained-glass stage, a kiss on the helmet.
