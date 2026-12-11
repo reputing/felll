@@ -26,7 +26,7 @@ const MORE = [
   { href: "/rankings", label: "Rankings" },
   { href: "/rooms", label: "Watch rooms" },
   { href: "/community", label: "Community" },
-  { href: "/arcade", label: "Arcade" },
+  { href: "/work", label: "Work" },
   { href: "/browser", label: "Browser" },
   { href: "/shh", label: "Proxy" },
 ];
