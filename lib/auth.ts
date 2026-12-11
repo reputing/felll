@@ -66,7 +66,7 @@ export async function startSession(p: KuroProfile, userAgent: string): Promise<s
       .bind(await sha256(t), p.uid, now() + SESSION_DAYS * 86400, userAgent.slice(0, 200)),
     d.prepare("delete from sessions where expires_at < unixepoch() or revoked_at < unixepoch() - 7 * 86400"),
   ]);
-  try { (await cookies()).set({ name: KNOWN_COOKIE, value: "1", httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 400 * 86400 }); } catch { /* not in a request that can set cookies */ }
+  try { (await cookies()).set({ name: KNOWN_COOKIE, value: "1", httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 400 * 86400 }); } catch { /* not in a request that can set cookies */ }
   return t;
 }
 
@@ -74,8 +74,8 @@ export const sessionCookie = (value: string) => ({
   name: SESSION_COOKIE,
   value,
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax" as const,
+  secure: true,
+  sameSite: "none" as const,
   path: "/",
   maxAge: SESSION_DAYS * 86400,
 });
