@@ -289,7 +289,7 @@ The ULTIMATE: [ULT]. Every keyframe must differ clearly from the last so it can 
 - **Skinny Form** (thin, sunken eyes, yellow suit). GIMMICK *Time Limit*: starts at 60% power; for every 10s he survives he transforms bigger, up to Muscle Form. ULT *Symbol's Final Gust*: a weak smile, a heavy punch that blows the smoke away, the sky lights up.
 - **Plus Ultra** (maximum, steam, scars). GIMMICK *Plus Ultra*: after losing a health bar he gets +30% power and a full guard meter, once per round. ULT *United States of Smash*: a rain of a hundred punches drawn as bright impact stars, the last one is a US-flag-style red-white-blue burst.
 
-**URARARA**
+**URARAKA**
 - **Base** (brown bob, pink suit, cheeks). GIMMICK *Zero Gravity*: touching an enemy floats them for 1s, during which they cannot guard. ULT *Home Run Comet*: she floats a hundred rocks, taps each with a finger, then hurls the swarm, the camera follows a single comet.
 - **Meteor Storm** (floating debris). GIMMICK *Float Props*: every stage prop becomes a projectile she can fling. ULT *Meteor Storm*: she falls and releases all the floating rocks at once, the screen is a field of falling stones.
 
