@@ -4393,5 +4393,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 338,
+    "character": "COCONUT",
+    "description": "Base (short tan hair, green ribbon, energetic, tropical)",
+    "gimmick": "Sugar Rush: each combo adds a sugar gauge: +5% speed per stack, then a crash of 2s at 10 stacks",
+    "ultimate": "Palm-Sugar Thunder: a tropical storm, palm leaves, a coconut like a bomb, thunder in a sugar-pink sky",
+    "source": "Base (short tan hair, green ribbon, energetic, tropical). GIMMICK Sugar Rush: each combo adds a sugar gauge: +5% speed per stack, then a crash of 2s at 10 stacks. ULT Palm-Sugar Thunder: a tropical storm, palm leaves, a coconut like a bomb, thunder in a sugar-pink sky.",
+    "series": "NEKOPARA (the six catgirl sisters, TV-anime designs)",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 339,
+    "character": "AYA KUROGANE",
+    "description": "Base (black bob, white gi, wind-themed, red sash)",
+    "gimmick": "Wind Vault: jumps off walls three times in a row; each vault adds a gust that pushes the enemy",
+    "ultimate": "Eight Wind Vaults: eight parkour jumps across the arena, each leaving a green wind ring, the last is a spinning kick that cuts the ring",
+    "source": "Base (black bob, white gi, wind-themed, red sash). GIMMICK Wind Vault: jumps off walls three times in a row; each vault adds a gust that pushes the enemy. ULT Eight Wind Vaults: eight parkour jumps across the arena, each leaving a green wind ring, the last is a spinning kick that cuts the ring.",
+    "series": "ORIGINAL MARTIAL ARTISTS",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 340,
+    "character": "MARA VOSS",
+    "description": "Base (tall, red short hair, kick-boxing outfit)",
+    "gimmick": "Roundhouse Count: each roundhouse that lands adds a count; the 7th is a stun with huge knockback",
+    "ultimate": "Seven Roundhouses: seven kicks in seven angles, a number appears each time, the last kick shatters the number 7",
+    "source": "Base (tall, red short hair, kick-boxing outfit). GIMMICK Roundhouse Count: each roundhouse that lands adds a count; the 7th is a stun with huge knockback. ULT Seven Roundhouses: seven kicks in seven angles, a number appears each time, the last kick shatters the number 7.",
+    "series": "ORIGINAL MARTIAL ARTISTS",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 341,
+    "character": "RIKA VALE",
+    "description": "Base (broad, wrestler, blond braid, a belt)",
+    "gimmick": "Grapple Armour: during grabs she cannot be hit; grabs ignore guard",
+    "ultimate": "Avalanche Suplex: she lifts the enemy over her head, a mountain of snow falls behind her, the suplex shakes the stage and snow explodes",
+    "source": "Base (broad, wrestler, blond braid, a belt). GIMMICK Grapple Armour: during grabs she cannot be hit; grabs ignore guard. ULT Avalanche Suplex: she lifts the enemy over her head, a mountain of snow falls behind her, the suplex shakes the stage and snow explodes.",
+    "series": "ORIGINAL MARTIAL ARTISTS",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 342,
+    "character": "IMANI REED",
+    "description": "Base (dark skin, twin braids, boxer, yellow trim)",
+    "gimmick": "Corner Trap: pushes the enemy to a wall; at the wall her hits have +50% damage and a free stun",
+    "ultimate": "Lightning Corner Trap: a boxing ring, a bell, a flurry that follows the enemy corner to corner, a knockout count 1-2-3",
+    "source": "Base (dark skin, twin braids, boxer, yellow trim). GIMMICK Corner Trap: pushes the enemy to a wall; at the wall her hits have +50% damage and a free stun. ULT Lightning Corner Trap: a boxing ring, a bell, a flurry that follows the enemy corner to corner, a knockout count 1-2-3.",
+    "series": "ORIGINAL MARTIAL ARTISTS",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 343,
+    "character": "WHIS",
+    "description": "Base (lavender skin, tall hair, blue robe, staff)",
+    "gimmick": "Angel Timing: after an angel dash, evades the next punish and answers with a free palm; he can rewind 3 seconds once per round",
+    "ultimate": "Temporal Do-Over: the clock rewinds, the stage re-plays the last 3 seconds in reverse, then he acts differently",
+    "source": "Base (lavender skin, tall hair, blue robe, staff). GIMMICK Angel Timing: after an angel dash, evades the next punish and answers with a free palm; he can rewind 3 seconds once per round. ULT Temporal Do-Over: the clock rewinds, the stage re-plays the last 3 seconds in reverse, then he acts differently.",
+    "series": "DRAGON BALL SUPER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 344,
+    "character": "POPPY BELL",
+    "description": "Base (short pink hair, hair clips, cardigan, book)",
+    "gimmick": "Bookmark: leaves a bookmark; teleports back to it once",
+    "ultimate": "Last Line Punch: a punchline written in a page, the punch is a typeset line, the page turns",
+    "source": "Base (short pink hair, hair clips, cardigan, book). GIMMICK Bookmark: leaves a bookmark; teleports back to it once. ULT Last Line Punch: a punchline written in a page, the punch is a typeset line, the page turns.",
+    "series": "LITERATURE CLUB (original)",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 345,
+    "character": "REINA WREN",
+    "description": "Base (long dark blue hair, glasses, school blazer, fountain-pen sword)",
+    "gimmick": "Ink Spacing: hits at the edge of her reach grant 3 ki and leave ink that slows",
+    "ultimate": "Ocean in the Margins: a blue ocean spills across the margins of a book page, waves of ink wash the stage",
+    "source": "Base (long dark blue hair, glasses, school blazer, fountain-pen sword). GIMMICK Ink Spacing: hits at the edge of her reach grant 3 ki and leave ink that slows. ULT Ocean in the Margins: a blue ocean spills across the margins of a book page, waves of ink wash the stage.",
+    "series": "LITERATURE CLUB (original)",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 346,
+    "character": "MINA QUILL",
+    "description": "Base (blond hair, quill, oversized sweater)",
+    "gimmick": "Unwritten Page: special writes a blank page: the enemy's next special is cancelled",
+    "ultimate": "The Unwritten Page: a blank white page, he draws a line, a world appears on it and the enemy is erased with an eraser",
+    "source": "Base (blond hair, quill, oversized sweater). GIMMICK Unwritten Page: special writes a blank page: the enemy's next special is cancelled. ULT The Unwritten Page: a blank white page, he draws a line, a world appears on it and the enemy is erased with an eraser.",
+    "series": "LITERATURE CLUB (original)",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 347,
+    "character": "IRIS ROWAN",
+    "description": "Base (silver hair, lantern, library dress)",
+    "gimmick": "Lantern Light: special sets lanterns that reveal invisible enemies and burn",
+    "ultimate": "Library of Lights: a library of floating lanterns, each shelf opens with a beam, a rain of books",
+    "source": "Base (silver hair, lantern, library dress). GIMMICK Lantern Light: special sets lanterns that reveal invisible enemies and burn. ULT Library of Lights: a library of floating lanterns, each shelf opens with a beam, a rain of books.",
+    "series": "LITERATURE CLUB (original)",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
