@@ -3041,5 +3041,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 234,
+    "character": "ASTA",
+    "description": "Base (short spiky white-ash hair, black tank top, five-leaf grimoire, anti-magic sword)",
+    "gimmick": "Anti-Magic: his sword cancels any projectile it touches and refunds 2 ki; he has zero ranged moves",
+    "ultimate": "Black Meteorite: a black sword grows to the size of a comet, the camera shows the swing from inside the blade, black flames split the sky",
+    "source": "Base (short spiky white-ash hair, black tank top, five-leaf grimoire, anti-magic sword). GIMMICK Anti-Magic: his sword cancels any projectile it touches and refunds 2 ki; he has zero ranged moves. ULT Black Meteorite: a black sword grows to the size of a comet, the camera shows the swing from inside the blade, black flames split the sky.",
+    "series": "BLACK CLOVER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 235,
+    "character": "ASTA",
+    "description": "Black Asta Demon Slayer Sword (black cracked skin, black flame hair, red eyes)",
+    "gimmick": "Black Surge: below 50% HP all swings grow a black afterimage that hits again 0.3s later",
+    "ultimate": "Demon Slayer Black: a giant black blade with an X-shaped sword slash, the sky is torn by two diagonal lines",
+    "source": "Black Asta Demon Slayer Sword (black cracked skin, black flame hair, red eyes). GIMMICK Black Surge: below 50% HP all swings grow a black afterimage that hits again 0.3s later. ULT Demon Slayer Black: a giant black blade with an X-shaped sword slash, the sky is torn by two diagonal lines.",
+    "series": "BLACK CLOVER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 236,
+    "character": "ASTA",
+    "description": "Demon Dweller Form (demon horns, horns of black, huge demon behind him)",
+    "gimmick": "Rebound: any hit he absorbs is returned to the enemy at +50%, but his own HP does not heal",
+    "ultimate": "Dweller Rebound: the demon takes the enemy's attack, grins, hits back in the same animation, drawn as a mirrored twin frame",
+    "source": "Demon Dweller Form (demon horns, horns of black, huge demon behind him). GIMMICK Rebound: any hit he absorbs is returned to the enemy at +50%, but his own HP does not heal. ULT Dweller Rebound: the demon takes the enemy's attack, grins, hits back in the same animation, drawn as a mirrored twin frame.",
+    "series": "BLACK CLOVER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 237,
+    "character": "YUNO",
+    "description": "Base (black hair, Golden Dawn robe, four-leaf grimoire)",
+    "gimmick": "Wind Mirror: the first projectile each exchange is bent around him and fired back at 70% power",
+    "ultimate": "Spirit Storm: a tornado made of ten thousand green blades, the top is an eye, the enemy is lifted into the eye",
+    "source": "Base (black hair, Golden Dawn robe, four-leaf grimoire). GIMMICK Wind Mirror: the first projectile each exchange is bent around him and fired back at 70% power. ULT Spirit Storm: a tornado made of ten thousand green blades, the top is an eye, the enemy is lifted into the eye.",
+    "series": "BLACK CLOVER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 238,
+    "character": "YUNO",
+    "description": "Spirit of Zephyr (green wings, wind armour, elf-like face)",
+    "gimmick": "Zephyr Wings: air dashes leave a wind blade",
+    "ultimate": "Spirit of Zephyr: a green spirit with a long robe unfolds from his back and conducts a symphony of wind, the stage is a stormy sea",
+    "source": "Spirit of Zephyr (green wings, wind armour, elf-like face). GIMMICK Zephyr Wings: air dashes leave a wind blade. ULT Spirit of Zephyr: a green spirit with a long robe unfolds from his back and conducts a symphony of wind, the stage is a stormy sea.",
+    "series": "BLACK CLOVER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 239,
+    "character": "REI AYANAMI",
+    "description": "Plugsuit (pale blue hair, red eyes, white plugsuit)",
+    "gimmick": "AT Field: holding guard creates a hex-pattern field that absorbs one projectile fully; recharge 8s",
+    "ultimate": "AT Field Burst: orange hex walls expand from her feet, each wall a hit, the stage warns EMERGENCY in katakana",
+    "source": "Plugsuit (pale blue hair, red eyes, white plugsuit). GIMMICK AT Field: holding guard creates a hex-pattern field that absorbs one projectile fully; recharge 8s. ULT AT Field Burst: orange hex walls expand from her feet, each wall a hit, the stage warns EMERGENCY in katakana.",
+    "series": "NEON GENESIS EVANGELION",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 240,
+    "character": "REI AYANAMI",
+    "description": "Unit 00 (blue-grey mech, single eye)",
+    "gimmick": "Lance of Longinus: a thrown spear that pierces guard; she cannot attack for 3s after",
+    "ultimate": "Unit Zero Lance: a red lance leaves the earth, goes through a moon, comes back in a ring of light",
+    "source": "Unit 00 (blue-grey mech, single eye). GIMMICK Lance of Longinus: a thrown spear that pierces guard; she cannot attack for 3s after. ULT Unit Zero Lance: a red lance leaves the earth, goes through a moon, comes back in a ring of light.",
+    "series": "NEON GENESIS EVANGELION",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 241,
+    "character": "ASUKA",
+    "description": "Plugsuit (red twintails, red plugsuit, headset)",
+    "gimmick": "Sync Ratio: a visible sync number rises with combos (up to 400%) and boosts damage; getting hit resets it",
+    "ultimate": "Crimson Sync Rush: red-lit hallway, her sync number counts up on screen, kicks from every side",
+    "source": "Plugsuit (red twintails, red plugsuit, headset). GIMMICK Sync Ratio: a visible sync number rises with combos (up to 400%) and boosts damage; getting hit resets it. ULT Crimson Sync Rush: red-lit hallway, her sync number counts up on screen, kicks from every side.",
+    "series": "NEON GENESIS EVANGELION",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 242,
+    "character": "ASUKA",
+    "description": "Unit 02 Beast Mode (red mech, four eyes, ripped armour)",
+    "gimmick": "Berserker Bite: below 40% HP she gains lifesteal on each bite but cannot block",
+    "ultimate": "Unit Two Wild Hunt: the mech runs on all fours, four-eyed, tearing through the stage, the enemy is hunted down",
+    "source": "Unit 02 Beast Mode (red mech, four eyes, ripped armour). GIMMICK Berserker Bite: below 40% HP she gains lifesteal on each bite but cannot block. ULT Unit Two Wild Hunt: the mech runs on all fours, four-eyed, tearing through the stage, the enemy is hunted down.",
+    "series": "NEON GENESIS EVANGELION",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 243,
+    "character": "SHINJI",
+    "description": "Plugsuit (dark hair, blue plugsuit)",
+    "gimmick": "Pilot Hesitation: standing still for 3s gives him a free guard bonus; being hit midair costs ki",
+    "ultimate": "Synchronization Break: grey-blue noise, his reflection splits into a dozen Shinjis, each throws a punch",
+    "source": "Plugsuit (dark hair, blue plugsuit). GIMMICK Pilot Hesitation: standing still for 3s gives him a free guard bonus; being hit midair costs ki. ULT Synchronization Break: grey-blue noise, his reflection splits into a dozen Shinjis, each throws a punch.",
+    "series": "NEON GENESIS EVANGELION",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]

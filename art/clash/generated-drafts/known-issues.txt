@@ -19,3 +19,6 @@ Check all weapon-bearing characters for drawn weapons remaining duplicated in th
 208 Killua Godspeed: strong cyan and white residue fills the background; cleanup or redraw required.
 216 Denji Chainsaw Man: extensive gray and red background residue throughout; sheet needs redraw or cleanup.
 224 Natsu: incorrect grid layout and heavy aura residue; requires redraw before frame slicing.
+237 Yuno: wrong grid dimensions and green background residue; the animation slicer will not produce correct frames.
+238 Yuno and 239-240 Rei Ayanami: extensive background residue; redraw or clean alpha before use.
+241 Asuka: generated energy blast and floating percentage labels require character-accurate redraw; remove labels.
