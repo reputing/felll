@@ -53,14 +53,15 @@ export class Online {
         if (m.why === "taken" && this.role === "host" && this.tries++ < 6) { this.code = makeCode(); this.connect("host"); return; }
         this.fail(m.why === "nohost" ? "NO ROOM WITH THAT CODE" : m.why === "full" ? "THAT ROOM IS FULL" : "COULD NOT OPEN THE ROOM"); return;
       }
-      case "peer": this.peerName = String(m.name || "PLAYER").toUpperCase().slice(0, 16); if (this.st === "wait") { this.st = "pick"; this.me.lock = false; this.them = null; this.team = []; this.themTeam = []; } break;
+      case "peer": this.peerName = String(m.name || "PLAYER").toUpperCase().slice(0, 16); if (this.st === "wait") { this.st = "pick"; this.me.lock = false; this.them = null; this.team = []; this.themTeam = []; } if (this.slot === 0) this.sendCfg(false); this.sendPick(); break;
       case "left": this.onLeft(); break;
       case "closed": if (this.st !== "error" && this.st !== "menu") this.fail(this.link?.err === "connect" ? "COULD NOT CONNECT. ARE YOU SIGNED IN?" : "CONNECTION LOST"); break;
       case "pick": {
         const t = Array.isArray(m.team) ? (m.team as unknown[]).slice(0, 3).map((x) => (Array.isArray(x) ? [Number(x[0]) | 0, Number(x[1]) | 0] : [-1, 0]) as [number, number]).filter((x) => this.chars[x[0]]) : [];
-        this.themTeam = t; this.them = { c: 0, f: 0, lock: !!m.lock && t.length === this.n }; this.maybeGo(); break;
+        const legacy = !Array.isArray(m.team) && m.c !== undefined ? [[Number(m.c) | 0, Number(m.f) | 0]] as [number, number][] : null;
+        const tt = legacy ?? t; this.themTeam = tt; this.them = { c: 0, f: 0, lock: !!m.lock && tt.length === this.n }; this.maybeGo(); break;
       }
-      case "cfg": if (this.slot === 1) { this.n = Math.max(1, Math.min(3, Number(m.n) | 0)); this.stageSel = Number(m.stage) | 0; this.setRules(m.time, m.rounds); this.team = []; this.themTeam = []; this.me.lock = false; this.them = null; } break;
+      case "cfg": if (this.slot === 1) { this.n = Math.max(1, Math.min(3, Number(m.n) | 0)); this.stageSel = Number(m.stage) | 0; this.setRules(m.time, m.rounds); this.team = this.team.slice(0, this.n); this.me.lock = this.team.length >= this.n; this.sendPick(); } break;
       case "go": if (this.slot === 1 && this.st === "pick") { this.n = Math.max(1, Math.min(3, Number(m.n) | 0)); this.setRules(m.time, m.rounds); this.begin(Number(m.seed) >>> 0, Number(m.stage) | 0); } break;
       case "rdy": this.theirReady = true; break;
       case "in": this.lock?.remote(Number(m.f), Number(m.h) | 0, Number(m.e) | 0); break;
@@ -79,7 +80,7 @@ export class Online {
   private setRules(t: unknown, r: unknown) { const T = [0, 30, 60, 99, 150, 300], tt = Number(t); this.time = T.includes(tt) && t !== undefined && t !== null ? tt : 60; this.rounds = [1, 2, 3, 4, 5, 6].includes(Number(r)) ? Number(r) : 2; }
   private tc = (t: [number, number]) => this.charOf({ c: t[0], f: t[1], lock: false });
   private sendPick() { this.link?.send({ t: "pick", team: this.team, lock: this.me.lock }); }
-  private sendCfg() { this.team = []; this.themTeam = []; this.me.lock = false; this.them = null; this.link?.send({ t: "cfg", n: this.n, stage: this.stageSel, time: this.time, rounds: this.rounds }); }
+  private sendCfg(reset = true) { if (reset) { this.team = []; this.me.lock = false; } this.link?.send({ t: "cfg", n: this.n, stage: this.stageSel, time: this.time, rounds: this.rounds }); this.sendPick(); }
   private stageName() { return this.stageSel < 0 ? "RANDOM" : (packStage(this.stageSel)?.name ?? "STAGE " + (this.stageSel + 1)).toUpperCase().slice(0, 20); }
   private maybeGo() {
     if (this.st !== "pick" || this.slot !== 0 || !this.me.lock || !this.them?.lock) return;
@@ -278,7 +279,7 @@ export class Online {
       const t = this.team[i], x = PX + 2 + i * 28, x2 = PX + 2 + i * 28;
       g.fillStyle = "#2a1b4a"; g.fillRect(x, 126, 26, 22); g.fillRect(x2, 154, 26, 22);
       if (t) this.faceOf(this.chars[t[0]].forms[Math.min(t[1], this.chars[t[0]].forms.length - 1)], g, x + 2, 127, 20);
-      if (i < this.themTeam.length) { if (this.them?.lock) { const tt = this.themTeam[i]; this.faceOf(this.chars[tt[0]].forms[Math.min(tt[1], this.chars[tt[0]].forms.length - 1)], g, x2 + 2, 155, 20); } else textC(g, "?", x2 + 13, 161, SKY, 1, INK); }
+      if (i < this.themTeam.length) { const tt = this.themTeam[i]; if (tt && this.chars[tt[0]]) this.faceOf(this.chars[tt[0]].forms[Math.min(tt[1], this.chars[tt[0]].forms.length - 1)], g, x2 + 2, 155, 20); }
     }
     text(g, "YOU", PX + 2, 120, PINK, 1, INK); text(g, on.slice(0, 9), PX + 2, 149, SKY, 1, INK);
     const hint = this.me.lock ? "LOCKED IN. WAITING FOR " + (this.peerName || "THE OTHER PLAYER") : `ENTER PICKS ${this.team.length}/${this.n}  ${keyName(this.c.settings.binds[0].form)} FORM  ESC BACK`;

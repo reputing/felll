@@ -82,7 +82,7 @@ class Fighter {
   /** gimmick state (gimTick / gimE / gimFire): a deleted move, scrambled inputs, held bullets, a save point, anxiety, the box, invisibility,
    *  harmless hits left, the first-attacker mark, the pod timer, E locked, the mech */
   lockName: string | null = null; lockT = 0; lastMove = ""; scr: { t: number; map: string[] } | null = null; holdT = 0; saved: { x: number; hp: number } | null = null; rewound = false; eCd = 0;
-  pasCd = 0; pasT = 0; pasHp = 0; blitzCd = 0; luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
+  pasCd = 0; pasT = 0; pasHp = 0; loreN = 0; cloneUsed = false; blitzCd = 0; luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
   guardM = 0; techT = 0; exT = 0; linkT = 0; rcT = 0; guardAt = -9; lastEnd = -9; wakeD = 0;
   /** the form gauge: fills with time and with damage dealt and taken; full, the form key goes to the next form (each one fills slower) */
   formG = 0; formTier = 0; nx: Char | null = null;
@@ -204,7 +204,7 @@ export class Match {
       f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null; f.chase = false;
       // every round starts from the base fighter: forms (Gear 5), death forms, revives (return by death) and the form gauge do not carry over
       if (f.ch !== f.base) f.setChar(f.base); f.formTier = 0; f.formG = 0; f.deathUsed = false; f.revives = f.tr.revive?.[0] ?? 0; f.layer = f.tr.bars;
-      f.pasCd = 4; f.pasT = 0; f.pasHp = f.hp; f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
+      f.pasCd = 4; f.pasT = 0; f.pasHp = f.hp; f.loreN = 0; f.cloneUsed = false; f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
     }
     this.rule = ""; this.ruleT = 0; this.dark = 0;
     // the arena is rebuilt every round; the first round opens with both fighters' entrances
@@ -330,6 +330,7 @@ export class Match {
     if (ctrl && this.phase === "fight") this.formGain(f, 2.6 * dt);
     if (f.scr) this.scramble(f, dt);
     this.gimDecay(f, dt); if (f.tr.gim) this.gimTick(f, o, dt); else if (f.tr.pas) this.pasTick(f, o, dt);
+    if (f.tr.lore) this.loreTick(f, dt);
     // in the box: untouchable and still, until she acts or it runs out
     if (f.boxT > 0) {
       f.boxT -= dt; f.inv = Math.max(f.inv, .1); f.vx *= .8; f.meter = Math.max(0, f.meter - 8 * dt);
@@ -698,6 +699,32 @@ export class Match {
   private gimDecay(f: Fighter, dt: number) {
     f.blitzCd = Math.max(0, f.blitzCd - dt); f.lockT = Math.max(0, f.lockT - dt); f.loveT = Math.max(0, f.loveT - dt); f.noE = Math.max(0, f.noE - dt); f.eCd = Math.max(0, f.eCd - dt); f.holdT = Math.max(0, f.holdT - dt);
     if (f.mechT > 0) { f.mechT -= dt; f.armor = 99; f.armorT = .3; if (f.mechT <= 0) { f.armor = 0; f.armorT = 0; this.popup(f.x, f.y - 66, "MECH OFF", "#ff9f5c"); } }
+  }
+  /** Per-frame lore mechanics (traits.ts LORE). */
+  private loreTick(f: Fighter, _dt: number) {
+    if (this.phase !== "fight" || f.state === "ko" || f.out) return;
+    // Shadow Clone: the first time Naruto would drop under 30%, the clone takes the blow and he heals a fifth of his life
+    if (f.tr.lore === "clone" && !f.cloneUsed && f.hp > 0 && f.hp < f.maxHp * .3) {
+      f.cloneUsed = true; f.hp = Math.min(f.maxHp, f.hp + f.maxHp * .2); f.inv = Math.max(f.inv, 1);
+      this.popup(f.x, f.y - 70, "SHADOW CLONE!", "#ffb15c"); this.ring(f.x, f.y - 26, "#ffb15c", 30); this.burst(f.x, f.y - 26, 16, "#ffb15c", 180); this.sfx("select");
+    }
+  }
+  /** Lore mechanics that change a hit (traits.ts LORE): run before a blow is resolved. */
+  private loreHit(a: Fighter, v: Fighter, d: Hit): Hit {
+    if (v.tr.lore === "rubber" && d.kb) d = { ...d, kb: d.kb * .4 };
+    if (a.tr.lore === "pride" && a.hp / a.maxHp > .75) d = { ...d, dmg: d.dmg * 1.25 };
+    if (a.tr.lore === "serious" && this.clock > 20) d = { ...d, dmg: d.dmg * (1 + Math.min(.6, (this.clock - 20) / 50)) };
+    if (a.tr.lore === "diable" && a.state === "kick") d = { ...d, dmg: d.dmg * 1.3 };
+    return d;
+  }
+  /** Lore effects after a blow connects (traits.ts LORE). Never knocks out, so only the normal damage can end a round. */
+  private loreAfter(a: Fighter, v: Fighter) {
+    if (a.tr.lore === "santoryu" && ++a.loreN % 3 === 0) {
+      v.hp = Math.max(1, v.hp - 5 * a.ch.power); this.popup(v.x, v.y - 74, "SANTORYU!", "#7fe8c8"); this.ring(v.x, v.y - 26, "#7fe8c8", 24);
+    }
+    if (v.tr.lore === "flame") {
+      a.hp = Math.max(1, a.hp - 2); this.popup(a.x, a.y - 70, "BURN!", "#ff9f43"); this.burst(a.x, a.y - 26, 8, "#ff9f43", 120);
+    }
   }
   /** The passive every ordinary fighter has (traits.ts PAS): timers here, the hit-side parts are in strikeIn and strike. */
   private pasTick(f: Fighter, o: Fighter, dt: number) {
@@ -1220,6 +1247,7 @@ export class Match {
       this.strike(v, a, { dmg: 7, kb: 260, stun: .45, heavy: true, hs: 5 }); return "parry";
     }
     if (v.tr.pas === "tank") d = { ...d, dmg: d.dmg * .8 };
+    d = this.loreHit(a, v, d);
     if (a.tr.pas === "rage" && !d.throw) d = { ...d, dmg: d.dmg * (1 + (1 - Math.max(0, a.hp / a.maxHp)) * .5) };
     // PARRY: guard in the last instant, and the attack is turned back on its owner. Ultimates and throws cannot be parried.
     if (v.parryT > 0 && v.free && v.grounded && !fromUlt && !d.throw) { this.parry(a, v, px, py); return "parry"; }
@@ -1314,6 +1342,7 @@ export class Match {
     this.hitstop = Math.max(this.hitstop, ((d.hs ?? (fromUlt ? 0 : 3)) + (counter ? 3 : 0) + (punish ? 5 : 0)) / 60);
     this.shake = Math.max(this.shake, d.heavy ? 2.5 : .8);
     if (a.invisT > 0) { a.invisT = 0; a.invisCd = 10; }
+    this.loreAfter(a, v);
     if (v.hp <= 0 && this.phase === "fight") this.knockout(v, a, dir);
     return "hit";
   }

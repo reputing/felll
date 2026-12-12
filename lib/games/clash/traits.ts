@@ -66,7 +66,17 @@ const PAS: Record<string, string> = {
 /** Anyone not named above gets the passive that fits how they fight. */
 const ARCH_PAS: Record<string, string> = { ki: "rage", ninja: "riposte", sword: "riposte", mage: "focus", brawler: "tank", speed: "charge", dark: "vamp", light: "regen", gun: "auto" };
 
-export interface Traits { gim: string | null; /** a passive of the fighter's own (fight.ts pasTick / strikeIn) */ pas: string | null; quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
+/** Lore mechanics, one per character (fight.ts loreHit / loreAfter / loreTick). A character with one of these has no generic passive. */
+const LORE: Record<string, string> = {
+  Luffy: "rubber",     // Gomu Gomu: his body bends, so knockback on him is cut hard
+  Zoro: "santoryu",    // Santoryu: every third blow he lands is a three-sword slash
+  Vegeta: "pride",     // Prince's pride: hits harder while he is above three quarters of his life
+  Naruto: "clone",     // Shadow Clone: once a round, a clone takes the hit that would finish him and he heals
+  Saitama: "serious",  // Serious mode: the longer the round, the harder every punch lands
+  Ace: "flame",        // Flame body: anyone who hits him gets burned
+  Sanji: "diable",     // Diable Jambe: kicks burn hotter
+};
+export interface Traits { gim: string | null; /** a lore mechanic of the character's own */ lore: string | null; /** a passive of the fighter's own (fight.ts pasTick / strikeIn) */ pas: string | null; quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
 
 export function traits(ch: Char): Traits {
   const q = QUICK[ch.slug ?? ""] ?? 1, w = WEAK[ch.name] ?? [1, 1];
@@ -75,7 +85,8 @@ export function traits(ch: Char): Traits {
   const ahead = target && ch.id !== undefined && (target.id ?? 0) > ch.id ? target : null;
   // more bars for tougher fighters: 4 to 6. Speedsters are glass, so 4.
   const bars = q > 1 ? 4 : ch.hp >= 107 ? 6 : ch.hp >= 100 ? 5 : 4;
-  return { gim: GIM[ch.name] ?? null, pas: GIM[ch.name] ? null : (PAS[ch.name] ?? ARCH_PAS[ch.arch] ?? null), quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null, snipe: SNIPES[ch.name] ?? null };
+  const lore = LORE[ch.name] ?? null;
+  return { gim: GIM[ch.name] ?? null, lore, pas: GIM[ch.name] || lore ? null : (PAS[ch.name] ?? ARCH_PAS[ch.arch] ?? null), quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null, snipe: SNIPES[ch.name] ?? null };
 }
 
 /** Layer colours from the last bar up: red last, then orange, yellow, green, blue, violet. */
