@@ -18,3 +18,4 @@ Check all weapon-bearing characters for drawn weapons remaining duplicated in th
 207 Killua: strong white, pink, and blue background residue makes the sheet unusable without redraw or cleanup.
 208 Killua Godspeed: strong cyan and white residue fills the background; cleanup or redraw required.
 216 Denji Chainsaw Man: extensive gray and red background residue throughout; sheet needs redraw or cleanup.
+224 Natsu: incorrect grid layout and heavy aura residue; requires redraw before frame slicing.

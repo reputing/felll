@@ -2911,5 +2911,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 224,
+    "character": "NATSU",
+    "description": "Dragon Force (red scales on face and arms, flame aura)",
+    "gimmick": "Dragon Force: a 10s window with +30% speed; ends with 3s of exhaustion",
+    "ultimate": "Dragon King Demolition: a fire dragon in a cathedral of flame, each blow breaks a pillar",
+    "source": "Dragon Force (red scales on face and arms, flame aura). GIMMICK Dragon Force: a 10s window with +30% speed; ends with 3s of exhaustion. ULT Dragon King Demolition: a fire dragon in a cathedral of flame, each blow breaks a pillar.",
+    "series": "FAIRY TAIL",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 225,
+    "character": "NATSU",
+    "description": "Lightning Flame Dragon Mode (yellow lightning and flame, dark skin, white scarf)",
+    "gimmick": "Double Element: alternate attacks between flame and lightning; a lightning hit that follows flame stuns, a flame hit after lightning explodes",
+    "ultimate": "Lightning Flame Lotus: a lotus of lightning that blooms into a lotus of fire, two colours, the enemy in the centre",
+    "source": "Lightning Flame Dragon Mode (yellow lightning and flame, dark skin, white scarf). GIMMICK Double Element: alternate attacks between flame and lightning; a lightning hit that follows flame stuns, a flame hit after lightning explodes. ULT Lightning Flame Lotus: a lotus of lightning that blooms into a lotus of fire, two colours, the enemy in the centre.",
+    "series": "FAIRY TAIL",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 226,
+    "character": "ERZA",
+    "description": "Base (long red hair, plate armour, sword)",
+    "gimmick": "Requip Swap: special swaps armour mid-combo: a free change of her next move (sword, spear, axe)",
+    "ultimate": "Heaven's Wheel: a ring of a hundred swords opens like a clock behind her",
+    "source": "Base (long red hair, plate armour, sword). GIMMICK Requip Swap: special swaps armour mid-combo: a free change of her next move (sword, spear, axe). ULT Heaven's Wheel: a ring of a hundred swords opens like a clock behind her.",
+    "series": "FAIRY TAIL",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 227,
+    "character": "ERZA",
+    "description": "Heaven's Wheel Armor (angel-wing armour, flying blades)",
+    "gimmick": "Sword Ring: swords orbit her and block 3 projectiles, then fire",
+    "ultimate": "Circle Sword Rain: blades rain from a halo in a perfect ring pattern",
+    "source": "Heaven's Wheel Armor (angel-wing armour, flying blades). GIMMICK Sword Ring: swords orbit her and block 3 projectiles, then fire. ULT Circle Sword Rain: blades rain from a halo in a perfect ring pattern.",
+    "series": "FAIRY TAIL",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 228,
+    "character": "ERZA",
+    "description": "Flame Empress Armor (red armour with flame)",
+    "gimmick": "Flame Edge: her sword burns, +2 burn per hit",
+    "ultimate": "Flame Empress Cleave: a single flame blade split into two flame wings",
+    "source": "Flame Empress Armor (red armour with flame). GIMMICK Flame Edge: her sword burns, +2 burn per hit. ULT Flame Empress Cleave: a single flame blade split into two flame wings.",
+    "series": "FAIRY TAIL",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 229,
+    "character": "ERZA",
+    "description": "Black Wing Armor (black armour, bat wings)",
+    "gimmick": "Moon Cut: air attacks create crescent moon projectiles",
+    "ultimate": "Black Wing Moon: a black moon rises and she cuts it",
+    "source": "Black Wing Armor (black armour, bat wings). GIMMICK Moon Cut: air attacks create crescent moon projectiles. ULT Black Wing Moon: a black moon rises and she cuts it.",
+    "series": "FAIRY TAIL",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 230,
+    "character": "LUCY",
+    "description": "Base (blond side-ponytail, whip, key ring)",
+    "gimmick": "Spirit Key: special rotates among three spirits (a bull that smashes, a ram that puts the enemy to sleep, a maid that heals); each has its own cooldown",
+    "ultimate": "Urano Metria: a galaxy surrounds the stage, planets cross, she points and stars collide in a flash",
+    "source": "Base (blond side-ponytail, whip, key ring). GIMMICK Spirit Key: special rotates among three spirits (a bull that smashes, a ram that puts the enemy to sleep, a maid that heals); each has its own cooldown. ULT Urano Metria: a galaxy surrounds the stage, planets cross, she points and stars collide in a flash.",
+    "series": "FAIRY TAIL",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 231,
+    "character": "LUCY",
+    "description": "Star Dress (star-print costume)",
+    "gimmick": "Star Power: hitting the enemy for 3s fills a star gauge for a free star beam",
+    "ultimate": "Star Dress Torrent: a torrent of star-shaped beams lights up the horizon",
+    "source": "Star Dress (star-print costume). GIMMICK Star Power: hitting the enemy for 3s fills a star gauge for a free star beam. ULT Star Dress Torrent: a torrent of star-shaped beams lights up the horizon.",
+    "series": "FAIRY TAIL",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 232,
+    "character": "GRAY",
+    "description": "Base (black hair, shirtless, ice-make stance)",
+    "gimmick": "Ice-Make Shapes: special cycles between a floor wall, a lance, and a hammer",
+    "ultimate": "Ice-Make Lance: a hundred ice lances fall as constellations",
+    "source": "Base (black hair, shirtless, ice-make stance). GIMMICK Ice-Make Shapes: special cycles between a floor wall, a lance, and a hammer. ULT Ice-Make Lance: a hundred ice lances fall as constellations.",
+    "series": "FAIRY TAIL",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 233,
+    "character": "GRAY",
+    "description": "Ice Devil Slayer (white and blue, dark ice marks)",
+    "gimmick": "Devil Ice: his attacks freeze patches of ground that slow enemies",
+    "ultimate": "Silver's Ice Cataclysm: an ice dragon covers the whole map in a glacier",
+    "source": "Ice Devil Slayer (white and blue, dark ice marks). GIMMICK Devil Ice: his attacks freeze patches of ground that slow enemies. ULT Silver's Ice Cataclysm: an ice dragon covers the whole map in a glacier.",
+    "series": "FAIRY TAIL",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
