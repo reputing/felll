@@ -9,3 +9,5 @@ Check all weapon-bearing characters for drawn weapons remaining duplicated in th
 134 All Might Base: generated unsupported energy-beam poses. A correction is saved as battle-review.png but includes a detached fist and still needs redrawing. Check other All Might forms for the same issue.
 150 Zenitsu: one attack pose has a duplicate head-like afterimage that is not clearly separated; redraw that pose.
 154 Inosuke Beast Breathing: generated unarmed attack sheet omits his two jagged swords; redraw and validate all frames.
+183 Sinon: action frames overlap in the fifth row; sheet needs redraw and cell-order verification before use.
+188 DIO: white and yellow background residue surrounds the sprites; transparency requires redraw or cleanup.

@@ -2380,12 +2380,142 @@
     ]
   },
   {
+    "index": 183,
+    "character": "SINON",
+    "description": "Hecate II Sniper Mode (huge rifle)",
+    "gimmick": "Anti-Materiel: shots pierce props and guard",
+    "ultimate": "Hecate Anti-Materiel: a scope view with crosshair, one shot, a long bullet trail",
+    "source": "Hecate II Sniper Mode (huge rifle). GIMMICK Anti-Materiel: shots pierce props and guard. ULT Hecate Anti-Materiel: a scope view with crosshair, one shot, a long bullet trail.",
+    "series": "SWORD ART ONLINE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 184,
+    "character": "JOTARO",
+    "description": "With Star Platinum (long black coat, cap, Star Platinum behind)",
+    "gimmick": "Stand Rush: attacking with a Stand hits twice; if the Stand is hit, he takes 30% damage",
+    "ultimate": "Platinum Barrage: Star Platinum's fists drawn in a blur of 'ORA' text, each hit a manga katakana letter, the final ORA is a full-screen word",
+    "source": "With Star Platinum (long black coat, cap, Star Platinum behind). GIMMICK Stand Rush: attacking with a Stand hits twice; if the Stand is hit, he takes 30% damage. ULT Platinum Barrage: Star Platinum's fists drawn in a blur of 'ORA' text, each hit a manga katakana letter, the final ORA is a full-screen word.",
+    "series": "JOJO'S BIZARRE ADVENTURE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
     "index": 185,
     "character": "JOTARO",
     "description": "Star Platinum: The World (same)",
     "gimmick": "Time Stop: once a round he can stop time for 2s; he moves, the enemy and projectiles freeze",
     "ultimate": "Star Platinum World: the screen goes grey with a clock tick, he walks calmly, darts hang in the air, time restarts with a clock chime",
     "source": "Star Platinum: The World (same). GIMMICK Time Stop: once a round he can stop time for 2s; he moves, the enemy and projectiles freeze. ULT Star Platinum World: the screen goes grey with a clock tick, he walks calmly, darts hang in the air, time restarts with a clock chime.",
+    "series": "JOJO'S BIZARRE ADVENTURE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 186,
+    "character": "DIO",
+    "description": "Vampire (Part 1) (shirtless, blond hair, cape)",
+    "gimmick": "Blood Drain: grabs heal him by 20% of the damage",
+    "ultimate": "Space Ripper Ray: his eyes fire two thin beams that cut a line across the stage",
+    "source": "Vampire (Part 1) (shirtless, blond hair, cape). GIMMICK Blood Drain: grabs heal him by 20% of the damage. ULT Space Ripper Ray: his eyes fire two thin beams that cut a line across the stage.",
+    "series": "JOJO'S BIZARRE ADVENTURE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 187,
+    "character": "DIO",
+    "description": "The World (yellow jacket, The World behind)",
+    "gimmick": "Time Stop: stops time for 3s once per round, throws knives that hover",
+    "ultimate": "The World: a clock face on the sky, he stops time and throws knives, a road roller falls on the enemy",
+    "source": "The World (yellow jacket, The World behind). GIMMICK Time Stop: stops time for 3s once per round, throws knives that hover. ULT The World: a clock face on the sky, he stops time and throws knives, a road roller falls on the enemy.",
+    "series": "JOJO'S BIZARRE ADVENTURE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 188,
+    "character": "DIO",
+    "description": "Heaven Ascension (white, glowing, floating)",
+    "gimmick": "Heaven's Gravity: pulls the enemy into the air",
+    "ultimate": "Heaven's Falling Hour: stars shift in the sky, time folds, the enemy aged",
+    "source": "Heaven Ascension (white, glowing, floating). GIMMICK Heaven's Gravity: pulls the enemy into the air. ULT Heaven's Falling Hour: stars shift in the sky, time folds, the enemy aged.",
+    "series": "JOJO'S BIZARRE ADVENTURE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 189,
+    "character": "GIORNO",
+    "description": "Gold Experience (blond curls, pink suit, Stand)",
+    "gimmick": "Life Giver: special creates plants that heal him and block shots",
+    "ultimate": "Gold Experience Rush: a rush of ten fists, each hit makes a flower bloom on the enemy",
+    "source": "Gold Experience (blond curls, pink suit, Stand). GIMMICK Life Giver: special creates plants that heal him and block shots. ULT Gold Experience Rush: a rush of ten fists, each hit makes a flower bloom on the enemy.",
+    "series": "JOJO'S BIZARRE ADVENTURE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 190,
+    "character": "GIORNO",
+    "description": "Gold Experience Requiem (golden Stand, serpent)",
+    "gimmick": "Return to Zero: the first fatal hit each round is nullified and the enemy is stunned 2s",
+    "ultimate": "Requiem Reversal: an arrow pierces the frame, the enemy's attack plays backwards",
+    "source": "Gold Experience Requiem (golden Stand, serpent). GIMMICK Return to Zero: the first fatal hit each round is nullified and the enemy is stunned 2s. ULT Requiem Reversal: an arrow pierces the frame, the enemy's attack plays backwards.",
+    "series": "JOJO'S BIZARRE ADVENTURE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 191,
+    "character": "JOSUKE",
+    "description": "Crazy Diamond (pompadour, school uniform)",
+    "gimmick": "Restore: his punches repair stage props, which then fire pieces at the enemy",
+    "ultimate": "Restoration Smash: the arena is broken in pieces, each piece flies back into place and crushes the enemy",
+    "source": "Crazy Diamond (pompadour, school uniform). GIMMICK Restore: his punches repair stage props, which then fire pieces at the enemy. ULT Restoration Smash: the arena is broken in pieces, each piece flies back into place and crushes the enemy.",
+    "series": "JOJO'S BIZARRE ADVENTURE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 192,
+    "character": "JOLYNE",
+    "description": "Stone Free (green hair, buns, strings)",
+    "gimmick": "String Trap: special leaves strings that stun when crossed",
+    "ultimate": "Jailbreak Web: the stage is a spiderweb of her own body unraveled into string",
+    "source": "Stone Free (green hair, buns, strings). GIMMICK String Trap: special leaves strings that stun when crossed. ULT Jailbreak Web: the stage is a spiderweb of her own body unraveled into string.",
+    "series": "JOJO'S BIZARRE ADVENTURE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 193,
+    "character": "JOSEPH JOESTAR",
+    "description": "Young Hermit Purple (brown hair, scarf, Hamon)",
+    "gimmick": "Hamon Overdrive: touching the enemy shocks them",
+    "ultimate": "Hamon Overdrive: a golden sun-lit shock, he shouts the lines and predicts the enemy's next move",
+    "source": "Young Hermit Purple (brown hair, scarf, Hamon). GIMMICK Hamon Overdrive: touching the enemy shocks them. ULT Hamon Overdrive: a golden sun-lit shock, he shouts the lines and predicts the enemy's next move.",
     "series": "JOJO'S BIZARRE ADVENTURE",
     "files": [
       "battle.png",
