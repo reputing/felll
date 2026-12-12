@@ -82,7 +82,7 @@ class Fighter {
   /** gimmick state (gimTick / gimE / gimFire): a deleted move, scrambled inputs, held bullets, a save point, anxiety, the box, invisibility,
    *  harmless hits left, the first-attacker mark, the pod timer, E locked, the mech */
   lockName: string | null = null; lockT = 0; lastMove = ""; scr: { t: number; map: string[] } | null = null; holdT = 0; saved: { x: number; hp: number } | null = null; rewound = false; eCd = 0;
-  blitzCd = 0; luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
+  pasCd = 0; pasT = 0; pasHp = 0; blitzCd = 0; luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
   guardM = 0; techT = 0; exT = 0; linkT = 0; rcT = 0; guardAt = -9; lastEnd = -9; wakeD = 0;
   /** the form gauge: fills with time and with damage dealt and taken; full, the form key goes to the next form (each one fills slower) */
   formG = 0; formTier = 0; nx: Char | null = null;
@@ -204,7 +204,7 @@ export class Match {
       f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null; f.chase = false;
       // every round starts from the base fighter: forms (Gear 5), death forms, revives (return by death) and the form gauge do not carry over
       if (f.ch !== f.base) f.setChar(f.base); f.formTier = 0; f.formG = 0; f.deathUsed = false; f.revives = f.tr.revive?.[0] ?? 0; f.layer = f.tr.bars;
-      f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
+      f.pasCd = 4; f.pasT = 0; f.pasHp = f.hp; f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
     }
     this.rule = ""; this.ruleT = 0; this.dark = 0;
     // the arena is rebuilt every round; the first round opens with both fighters' entrances
@@ -329,7 +329,7 @@ export class Match {
     if (f.ai && ctrl) this.think(f, o, dt);
     if (ctrl && this.phase === "fight") this.formGain(f, 2.6 * dt);
     if (f.scr) this.scramble(f, dt);
-    this.gimDecay(f, dt); if (f.tr.gim) this.gimTick(f, o, dt);
+    this.gimDecay(f, dt); if (f.tr.gim) this.gimTick(f, o, dt); else if (f.tr.pas) this.pasTick(f, o, dt);
     // in the box: untouchable and still, until she acts or it runs out
     if (f.boxT > 0) {
       f.boxT -= dt; f.inv = Math.max(f.inv, .1); f.vx *= .8; f.meter = Math.max(0, f.meter - 8 * dt);
@@ -698,6 +698,21 @@ export class Match {
   private gimDecay(f: Fighter, dt: number) {
     f.blitzCd = Math.max(0, f.blitzCd - dt); f.lockT = Math.max(0, f.lockT - dt); f.loveT = Math.max(0, f.loveT - dt); f.noE = Math.max(0, f.noE - dt); f.eCd = Math.max(0, f.eCd - dt); f.holdT = Math.max(0, f.holdT - dt);
     if (f.mechT > 0) { f.mechT -= dt; f.armor = 99; f.armorT = .3; if (f.mechT <= 0) { f.armor = 0; f.armorT = 0; this.popup(f.x, f.y - 66, "MECH OFF", "#ff9f5c"); } }
+  }
+  /** The passive every ordinary fighter has (traits.ts PAS): timers here, the hit-side parts are in strikeIn and strike. */
+  private pasTick(f: Fighter, o: Fighter, dt: number) {
+    if (this.phase !== "fight" || f.state === "ko" || f.out) return;
+    const p = f.tr.pas;
+    f.pasCd = Math.max(0, f.pasCd - dt);
+    if (f.hp < f.pasHp) f.pasT = 0; else f.pasT += dt;
+    f.pasHp = f.hp;
+    if (p === "regen" && f.pasT > 3 && f.hp < f.maxHp) { f.hp = Math.min(f.maxHp, f.hp + f.maxHp * .02 * dt); f.ghost = Math.max(f.ghost, f.hp); }
+    if (p === "focus") f.ki = Math.min(100, f.ki + 7 * dt);
+    if (p === "auto" && f.pasCd <= 0 && f.grounded && (f.state === "idle" || f.state === "walk") && !f.move && Math.abs(o.x - f.x) < 52 && Math.abs(o.y - f.y) < 40) {
+      f.pasCd = 4.5; f.face = o.x >= f.x ? 1 : -1;
+      this.popup(f.x, f.y - 66, "AUTO", f.col.l); this.ring(f.x + f.face * 22, f.y - 28, f.col.l, 20);
+      this.strike(f, o, { dmg: 4, kb: 200, stun: .3, hs: 3 });
+    }
   }
   private gimTick(f: Fighter, o: Fighter, dt: number) {
     const g = f.tr.gim, dist = Math.abs(o.x - f.x);
@@ -1187,6 +1202,7 @@ export class Match {
   private strike(a: Fighter, v: Fighter, d: Hit): "hit" | "block" | "parry" | false {
     // Komi's hits make no sound and no text
     if (a.tr.gim === "komi") { this.hush = true; try { return this.strikeIn(a, v, d); } finally { this.hush = false; } }
+    if (a.tr.pas === "vamp") { const hp0 = v.hp, r = this.strikeIn(a, v, d); if (r === "hit" && v.hp < hp0 && a.state !== "ko") a.hp = Math.min(a.maxHp, a.hp + (hp0 - v.hp) * .2); return r; }
     return this.strikeIn(a, v, d);
   }
   private strikeIn(a: Fighter, v: Fighter, d: Hit): "hit" | "block" | "parry" | false {
@@ -1196,6 +1212,15 @@ export class Match {
     const otg = v.state === "down";
     if (otg && (v.otg >= 2 || d.throw)) return false;
     const fromUlt = a.state === "ult", dir: 1 | -1 = v.x >= a.x ? 1 : -1, px = (a.x + v.x) / 2 + dir * 3, py = v.y - 14 - rnd(22);
+    // passives on the receiving side
+    if (v.tr.pas === "sense" && v.pasCd <= 0 && !fromUlt && !d.throw && v.free) { v.pasCd = 9; v.inv = Math.max(v.inv, .3); this.popup(v.x, v.y - 62, "SENSED", "#aef4ff"); this.ring(v.x, v.y - 26, "#aef4ff", 26); this.ghost(v); this.sfx("select"); return false; }
+    if (v.tr.pas === "riposte" && v.pasCd <= 0 && !fromUlt && !d.throw && v.free && v.grounded && a.state !== "hit") {
+      v.pasCd = 10; a.move = null; a.active = []; a.dashT = 0; a.state = "hit"; a.stun = .35; a.t = 0; a.vx = -dir * 120; v.face = a.x >= v.x ? 1 : -1;
+      this.popup(v.x, v.y - 62, "RIPOSTE", "#ffd86b"); this.ring(v.x, v.y - 26, "#ffd86b", 28); this.sfx("block");
+      this.strike(v, a, { dmg: 7, kb: 260, stun: .45, heavy: true, hs: 5 }); return "parry";
+    }
+    if (v.tr.pas === "tank") d = { ...d, dmg: d.dmg * .8 };
+    if (a.tr.pas === "rage" && !d.throw) d = { ...d, dmg: d.dmg * (1 + (1 - Math.max(0, a.hp / a.maxHp)) * .5) };
     // PARRY: guard in the last instant, and the attack is turned back on its owner. Ultimates and throws cannot be parried.
     if (v.parryT > 0 && v.free && v.grounded && !fromUlt && !d.throw) { this.parry(a, v, px, py); return "parry"; }
     // Kaguya's How Cute: their next few hits do no damage at all
@@ -1748,7 +1773,7 @@ export class Match {
     for (const f of this.fs) if (f.hp < f.maxHp * .1) { f.hp = f.ghost = f.maxHp; } // a long combo never ends the session
   }
   /** How much of every point of super meter a fighter actually keeps. */
-  private ultBuild(f: Fighter) { return f.ch.slug?.startsWith("saitama") ? ULT_BUILD / 4 : ULT_BUILD; }
+  private ultBuild(f: Fighter) { return (f.ch.slug?.startsWith("saitama") ? ULT_BUILD / 4 : ULT_BUILD) * (f.tr.pas === "charge" ? 1.4 : 1); }
   private ambient(dt: number) {
     for (const e of this.embers) { e.x += (e.vx + Math.sin(this.clock + e.y) * 4) * dt; e.y += e.vy * dt; e.life -= dt; if (e.life <= 0 || e.y < -4) { e.x = rnd(SW); e.y = SH + rnd(10); e.life = 3 + rnd(4); } }
     // aura sparks while charging

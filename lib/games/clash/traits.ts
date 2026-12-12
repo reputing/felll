@@ -48,7 +48,25 @@ const SNIPES: Record<string, Snipe> = { Pitohui: { aim: 2, dmg: 25, cd: 6 } };
 /** Fighters with a mechanic of their own: the key the engine's gimmick code (fight.ts gimTick / gimE / gimFire) switches on. */
 const GIM: Record<string, string> = { Monika: "monika", Homura: "homura", Bocchi: "bocchi", Mai: "mai", Osaka: "osaka", Kaguya: "kaguya", Komi: "komi", Miku: "miku", "2B": "twob", "Zero Two": "zerotwo" };
 
-export interface Traits { gim: string | null; quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
+/** Passives, one per fighter (the ten gimmick fighters keep their own mechanic):
+ *  sense: every 9 s the next hit that would land is dodged on its own (Ultra Instinct); riposte: every 10 s the next hit is answered with a counter;
+ *  tank: takes 20% less; rage: hits harder the lower their life; vamp: heals a fifth of the damage they deal; regen: life comes back after 3 s unhurt;
+ *  auto: a free strike on whoever stands in front of them every few seconds; focus: ki fills fast; charge: the ultimate meter builds 40% faster. */
+const PAS: Record<string, string> = {
+  Goku: "sense", Gojo: "sense", Killua: "sense", Hisoka: "sense", Zenitsu: "sense", Reigen: "sense", "Sung Jinwoo": "sense", Whis: "sense", Kakashi: "sense",
+  Itachi: "riposte", Kenshin: "riposte", Giyu: "riposte", Byakuya: "riposte", Levi: "riposte", Mikasa: "riposte", Jotaro: "riposte", Aizen: "riposte", Zoro: "riposte", Toji: "riposte", Maki: "riposte", Erwin: "riposte", Artoria: "riposte", Emiya: "riposte", Kirito: "riposte", Asuka: "riposte", "Spike Spiegel": "riposte", "Loid Forger": "riposte", "Yor Forger": "riposte", Gintoki: "riposte", Shanks: "riposte", Rengoku: "riposte",
+  Kenpachi: "tank", "All Might": "tank", Endeavor: "tank", Reiner: "tank", Darkness: "tank", Luffy: "tank", Inosuke: "tank", Josuke: "tank", "Joseph Joestar": "tank", Scar: "tank", "Rock Lee": "tank", Ace: "tank", Jiraiya: "tank", Saitama: "tank", Garou: "tank", Sanji: "tank",
+  Vegeta: "rage", Gohan: "rage", Naruto: "rage", Deku: "rage", Bakugo: "rage", Ichigo: "rage", Eren: "rage", Tanjiro: "rage", Asta: "rage", Natsu: "rage", Yusuke: "rage", Gon: "rage", Mob: "rage", Itadori: "rage", Shinji: "rage", Inuyasha: "rage", Okarun: "rage", Hiei: "rage", "Future Trunks": "rage", Erza: "rage", Denji: "rage",
+  Sukuna: "vamp", Alucard: "vamp", Dio: "vamp", Kaneki: "vamp", Muzan: "vamp", Meruem: "vamp", Power: "vamp", Rimuru: "vamp", "Anos Voldigoad": "vamp", "Ainz Ooal Gown": "vamp", Makima: "vamp", Madara: "vamp",
+  Piccolo: "regen", "Android 18": "regen", Nezuko: "regen", Shigaraki: "regen", Kurama: "regen", Edward: "regen", Alphonse: "regen", Sakura: "regen", Emilia: "regen", Rem: "regen", "Sailor Moon": "regen", Frieza: "regen", Shinobu: "regen",
+  Genos: "auto", Tatsumaki: "auto", Gaara: "auto", Todoroki: "auto", Yuno: "auto", Fern: "auto", Frieren: "auto", Megumin: "auto", Rukia: "auto", Sasuke: "auto", Minato: "auto",
+  Lucy: "focus", "Rei Ayanami": "focus", Kagome: "focus", Gray: "focus", Aqua: "focus", Hinata: "focus", Mai: "focus", Lelouch: "focus", Roy_Mustang: "focus", "Roy Mustang": "focus", Armin: "focus",
+  Sonic: "charge", "Hinata Shoyo": "charge", Kazuma: "charge", Subaru: "charge", Nami: "charge", Uraraka: "charge", Light_Yagami: "charge", "Light Yagami": "charge", L: "charge", Kurapika: "charge", Megumi: "charge", Nobara: "charge", "Trafalgar Law": "charge",
+};
+/** Anyone not named above gets the passive that fits how they fight. */
+const ARCH_PAS: Record<string, string> = { ki: "rage", ninja: "riposte", sword: "riposte", mage: "focus", brawler: "tank", speed: "charge", dark: "vamp", light: "regen", gun: "auto" };
+
+export interface Traits { gim: string | null; /** a passive of the fighter's own (fight.ts pasTick / strikeIn) */ pas: string | null; quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
 
 export function traits(ch: Char): Traits {
   const q = QUICK[ch.slug ?? ""] ?? 1, w = WEAK[ch.name] ?? [1, 1];
@@ -57,7 +75,7 @@ export function traits(ch: Char): Traits {
   const ahead = target && ch.id !== undefined && (target.id ?? 0) > ch.id ? target : null;
   // more bars for tougher fighters: 4 to 6. Speedsters are glass, so 4.
   const bars = q > 1 ? 4 : ch.hp >= 107 ? 6 : ch.hp >= 100 ? 5 : 4;
-  return { gim: GIM[ch.name] ?? null, quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null, snipe: SNIPES[ch.name] ?? null };
+  return { gim: GIM[ch.name] ?? null, pas: GIM[ch.name] ? null : (PAS[ch.name] ?? ARCH_PAS[ch.arch] ?? null), quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null, snipe: SNIPES[ch.name] ?? null };
 }
 
 /** Layer colours from the last bar up: red last, then orange, yellow, green, blue, violet. */
