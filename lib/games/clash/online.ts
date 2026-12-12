@@ -77,7 +77,7 @@ export class Online {
 
   // --------------------------------------------------------------------------------------------------------------- lobby
   private charOf(p: Pick): Char { const ch = this.chars[p.c]; return this.forms[ch.forms[Math.min(p.f, ch.forms.length - 1)]]; }
-  private setRules(t: unknown, r: unknown) { const T = [0, 30, 60, 99, 150, 300], tt = Number(t); this.time = T.includes(tt) && t !== undefined && t !== null ? tt : 60; this.rounds = [1, 2, 3, 4, 5, 6].includes(Number(r)) ? Number(r) : 2; }
+  private setRules(t: unknown, r: unknown) { const T = [0, 30, 60, 99, 150, 300], tt = Number(t); this.time = T.includes(tt) && t !== undefined && t !== null ? tt : 60; this.rounds = Array.from({ length: 10 }, (_, i) => i + 1).includes(Number(r)) ? Number(r) : 2; }
   private tc = (t: [number, number]) => this.charOf({ c: t[0], f: t[1], lock: false });
   private sendPick() { this.link?.send({ t: "pick", team: this.team, lock: this.me.lock }); }
   private sendCfg(reset = true) { if (reset) { this.team = []; this.me.lock = false; } this.link?.send({ t: "cfg", n: this.n, stage: this.stageSel, time: this.time, rounds: this.rounds }); this.sendPick(); }
@@ -143,10 +143,10 @@ export class Online {
         break;
       case "pick": {
         if (nav.back) { this.sfx("back"); if (this.team.length) { this.team.pop(); this.me.lock = false; this.sendPick(); } else this.leave(); break; }
-        if (this.slot === 0 && !this.team.length && !this.themTeam.length) {
+        if (this.slot === 0) {
           if (ty.includes("Z")) { this.n = (this.n % 3) + 1; this.sfx("select"); this.sendCfg(); }
           if (ty.includes("V")) { const T = [0, 30, 60, 99, 150, 300]; this.time = T[(T.indexOf(this.time) + 1) % T.length]; this.sfx("select"); this.sendCfg(); }
-          if (ty.includes("B")) { this.rounds = (this.rounds % 6) + 1; this.sfx("select"); this.sendCfg(); }
+          if (ty.includes("B")) { this.rounds = (this.rounds % 10) + 1; this.sfx("select"); this.sendCfg(); }
           if (ty.includes("X")) { const k = stageCount(); this.stageSel = ((this.stageSel + 2) % (k + 1)) - 1; this.sfx("select"); this.sendCfg(); }
         }
         if (!this.me.lock) {
@@ -254,7 +254,7 @@ export class Online {
     const on = this.peerName || "OPPONENT";
     text(g, "YOU", 6, 14, PINK, 1, INK); text(g, on, 36, 14, SKY, 1, INK);
     textC(g, `${this.n}V${this.n}${this.n > 1 ? " TAG" : ""}  STAGE ${this.stageName()}`, 112, 30, GOLD, 1, INK);
-    textC(g, `TIME ${this.time || "INF"}  ROUNDS ${this.rounds}${this.slot === 0 ? "  HOST KEYS Z X V B" : ""}`, 112, 36, LILAC, 1, INK);
+    textC(g, `TIME ${this.time || "INF"}  ROUNDS ${this.rounds}${this.slot === 0 ? "  HOST: Z X V B" : "  HOST SETS RULES"}`, 112, 36, LILAC, 1, INK);
     g.save(); g.beginPath(); g.rect(X0 - 2, Y0 - 1, COLS * CELL + 3, VIS * CELL + 1); g.clip();
     this.chars.forEach((c, i) => {
       const x = X0 + (i % COLS) * CELL, y = Y0 + (Math.floor(i / COLS) - top) * CELL;
