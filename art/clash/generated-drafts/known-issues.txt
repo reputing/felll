@@ -29,3 +29,4 @@ Check all weapon-bearing characters for drawn weapons remaining duplicated in th
 266 Kurama: generated grid does not match 8 columns by 6 rows; redraw before slicing.
 268 Inuyasha: background is opaque-looking with heavy residue; frame 27 is empty and frame layout needs redraw.
 269 Inuyasha: sheet has seven rows instead of six and cannot be sliced correctly.
+275 Kenshin: an invented energy blast replaces his sword technique; redraw with accurate equipment and attacks.

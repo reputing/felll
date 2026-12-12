@@ -3561,5 +3561,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 274,
+    "character": "KENSHIN",
+    "description": "Rurouni (red hair, cross scar, pink gi, reverse-blade sword)",
+    "gimmick": "Non-Lethal: his sword never takes the last bar of HP; instead the enemy is knocked out for 3s",
+    "ultimate": "Amakakeru Slash: a draw cut at the speed of light, the frame shows the sheathing click before the enemy falls",
+    "source": "Rurouni (red hair, cross scar, pink gi, reverse-blade sword). GIMMICK Non-Lethal: his sword never takes the last bar of HP; instead the enemy is knocked out for 3s. ULT Amakakeru Slash: a draw cut at the speed of light, the frame shows the sheathing click before the enemy falls.",
+    "series": "RUROUNI KENSHIN",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 275,
+    "character": "KENSHIN",
+    "description": "Battosai (fierce amber eyes, same clothes, no smile)",
+    "gimmick": "Killer Mode: attacks are 30% faster, he stops using non-lethal",
+    "ultimate": "Hiten Flash: a flash of speed with 9 simultaneous hits, an afterimage grid",
+    "source": "Battosai (fierce amber eyes, same clothes, no smile). GIMMICK Killer Mode: attacks are 30% faster, he stops using non-lethal. ULT Hiten Flash: a flash of speed with 9 simultaneous hits, an afterimage grid.",
+    "series": "RUROUNI KENSHIN",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 276,
+    "character": "GINTOKI",
+    "description": "Base (silver permed hair, blue-white kimono, wooden sword)",
+    "gimmick": "Lazy Fighter: his attack power grows the longer he does not attack; a 5s wait doubles his next hit",
+    "ultimate": "White Demon Rush: a comedy-drama panel with a cut to a serious silhouette, the wooden sword glints",
+    "source": "Base (silver permed hair, blue-white kimono, wooden sword). GIMMICK Lazy Fighter: his attack power grows the longer he does not attack; a 5s wait doubles his next hit. ULT White Demon Rush: a comedy-drama panel with a cut to a serious silhouette, the wooden sword glints.",
+    "series": "GINTAMA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 277,
+    "character": "GINTOKI",
+    "description": "Shiroyasha (white haori with flame, red eyes)",
+    "gimmick": "Demon Aura: all enemies near him lose 2 guard per second",
+    "ultimate": "Joui War Dance: a dance of a hundred cuts on a battlefield of old war corpses, he wipes blood from his cheek",
+    "source": "Shiroyasha (white haori with flame, red eyes). GIMMICK Demon Aura: all enemies near him lose 2 guard per second. ULT Joui War Dance: a dance of a hundred cuts on a battlefield of old war corpses, he wipes blood from his cheek.",
+    "series": "GINTAMA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 278,
+    "character": "ARTORIA",
+    "description": "Saber (blond hair in a bun, blue dress and silver armour, invisible sword)",
+    "gimmick": "Invisible Air: her sword has no visible blade; the enemy's guard reacts to a slightly random distance. Her charge meter builds from guarding",
+    "ultimate": "Excalibur: a golden sword is raised, the sky is lit by a column, the beam is cut with a horizontal line of light that wipes the stage",
+    "source": "Saber (blond hair in a bun, blue dress and silver armour, invisible sword). GIMMICK Invisible Air: her sword has no visible blade; the enemy's guard reacts to a slightly random distance. Her charge meter builds from guarding. ULT Excalibur: a golden sword is raised, the sky is lit by a column, the beam is cut with a horizontal line of light that wipes the stage.",
+    "series": "FATE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 279,
+    "character": "ARTORIA",
+    "description": "Saber Alter (black armour, pale skin, dark aura)",
+    "gimmick": "Corrupted: her attacks drain the enemy's ki; she loses 1 HP a second",
+    "ultimate": "Excalibur Morgan: a black-red beam, the sword burning with dark flames, the camera trembles",
+    "source": "Saber Alter (black armour, pale skin, dark aura). GIMMICK Corrupted: her attacks drain the enemy's ki; she loses 1 HP a second. ULT Excalibur Morgan: a black-red beam, the sword burning with dark flames, the camera trembles.",
+    "series": "FATE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 280,
+    "character": "GILGAMESH",
+    "description": "Base (blond hair, golden armour, red eyes)",
+    "gimmick": "Gate of Babylon: gold portals open behind him; every combo spawns one free sword that fires at the enemy",
+    "ultimate": "Enuma Elish: a rotating three-cylinder sword, red wind, the world gets torn into layers like paper",
+    "source": "Base (blond hair, golden armour, red eyes). GIMMICK Gate of Babylon: gold portals open behind him; every combo spawns one free sword that fires at the enemy. ULT Enuma Elish: a rotating three-cylinder sword, red wind, the world gets torn into layers like paper.",
+    "series": "FATE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 281,
+    "character": "GILGAMESH",
+    "description": "Golden Armor (full gold)",
+    "gimmick": "Gold Armor: takes 25% less, 5% of damage reflected",
+    "ultimate": "Ea World Cleave: a thousand golden gates open, a hundred swords drop, then one huge Ea from the centre cuts the ground",
+    "source": "Golden Armor (full gold). GIMMICK Gold Armor: takes 25% less, 5% of damage reflected. ULT Ea World Cleave: a thousand golden gates open, a hundred swords drop, then one huge Ea from the centre cuts the ground.",
+    "series": "FATE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 282,
+    "character": "EMIYA",
+    "description": "Base (white hair, dark skin, red cloak, twin swords)",
+    "gimmick": "Trace On: holding special traces a random weapon (spear, sword, bow); each has a different range",
+    "ultimate": "Unlimited Blade Works: a barren field of swords and burning sky, he walks, picks a sword and throws it, ten thousand follow",
+    "source": "Base (white hair, dark skin, red cloak, twin swords). GIMMICK Trace On: holding special traces a random weapon (spear, sword, bow); each has a different range. ULT Unlimited Blade Works: a barren field of swords and burning sky, he walks, picks a sword and throws it, ten thousand follow.",
+    "series": "FATE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 283,
+    "character": "EMIYA",
+    "description": "Unlimited Blade Works (reality marble open)",
+    "gimmick": "Sword Field: the whole stage has swords stuck in the ground; props explode into projectiles",
+    "ultimate": "Blade Works Arsenal: gear wheels in the sky and a flood of blades",
+    "source": "Unlimited Blade Works (reality marble open). GIMMICK Sword Field: the whole stage has swords stuck in the ground; props explode into projectiles. ULT Blade Works Arsenal: gear wheels in the sky and a flood of blades.",
+    "series": "FATE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
