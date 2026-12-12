@@ -5,13 +5,13 @@ import { Link, Lockstep, makeCode, CODE_CHARS, type Msg } from "./net";
 import { newInp, type Input } from "./input";
 import { getChars, getRoster, nextForm, packStage, type Char } from "./roster";
 import { getStage, stageCount, portrait, SW, SH } from "./gfx";
-import { drawIcon, settled, draftsSettled } from "./assets";
+import { drawIcon, settled, draftsSettled, portraitArt, sheetFrame } from "./assets";
 import { text, textC, textW } from "./font";
 import { keyName, type Settings } from "./settings";
 import type { Audio8 } from "./audio";
 
 const PINK = "#ff6fae", MINT = "#7fe8c8", GOLD = "#ffd86b", SKY = "#6fd6ff", INK = "#120a22", LILAC = "#c9b8ff";
-const DT = 1 / 60, COLS = 16, CELL = 18, L = CELL - 1, VIS = 6, X0 = (SW - COLS * CELL) / 2, Y0 = 44;
+const DT = 1 / 60, COLS = 12, CELL = 18, L = CELL - 1, VIS = 6, X0 = 4, Y0 = 42;
 type St = "menu" | "code" | "wait" | "pick" | "load" | "fight" | "result" | "error";
 export interface OnlineCtx { input: Input; audio: Audio8; settings: Settings; exit(): void }
 interface Pick { c: number; f: number; lock: boolean }
@@ -98,6 +98,7 @@ export class Online {
   private startFight() {
     const lock = this.lock = new Lockstep(this.slot, this.link!, [newInp(), newInp()]);
     const mine = this.team.map(this.tc), theirs = this.themTeam.map(this.tc);
+    if (!mine.length || mine.length !== theirs.length || mine.some((c) => !c) || theirs.some((c) => !c)) { this.fail("THE TEAMS DID NOT MATCH UP. TRY AGAIN"); return; }
     const sides = this.slot === 0 ? [mine, theirs] : [theirs, mine];
     const chars = sides.map((t) => t[0]);
     // every setting that changes the fight is fixed, so both screens run the same one; only sound and keys are the player's own
@@ -115,7 +116,8 @@ export class Online {
   }
 
   // ---------------------------------------------------------------------------------------------------------------- tick
-  update() {
+  update() { try { this.update1(); } catch (e) { console.error(e); this.fail("SOMETHING WENT WRONG ONLINE: " + String((e as Error)?.message ?? e).toUpperCase().slice(0, 60)); } }
+  private update1() {
     this.t += DT; const nav = this.c.input.nav, ty = this.c.input.typed, inp = this.c.input.inp[0];
     switch (this.st) {
       case "menu":
@@ -190,7 +192,8 @@ export class Online {
   }
 
   // ---------------------------------------------------------------------------------------------------------------- draw
-  draw(g: CanvasRenderingContext2D) {
+  draw(g: CanvasRenderingContext2D) { try { this.draw1(g); } catch (e) { console.error(e); g.fillStyle = INK; g.fillRect(0, 0, SW, SH); textC(g, "ONLINE ERROR. ESC TO LEAVE", 160, 84, GOLD, 1, INK); if (this.c.input.nav.back) this.leave(); } }
+  private draw1(g: CanvasRenderingContext2D) {
     if ((this.st === "fight" || this.st === "result") && this.match) {
       this.match.draw(g);
       if (this.st === "fight" && this.lock && this.lock.stall > 20) textC(g, "WAITING FOR THE OTHER PLAYER", 160, 20, GOLD, 1, INK);
@@ -234,31 +237,48 @@ export class Online {
     const again = !!(this.link && this.link.state === "open" && this.peerName);
     textC(g, again ? "ENTER FOR A REMATCH" : "OPPONENT IS GONE", 160, 120, "#fff", 1, INK); textC(g, "ESC TO LEAVE", 160, 136, "#8a78b8", 1, INK);
   }
+  private faceOf(formIdx: number, g: CanvasRenderingContext2D, x: number, y: number, size: number) {
+    // the whole 28x28 portrait, so the face shows (a crop of its corner was only hair)
+    const art = portraitArt(formIdx);
+    if (art) { g.drawImage(art, 0, 0, 28, 28, x, y, size, size); return; }
+    if (size >= L && drawIcon(g, formIdx, x, y)) return;
+    g.drawImage(portrait(this.forms[formIdx]), 0, 0, 28, 28, x, y, size, size);
+  }
   private drawPick(g: CanvasRenderingContext2D) {
     const n = this.chars.length, row = Math.floor(this.me.c / COLS), top = Math.max(0, Math.min(Math.ceil(n / COLS) - VIS, row - Math.floor(VIS / 2)));
-    const mine = this.charOf(this.me);
-    text(g, "YOU", 6, 14, PINK, 1, INK); text(g, mine.name.toUpperCase().slice(0, 26), 6, 23, "#fff", 1, INK);
-    const on = this.peerName || "OPPONENT", st = this.them?.lock ? "READY" : "PICKING " + this.themTeam.length + "/" + this.n;
-    text(g, on, SW - 6 - textW(on), 14, SKY, 1, INK); text(g, st, SW - 6 - textW(st), 23, this.them?.lock ? MINT : LILAC, 1, INK);
-    for (let i = 0; i < this.n; i++) {
-      const t = this.team[i], x = 6 + i * 12, x2 = SW - 17 - i * 12, y = 32;
-      g.fillStyle = "#2a1b4a"; g.fillRect(x, y, 10, 10); g.fillRect(x2, y, 10, 10);
-      if (t) { const idx = this.chars[t[0]].forms[Math.min(t[1], this.chars[t[0]].forms.length - 1)]; if (!drawIcon(g, idx, x, y)) g.drawImage(portrait(this.forms[idx]), 2, 0, 10, 10, x, y, 10, 10); }
-      if (i < this.themTeam.length) { g.fillStyle = SKY; g.fillRect(x2 + 3, y + 3, 4, 4); }
-    }
-    textC(g, `${this.n}V${this.n}${this.n > 1 ? " TAG" : ""}  STAGE ${this.stageName()}${this.slot === 0 ? "  Z X CHANGE" : ""}`, 160, 33, GOLD, 1, INK);
+    const mine = this.charOf(this.me), pc = this.chars[this.me.c];
+    const on = this.peerName || "OPPONENT";
+    text(g, "YOU", 6, 14, PINK, 1, INK); text(g, on, 36, 14, SKY, 1, INK);
+    textC(g, `${this.n}V${this.n}${this.n > 1 ? " TAG" : ""}  STAGE ${this.stageName()}${this.slot === 0 ? "  Z X" : ""}`, 112, 30, GOLD, 1, INK);
     g.save(); g.beginPath(); g.rect(X0 - 2, Y0 - 1, COLS * CELL + 3, VIS * CELL + 1); g.clip();
     this.chars.forEach((c, i) => {
       const x = X0 + (i % COLS) * CELL, y = Y0 + (Math.floor(i / COLS) - top) * CELL;
       if (y < Y0 - CELL || y > Y0 + VIS * CELL) return;
       const isMe = i === this.me.c, shown = isMe ? c.forms[Math.min(this.me.f, c.forms.length - 1)] : c.forms[0];
       g.fillStyle = "#2a1b4a"; g.fillRect(x, y, L, L);
-      if (!drawIcon(g, shown, x, y)) g.drawImage(portrait(this.forms[shown]), 2, 0, L, L, x, y, L, L);
+      this.faceOf(shown, g, x, y, L);
+      if (this.team.some((t) => t[0] === i)) { g.fillStyle = "rgba(127,232,200,.45)"; g.fillRect(x, y, L, L); }
       if (isMe) { g.strokeStyle = this.me.lock ? MINT : GOLD; g.lineWidth = 1; g.strokeRect(x - .5, y - .5, L + 1, L + 1); }
     });
     g.restore();
-    const hint = this.me.lock ? "LOCKED IN. WAITING FOR " + (this.peerName || "THE OTHER PLAYER") : `ENTER PICKS ${this.team.length}/${this.n}  ${keyName(this.c.settings.binds[0].form)} CHANGES FORM  ESC BACK`;
-    textC(g, hint, 160, 166, this.me.lock ? MINT : "#8a78b8", 1, INK);
+    // the preview: the fighter under the cursor, standing, with its name and form
+    const PX = 228, PW = SW - PX - 4;
+    panel(g, PX, 8, PW, 112, PINK);
+    const sp = sheetFrame(mine.slug, 0);
+    if (sp) { const sc = Math.min((PW - 6) / sp.width, 74 / sp.height), w = sp.width * sc, h = sp.height * sc; g.drawImage(sp, 0, 0, sp.width, sp.height, PX + PW / 2 - w / 2, 12 + (74 - h), w, h); }
+    else this.faceOf(pc.forms[Math.min(this.me.f, pc.forms.length - 1)], g, PX + PW / 2 - 14, 40, 28);
+    textC(g, pc.n.toUpperCase().slice(0, 14), PX + PW / 2, 92, "#fff", 1, INK);
+    textC(g, mine.name.toUpperCase().slice(0, 14), PX + PW / 2, 104, LILAC, 1, INK);
+    // the two teams: yours (faces) and theirs (filled in as they pick)
+    for (let i = 0; i < this.n; i++) {
+      const t = this.team[i], x = PX + 2 + i * 28, x2 = PX + 2 + i * 28;
+      g.fillStyle = "#2a1b4a"; g.fillRect(x, 126, 26, 22); g.fillRect(x2, 154, 26, 22);
+      if (t) this.faceOf(this.chars[t[0]].forms[Math.min(t[1], this.chars[t[0]].forms.length - 1)], g, x + 2, 127, 20);
+      if (i < this.themTeam.length) { if (this.them?.lock) { const tt = this.themTeam[i]; this.faceOf(this.chars[tt[0]].forms[Math.min(tt[1], this.chars[tt[0]].forms.length - 1)], g, x2 + 2, 155, 20); } else textC(g, "?", x2 + 13, 161, SKY, 1, INK); }
+    }
+    text(g, "YOU", PX + 2, 120, PINK, 1, INK); text(g, on.slice(0, 9), PX + 2, 149, SKY, 1, INK);
+    const hint = this.me.lock ? "LOCKED IN. WAITING FOR " + (this.peerName || "THE OTHER PLAYER") : `ENTER PICKS ${this.team.length}/${this.n}  ${keyName(this.c.settings.binds[0].form)} FORM  ESC BACK`;
+    textC(g, hint, 114, 168, this.me.lock ? MINT : "#8a78b8", 1, INK);
   }
 }
 const wrapC = (g: CanvasRenderingContext2D, s: string, x: number, y: number) => {
