@@ -5,7 +5,7 @@ import { Link, Lockstep, makeCode, CODE_CHARS, type Msg } from "./net";
 import { newInp, type Input } from "./input";
 import { getChars, getRoster, nextForm, packStage, type Char } from "./roster";
 import { getStage, stageCount, portrait, SW, SH } from "./gfx";
-import { drawIcon, settled, draftsSettled, portraitArt, sheetFrame } from "./assets";
+import { drawIcon, settled, draftsSettled, portraitArt, sheetFrame, usingDraft } from "./assets";
 import { text, textC, textW } from "./font";
 import { keyName, type Settings } from "./settings";
 import type { Audio8 } from "./audio";
@@ -246,6 +246,12 @@ export class Online {
     textC(g, again ? "ENTER FOR A REMATCH" : "OPPONENT IS GONE", 160, 120, "#fff", 1, INK); textC(g, "ESC TO LEAVE", 160, 136, "#8a78b8", 1, INK);
   }
   private faceOf(formIdx: number, g: CanvasRenderingContext2D, x: number, y: number, size: number) {
+    // the new sprite (the approved draft's idle frame, fitted into the square) wherever the draft plays in a match
+    const slug = this.forms[formIdx]?.slug;
+    if (usingDraft(slug)) {
+      const fr = sheetFrame(slug, 0);
+      if (fr) { const sc = Math.min(size / fr.width, size / fr.height), w = fr.width * sc, h = fr.height * sc; g.drawImage(fr, 0, 0, fr.width, fr.height, x + (size - w) / 2, y + size - h, w, h); return; }
+    }
     // the whole 28x28 portrait, so the face shows (a crop of its corner was only hair)
     const art = portraitArt(formIdx);
     if (art) { g.drawImage(art, 0, 0, 28, 28, x, y, size, size); return; }
