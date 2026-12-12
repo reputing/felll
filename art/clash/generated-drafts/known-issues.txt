@@ -25,3 +25,7 @@ Check all weapon-bearing characters for drawn weapons remaining duplicated in th
 243 Shinji: generated energy blasts are not character-accurate; redraw attacks and correct background.
 250 Mob: incorrect row count and cropped bottom row; redraw before slicing into frames.
 258 Suzaku: incorrect row count and overlapping effects; redraw before slicing.
+265 Hiei: far more than six rows; the generated preview is sliced incorrectly and requires a redraw.
+266 Kurama: generated grid does not match 8 columns by 6 rows; redraw before slicing.
+268 Inuyasha: background is opaque-looking with heavy residue; frame 27 is empty and frame layout needs redraw.
+269 Inuyasha: sheet has seven rows instead of six and cannot be sliced correctly.

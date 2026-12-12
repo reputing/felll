@@ -3431,5 +3431,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 264,
+    "character": "HIEI",
+    "description": "Jagan Eye (third eye open on forehead, white bandage gone)",
+    "gimmick": "Evil Eye: staring 2s at the enemy lets him read their next move; his next hit is a guaranteed counter",
+    "ultimate": "Jagan Shadow Rift: a purple eye on the forehead opens, the stage splits to a mirror image, and the enemy is cut in both worlds",
+    "source": "Jagan Eye (third eye open on forehead, white bandage gone). GIMMICK Evil Eye: staring 2s at the enemy lets him read their next move; his next hit is a guaranteed counter. ULT Jagan Shadow Rift: a purple eye on the forehead opens, the stage splits to a mirror image, and the enemy is cut in both worlds.",
+    "series": "YU YU HAKUSHO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 265,
+    "character": "HIEI",
+    "description": "Dragon of the Darkness Flame (black dragon arm, flame)",
+    "gimmick": "Black Dragon: the dragon arm fires a free projectile every 4s but he takes 3 damage each time",
+    "ultimate": "Black Dragon Release: the dragon eats the lights of the stage, a black-and-white silhouette world, the enemy is bitten",
+    "source": "Dragon of the Darkness Flame (black dragon arm, flame). GIMMICK Black Dragon: the dragon arm fires a free projectile every 4s but he takes 3 damage each time. ULT Black Dragon Release: the dragon eats the lights of the stage, a black-and-white silhouette world, the enemy is bitten.",
+    "series": "YU YU HAKUSHO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 266,
+    "character": "KURAMA",
+    "description": "Human Shuichi (red hair, school uniform, rose)",
+    "gimmick": "Rose Whip: flicks a rose to an arc that stays on stage as a trap",
+    "ultimate": "Death Plant Bloom: a tiny seed, a grotesque flower with eyes grows from the enemy's feet and eats them",
+    "source": "Human Shuichi (red hair, school uniform, rose). GIMMICK Rose Whip: flicks a rose to an arc that stays on stage as a trap. ULT Death Plant Bloom: a tiny seed, a grotesque flower with eyes grows from the enemy's feet and eats them.",
+    "series": "YU YU HAKUSHO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 267,
+    "character": "KURAMA",
+    "description": "Youko Kurama (long silver hair, fox ears, silver tails)",
+    "gimmick": "Thorn Garden: leaves 3 plants that bloom after 5s and root the enemy for 1s",
+    "ultimate": "Youko Death Tree: a giant tree with a face rises, drops fruit that explodes, the sky is purple leaves",
+    "source": "Youko Kurama (long silver hair, fox ears, silver tails). GIMMICK Thorn Garden: leaves 3 plants that bloom after 5s and root the enemy for 1s. ULT Youko Death Tree: a giant tree with a face rises, drops fruit that explodes, the sky is purple leaves.",
+    "series": "YU YU HAKUSHO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 268,
+    "character": "INUYASHA",
+    "description": "Half-Demon (long silver hair, dog ears, red haori, Tessaiga)",
+    "gimmick": "Wind Scar Read: slashing the sword at the right time reveals the 'wind scar' (a cut line in the air); hitting the line with the second slash does triple",
+    "ultimate": "Wind Scar: a golden-yellow set of claw lines rips along the ground to the enemy, one sword swing, the wind lines drawn as thin lightning",
+    "source": "Half-Demon (long silver hair, dog ears, red haori, Tessaiga). GIMMICK Wind Scar Read: slashing the sword at the right time reveals the 'wind scar' (a cut line in the air); hitting the line with the second slash does triple. ULT Wind Scar: a golden-yellow set of claw lines rips along the ground to the enemy, one sword swing, the wind lines drawn as thin lightning.",
+    "series": "INUYASHA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 269,
+    "character": "INUYASHA",
+    "description": "Full Demon (red eyes, purple jaw stripes, claws)",
+    "gimmick": "Blood Lust: no control: auto-attacks nearest enemy, ignores guard, loses control if hit 3 times",
+    "ultimate": "Full Demon Rake: a berserk slash with a wolf scream, the screen turns red-black",
+    "source": "Full Demon (red eyes, purple jaw stripes, claws). GIMMICK Blood Lust: no control: auto-attacks nearest enemy, ignores guard, loses control if hit 3 times. ULT Full Demon Rake: a berserk slash with a wolf scream, the screen turns red-black.",
+    "series": "INUYASHA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 270,
+    "character": "KAGOME",
+    "description": "Base (school uniform, black hair, bow)",
+    "gimmick": "Sacred Arrow: charge a shot to purify; at full she hits all enemy buffs and clones",
+    "ultimate": "Sacred Light Rain: a rain of pink-white light arrows from a pure sky",
+    "source": "Base (school uniform, black hair, bow). GIMMICK Sacred Arrow: charge a shot to purify; at full she hits all enemy buffs and clones. ULT Sacred Light Rain: a rain of pink-white light arrows from a pure sky.",
+    "series": "INUYASHA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 271,
+    "character": "KAGOME",
+    "description": "Sacred Archer (miko outfit, glow)",
+    "gimmick": "Barrier: a pink dome that takes 20 damage",
+    "ultimate": "Sacred Archer Burst: a single arrow becomes a burst of light that purifies the stage",
+    "source": "Sacred Archer (miko outfit, glow). GIMMICK Barrier: a pink dome that takes 20 damage. ULT Sacred Archer Burst: a single arrow becomes a burst of light that purifies the stage.",
+    "series": "INUYASHA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 272,
+    "character": "SESSHOMARU",
+    "description": "Base (long silver hair, white and red robe, fluffy boa)",
+    "gimmick": "Poison Whip: his claw whip poisons for 3s; he deals more damage the further the enemy is",
+    "ultimate": "Dragon Strike: a light-green whip, a dragon of poison in a line",
+    "source": "Base (long silver hair, white and red robe, fluffy boa). GIMMICK Poison Whip: his claw whip poisons for 3s; he deals more damage the further the enemy is. ULT Dragon Strike: a light-green whip, a dragon of poison in a line.",
+    "series": "INUYASHA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 273,
+    "character": "SESSHOMARU",
+    "description": "True Dog Demon (giant white dog)",
+    "gimmick": "Giant Stomp: slow but huge reach",
+    "ultimate": "Giant Poison Fang: a gigantic white dog bites down with a poisonous green mist",
+    "source": "True Dog Demon (giant white dog). GIMMICK Giant Stomp: slow but huge reach. ULT Giant Poison Fang: a gigantic white dog bites down with a poisonous green mist.",
+    "series": "INUYASHA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
