@@ -355,15 +355,15 @@ The ULTIMATE: [ULT]. Every keyframe must differ clearly from the last so it can 
 - **Ackerman Awakening** (glowing eyes, gas bursts). GIMMICK *Awakened Power*: a flash makes her 30% faster. ULT *Red Seam Cut*: a red seam draws across the screen and opens like a zipper.
 
 **ARMIN**
-- **Base** (blond bob, survey jacket, thin). GIMMICK *Battle Plan*: standing still 2s marks the enemy's habit; the next time they repeat that move he counters for a free combo. Low damage otherwise. ULT *Colossal Steam*: a chalkboard plan appears with arrows, the arrows become real, steam floods the stage white, the enemy is lost inside and gets hit from every arrow at once.
-- **Colossal Titan** (huge skinless giant, steaming muscle). GIMMICK *Steam Aura*: nearby enemies take 1 HP a second and cannot see his hurtbox (it is hidden by steam). ULT *Colossal*: the flash and shockwave of the wall explosion, drawn as a huge white dome that sweeps the arena then reveals a flattened plain.
+- **Base** (blond bob, survey jacket, thin). GIMMICK *Battle Plan*: standing still 2s chalks the enemy's last two moves as arrows over their head; if they use either one within 8s, Armin auto-counters (0.4s invulnerable) into a free 4-hit combo worth 18 damage and the marks clear. Being hit clears the marks. His normals do 25% less damage, so the plan is the whole game. ULT *Colossal Steam*: a blackboard grid fills the screen and chalk arrows are drawn by hand over six keyframes; each arrow lights up in turn and steam floods the board to pure white, then the arrows run through the enemy's silhouette from six angles at once and every one is a hit. Last frame: a tiny Armin in the corner, chalk still raised.
+- **Colossal Titan** (huge skinless giant, steaming muscle). GIMMICK *Steam Aura*: a 70 px steam ring pulses every 2s for 1 HP and a 12 px push away; inside it enemy normals miss 20% of the time because they cannot see him. He cannot jump or block and walks 40% slower, so a spaced projectile is how you beat him. ULT *Colossal*: a wall far in the distance, two frames of pure white, then a dome drawn as a clean white ring that sweeps outward over the arena; outside the ring the colours are inverted, inside everything is flattened. When the ring passes, the stage is a bare smoking plain and the enemy is a speck at the centre.
 
 **ERWIN**
-- **Base** (blond parted hair, one arm, green cloak). GIMMICK *Charge Order*: tapping special calls a charge; for 4s his movement is +40% and he cannot be knocked back, then he is slow 2s (the cost of leading from the front). ULT *Survey Charge Line*: a line of silhouetted soldiers sprints across the frame in layers, each rank a hit, the last is Erwin alone with a raised hand, flag in the wind.
+- **Base** (blond parted hair, one arm, green cloak). GIMMICK *Charge Order*: tap special to call a charge; for 4s he is +40% speed with armour on every normal (no knockback), then 2s at 30% slow as the cost of leading from the front. Cooldown 12s; landing 3 hits during the charge refunds half of it. ULT *Survey Charge Line*: four ranks of silhouetted soldiers sprint across the frame in parallax layers against a low sun, each rank passing the enemy is one hit; the camera pulls back until the last rank is gone and Erwin stands alone with a raised hand, flag in the wind.
 
 **REINER**
-- **Base** (broad, blond, scarred, survey jacket). GIMMICK *Shield Wall*: guarding takes 50% less guard-meter damage and returns 2 ki. Slow. ULT *Armored Breach*: a shoulder charge through three layers of wall, each layer a different stage prop, the frame ends with the enemy in the wall.
-- **Armored Titan** (plated giant, hardened skin). GIMMICK *Hardened Plate*: the first 3 hits each exchange do 70% less damage; plates crack visibly and fall off. ULT *Armored Titan Charge*: a shoulder tackle with a freight-train screen shake, plates flying off and the stage floor splintering.
+- **Base** (broad, blond, scarred, survey jacket). GIMMICK *Shield Wall*: guarding takes 50% less guard-meter damage and returns 2 ki per blocked hit; releasing guard within 0.3s of a block fires a shield bash worth 8 damage and a push. He walks 20% slow and his jump is half height, so he wins by letting you come to him. ULT *Armored Breach*: a straight shoulder charge through three layers: a wooden fence prop, a stone wall, then the stage backdrop itself, which cracks like a painted board. The enemy ends embedded in the last layer, and the final frame is seen from behind the wall through a hole shaped like Reiner.
+- **Armored Titan** (plated giant, hardened skin). GIMMICK *Hardened Plate*: six plates (head, chest, both arms, both legs) each absorb 12 damage at 70% reduction, then crack and fall off, leaving steaming flesh that takes 20% extra damage. A plate regrows every 6s he stands still. Plates crack visibly, so the player can read what is left. ULT *Armored Titan Charge*: a train-like shoulder tackle along a perspective floor grid that splinters in sequence; plates fly past the camera as foreground objects, each hit shakes the screen harder than the last, and the final frame is a single plate spinning to a stop on the flattened floor.
 
 # SWORD ART ONLINE
 
@@ -411,20 +411,20 @@ The ULTIMATE: [ULT]. Every keyframe must differ clearly from the last so it can 
 
 **EDWARD**
 - **Base** (blond braid, red coat, automail arm). GIMMICK *Clap Alchemy*: claps hands to turn the floor into a wall, blade or pillar; each is a different move. ULT *Stone Fist Foundry*: a fist made of stone rises and pounds, alchemy circles flash.
-- **Automail Blade Arm** (arm blade). GIMMICK *Blade Arm*: extra reach. ULT *Automail Spiral*: spinning blade in a vortex.
-- **Philosopher's Stone Alchemy** (red glow, no clap). GIMMICK *No Clap*: instant alchemy. ULT *Philosopher's Fault*: the ground splits in a ring, red lightning from alchemy circles.
+- **Automail Blade Arm** (arm blade). GIMMICK *Blade Arm*: punches get +30% reach, and blocking with the arm parries any projectile in a 0.2s window and returns it for 6 damage. After 4 parries the blade snaps and he spends 3s reforging it with no clap alchemy. ULT *Automail Spiral*: the arm opens into visible gears and the blade spins like a drill; each gear ring that expands from the tip is one hit, the floor is pulled up into a screw-thread vortex around the enemy, and the last frame is the blade tip as the still centre of the spiral.
+- **Philosopher's Stone Alchemy** (red glow, no clap). GIMMICK *No Clap*: instant alchemy with zero startup, chainable twice in a row, but each use costs 2 HP as the stone burns a little of him. A third use within 3s is locked out. ULT *Philosopher's Fault*: the ground splits in a ring around the enemy and the ring slowly collapses inward; red lightning draws a transmutation circle in the sky arc by arc, each arc a hit, and the completed circle opens a faint silhouette of a gate over the enemy.
 
 **ALPHONSE**
 - **Armor** (huge suit of armour, empty). GIMMICK *Hollow Body*: his head can be knocked off; he fights on for 5s until it is replaced. ULT *Alchemist Bastion*: a bastion of walls built on the stage.
-- **Restored Body** (young boy, thin). GIMMICK *Quick Hands*: fast. ULT *Alkahestry Rampart*: a gold rampart.
+- **Restored Body** (young boy, thin). GIMMICK *Quick Hands*: the fastest of the Fullmetal cast, +25% speed and an air dash; a 5-hit combo grants a free clap so his next special has no startup. He has 20% less HP than the armour. ULT *Alkahestry Rampart*: gold circles light on the floor one by one; each stands up as a gold wall until a rampart rises around the enemy, hollow like a cup. The walls then collapse inward in a single beat and Al stands on top of the rubble.
 
 **ROY MUSTANG**
 - **Base** (black hair, blue uniform, ignition gloves). GIMMICK *Spark Snap*: snaps leave a flame at the enemy's position. ULT *Pinpoint Inferno*: a tiny spark, then oxygen flickers, the entire frame becomes a wall of orange.
-- **Flame Alchemy Full Power** (flames). GIMMICK *Oxygen Control*: flames draw all projectiles. ULT *Flame Alchemy Cascade*: a cascade of flames.
+- **Flame Alchemy Full Power** (flames). GIMMICK *Oxygen Control*: E toggles it (1 ki per second). Enemy projectiles that come within 40 px burn out and refill 3 ki each, and his own fire hits for +20%. While it is on he cannot block, since both hands are snapping. ULT *Flame Alchemy Cascade*: a staircase of flame falls from the top left to the enemy, each step a hit; as it burns the background shifts from red to white to black ash as if the oxygen is being consumed, and the last frame is silent white with a single spark.
 
 **SCAR**
 - **Base** (scarred face, tattooed arm, sunglasses). GIMMICK *Destruction Touch*: touching a prop destroys it into shrapnel. ULT *Destruction Faultline*: a crack along the ground in a straight line to the enemy.
-- **Destruction Arm** (tattooed arm glows). GIMMICK *Decompose*: guards break. ULT *Destruction Arm*: a hand that breaks the frame.
+- **Destruction Arm** (tattooed arm glows). GIMMICK *Decompose*: every hit on a guarding enemy removes an extra 15% of their guard meter, and the fourth breaks it and stuns for 1s. He has no projectile and walks slower, so he must get in. ULT *Destruction Arm*: a hand fills the frame and the fingers close, cracks radiating like glass until the frame itself shatters into shards, each shard showing the enemy's silhouette from a different angle. He holds the pose with the arm glowing red against black.
 
 # HUNTER x HUNTER
 
@@ -476,17 +476,17 @@ The ULTIMATE: [ULT]. Every keyframe must differ clearly from the last so it can 
 
 **ERZA**
 - **Base** (long red hair, plate armour, sword). GIMMICK *Requip Swap*: special swaps armour mid-combo: a free change of her next move (sword, spear, axe). ULT *Heaven's Wheel*: a ring of a hundred swords opens like a clock behind her.
-- **Heaven's Wheel Armor** (angel-wing armour, flying blades). GIMMICK *Sword Ring*: swords orbit her and block 3 projectiles, then fire. ULT *Circle Sword Rain*: blades rain from a halo in a perfect ring pattern.
-- **Flame Empress Armor** (red armour with flame). GIMMICK *Flame Edge*: her sword burns, +2 burn per hit. ULT *Flame Empress Cleave*: a single flame blade split into two flame wings.
-- **Black Wing Armor** (black armour, bat wings). GIMMICK *Moon Cut*: air attacks create crescent moon projectiles. ULT *Black Wing Moon*: a black moon rises and she cuts it.
+- **Heaven's Wheel Armor** (angel-wing armour, flying blades). GIMMICK *Sword Ring*: six swords orbit her; each absorbs one projectile and is spent, returning after 4s. If all six are still out she can fire them as a fan worth 3 damage each. She is 15% slower under the wings. ULT *Circle Sword Rain*: a top-down view with the enemy at the centre of still water; rings of blades fall from her halo one after another like ripples, each ring lands one hit and the last ring is gold and lands all at once.
+- **Flame Empress Armor** (red armour with flame). GIMMICK *Flame Edge*: three unblocked hits in a row ignite her sword; ignited normals add burn at 2 HP per second for 3s and stack to three. While lit she takes 1 HP per second from the heat, and getting hit twice puts it out. ULT *Flame Empress Cleave*: the camera slows as flame gathers along the blade until the blade is a screen-wide line; the single cut leaves a vertical seam of fire that opens into two wings of flame with the enemy between them, then closes like a book.
+- **Black Wing Armor** (black armour, bat wings). GIMMICK *Moon Cut*: air normals throw a crescent (6 damage, travels diagonally down, 2 per jump, 0.6s cooldown), and a dive lands a ground crescent. Grounded attacks do 10% less and she takes 20% more damage while airborne, so staying in the air is a gamble. ULT *Black Wing Moon*: night falls and the stage drains to black and blue; a full moon rises behind the enemy and she flies up in front of it as a silhouette. The cut splits the moon and the halves fall like shutters, leaving the enemy framed in the gap.
 
 **LUCY**
 - **Base** (blond side-ponytail, whip, key ring). GIMMICK *Spirit Key*: special rotates among three spirits (a bull that smashes, a ram that puts the enemy to sleep, a maid that heals); each has its own cooldown. ULT *Urano Metria*: a galaxy surrounds the stage, planets cross, she points and stars collide in a flash.
-- **Star Dress** (star-print costume). GIMMICK *Star Power*: hitting the enemy for 3s fills a star gauge for a free star beam. ULT *Star Dress Torrent*: a torrent of star-shaped beams lights up the horizon.
+- **Star Dress** (star-print costume). GIMMICK *Star Power*: each hit puts a star mark on the enemy (max 5, fading after 4s without a hit); at 5 marks her special becomes a free Star Beam worth 14 damage and clears the marks. The dress has 15% less HP. ULT *Star Dress Torrent*: the sky becomes a star map and the enemy's marks join as constellation lines; each line segment lights and fires a beam along itself, and the final constellation is shaped like her key.
 
 **GRAY**
 - **Base** (black hair, shirtless, ice-make stance). GIMMICK *Ice-Make Shapes*: special cycles between a floor wall, a lance, and a hammer. ULT *Ice-Make Lance*: a hundred ice lances fall as constellations.
-- **Ice Devil Slayer** (white and blue, dark ice marks). GIMMICK *Devil Ice*: his attacks freeze patches of ground that slow enemies. ULT *Silver's Ice Cataclysm*: an ice dragon covers the whole map in a glacier.
+- **Ice Devil Slayer** (white and blue, dark ice marks). GIMMICK *Devil Ice*: each hit chills the floor under the enemy for 4s (30% slow, max 3 patches); on his own ice Gray's dash is +25% and slides. The form drains 1 ki per second, and with 0 ki new patches stop forming. ULT *Silver's Ice Cataclysm*: a thin line of frost races along the floor and freezes the stage layer by layer (foreground, mid, background) as a glacier seam; an ice dragon of white and violet erupts from it. The map ends as one blue-white sheet and holds a silent beat before it shatters.
 
 # BLACK CLOVER
 
@@ -632,16 +632,16 @@ The ULTIMATE: [ULT]. Every keyframe must differ clearly from the last so it can 
 - **Explosion Mode** (red eyes, glowing hat). GIMMICK *Mana Overflow*: the ult has bigger radius but she loses 20% HP. ULT *Greater Explosion*: a multi-layer red-white explosion with a crater in the shape of her hat.
 
 **AQUA**
-- **Base** (long blue hair, blue dress). GIMMICK *Party Trick*: special randomly summons a water show (heals or soaks). ULT *God Blow Festival*: a goddess-style punch with fireworks.
-- **Goddess Mode** (white aura, wings). GIMMICK *Purify*: removes all her debuffs and the enemy's buffs. ULT *Sacred Flood Festival*: a flood of holy water.
+- **Base** (long blue hair, blue dress). GIMMICK *Party Trick*: special rolls a die (shown as a popup): 1 heals her 8, 2 soaks the floor (slow 2s), 3 a fountain push, 4 a bubble that absorbs one hit, 5 confetti that makes enemy attacks miss for 1s, and 6 she trips and is stunned 1.2s. Cooldown 8s. ULT *God Blow Festival*: a rooftop festival at night; each punch is a firework shell that rises as a trail and bursts into a star shape, lanterns drift past, and the last punch is a gold firework that bursts on the enemy.
+- **Goddess Mode** (white aura, wings). GIMMICK *Purify*: special clears every debuff on her and every buff on the enemy, including their form meter, for 30 ki. She is in a prayer pose for 0.8s with one hit of armour, and the cooldown is 15s. ULT *Sacred Flood Festival*: water rises like a tide from the bottom of the frame in a clean blue line, lifting the enemy upward; rainbows form in the spray, and at the top the water folds into a halo around her.
 
 **DARKNESS**
-- **Base** (blond ponytail, heavy armour, sword). GIMMICK *Masochist Guard*: taking hits builds her ult bar 2x and she cannot be knocked back, but her attacks miss often. ULT *Last Bastion*: a wall of shield rises, enemies hit it, blushing.
-- **Crusader Armor** (shining silver armour). GIMMICK *Aegis*: reflects 20% of blocked damage. ULT *Unyielding Crusade*: a heavy armoured charge with a banner.
+- **Base** (blond ponytail, heavy armour, sword). GIMMICK *Masochist Guard*: she takes hits at 80% damage with no knockback and no hit-stun, and every hit taken adds 3% ult bar (double rate). 25% of her swings miss wide with a popup, so she wins by outlasting. ULT *Last Bastion*: three rows of tower shields rise one by one; the enemy slams into each row and the screen shakes harder every time, and the last row opens to reveal her kneeling with her eyes closed, blushing.
+- **Crusader Armor** (shining silver armour). GIMMICK *Aegis*: blocking reflects 20% of the blocked damage back as chip, and her guard meter never falls below 20%. She walks 30% slower and cannot dash. ULT *Unyielding Crusade*: she plants a banner and a straight armoured charge pushes the enemy across three stage layers, each with a different prop; the banner is left standing in the wake with sun rays behind it.
 
 **KAZUMA**
-- **Base** (brown hair, green cape, short sword). GIMMICK *Steal*: special steals 10 ult bar from the enemy; a lucky 5% chance steals their move. ULT *Cunning Ambush*: a sneak with a flashlight, a surprise from behind.
-- **Steal Mode** (wild eyes, thief). GIMMICK *Snatch*: grabs steal projectiles. ULT *Thief's Reversal*: swaps health bars with the enemy.
+- **Base** (brown hair, green cape, short sword). GIMMICK *Steal*: special is a short grab one tile ahead; on hit it takes 15% of the enemy's ult bar for himself, and a 5% lucky roll (popup 'lucky') takes their special for his next use. A whiff leaves him open for 0.6s and the cooldown is 6s. ULT *Cunning Ambush*: the screen goes dark with only a flashlight cone; the cone finds the enemy on the left, then on the right as Kazuma slips behind, then catches him in mid-air above them. Lights on: the enemy is tied in a net and the credits-style freeze frame shows him pointing.
+- **Steal Mode** (wild eyes, thief). GIMMICK *Snatch*: a dash within 8 px of a projectile catches it (one held at a time) and the next blast fires it back at 150% speed. While holding he cannot block. ULT *Thief's Reversal*: a three-cup shuffle: the cups cross and the enemy's health bar and his fly across the screen and swap places. It swaps health percentages when theirs is higher (otherwise it deals 25%), and he is left with 0 guard for 3s.
 # ISEKAI AND DARK FANTASY
 
 **RIMURU**
@@ -696,8 +696,8 @@ The ULTIMATE: [ULT]. Every keyframe must differ clearly from the last so it can 
 
 **SAILOR MOON**
 - **Base** (blond odango twin tails, sailor suit, tiara). GIMMICK *Tiara Boomerang*: a thrown tiara returns for another hit; she can catch it in a pose. ULT *Moon Healing Spiral*: a pink spiral, a transformation sequence with ribbons, then a heal-beam.
-- **Super Sailor Moon** (wings, long white skirt). GIMMICK *Heart Charge*: collected 'hearts' power the next special. ULT *Rainbow Moon Heart*: a rainbow-heart-shaped beam, a drawn 90s sparkle layer.
-- **Eternal Sailor Moon** (angel wings, white dress, crystal). GIMMICK *Crystal Light*: allies and herself heal 1 HP per second while in the light. ULT *Silver Moon Crystal*: a silver crystal opens in the sky with a choir, the whole stage is washed in white-pink.
+- **Super Sailor Moon** (wings, long white skirt). GIMMICK *Heart Charge*: every third hit or block drops a heart (max 3, fading after 8s). Special spends them all: 1 heart is +25% damage, 2 is +50% and ignores 30% of guard, 3 is +75% and heals 8 HP. Her guard meter is 20% smaller. ULT *Rainbow Moon Heart*: the staff draws a heart outline in seven colours, each stroke a hit, then the heart fills and the beam takes its shape; the finish is a 90s star-wipe iris closing on her wink.
+- **Eternal Sailor Moon** (angel wings, white dress, crystal). GIMMICK *Crystal Light*: crouching still for 1s opens a pillar of light for 5s; she heals 1.5 HP per second inside it and enemies inside cannot build ult bar. She cannot use blast or special while the pillar is open, and the cooldown is 12s. ULT *Silver Moon Crystal*: a crystal opens in the sky like a flower and one petal of light falls per hit; a choir is drawn as stacked rows of silhouetted voices. The stage washes to white-pink and colour returns only on the last hit.
 
 **HINATA SHOYO**
 - **Base** (small, orange hair, black jersey, volleyball). GIMMICK *Quick Spike*: a leaping dive attack in 0.2s with a ball; hitting a ball launches it as a projectile. ULT *Quick Spike Rally*: a rally across the screen, the ball goes back and forth like a ping-pong, speed doubles each time, the last spike is a streak.
@@ -714,10 +714,10 @@ The ULTIMATE: [ULT]. Every keyframe must differ clearly from the last so it can 
 - **Turbo Granny Possessed** (yellow hair, horns, body of a ghost). GIMMICK *Ghost Speed*: each dash leaves a ghost trail hitting enemies for chip damage; moving continuously builds speed. ULT *All-Out Turbo Run*: a run through the stage in one long line, the whole stage is blurred in speed lines, ending with a heavy hit.
 
 **HINA**
-- **Base** (Plunderer, short hair, school uniform). GIMMICK *Count*: the enemy's attacks are counted on a HUD 'count'; the 7th hit of any kind is amplified for him. ULT *Count of Trust*: a counter on the screen climbs to 100 as a chain of friendly strikes.
+- **Base** (Plunderer, short hair, school uniform). GIMMICK *Count*: a HUD counter tracks hits landed on and by him; his 7th landed hit does double damage, and being hit twice in a row resets it. Low base damage. ULT *Count of Trust*: the counter at the top of the screen climbs from 1 to 100 as a chain of friendly strikes, each tenth number a bigger flash, and at 100 the final blow lands.
 
 **LYNN MAY**
-- **Base** (Plunderer, blue hair, medic outfit). GIMMICK *Count*: a count that rises on each hit; at 5 she heals 5 HP. ULT *Count of Kindness*: a warm glowing count of 100 with a heal and a hit.
+- **Base** (Plunderer, blue hair, medic outfit). GIMMICK *Healing Count*: each unblocked hit she lands or takes adds 1; at 5 she heals 5 HP and resets, and while the count is 3 or more her normals have +15% knockback. ULT *Count of Kindness*: a warm gold counter ticks from 1 to 100 as gentle hits land, each tick healing her 0.5; at 100 a burst of flowers hits and heals a final 10.
 
 # NEKOPARA (the six catgirl sisters, TV-anime designs)
 
