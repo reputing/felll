@@ -1,0 +1,11 @@
+All sheets are unreviewed drafts; generated sizes and cell boundaries need verification.
+027 Future Trunks Super Saiyan: duplicate sword hilt visible in some attack poses; attempted correction saved as battle-review.png, still needs work.
+034 Naruto Six Paths Sage Mode: corrected the number of idle orbs; check projectile poses for excess orbs.
+067 Zoro Base: duplicate drawn and sheathed sword hilts in several poses; attempted correction saved as battle-review.png, still needs work.
+077 Trafalgar Law Base: sword hilt stays on the back while a sword is drawn; remove the extra hilt in affected poses.
+Check all weapon-bearing characters for drawn weapons remaining duplicated in their sheaths; the generator has repeatedly made this mistake despite the prompt.
+093 Sonic: original was the wrong franchise character; replaced with the human One Punch Man ninja. Check that his single sword stays consistent across poses.
+097 Ichigo: generated sheet contains an extra partial row; the 8-by-6 grid and resulting animation need rebuilding.
+134 All Might Base: generated unsupported energy-beam poses. A correction is saved as battle-review.png but includes a detached fist and still needs redrawing. Check other All Might forms for the same issue.
+150 Zenitsu: one attack pose has a duplicate head-like afterimage that is not clearly separated; redraw that pose.
+154 Inosuke Beast Breathing: generated unarmed attack sheet omits his two jagged swords; redraw and validate all frames.
