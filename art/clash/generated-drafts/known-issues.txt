@@ -30,3 +30,8 @@ Check all weapon-bearing characters for drawn weapons remaining duplicated in th
 268 Inuyasha: background is opaque-looking with heavy residue; frame 27 is empty and frame layout needs redraw.
 269 Inuyasha: sheet has seven rows instead of six and cannot be sliced correctly.
 275 Kenshin: an invented energy blast replaces his sword technique; redraw with accurate equipment and attacks.
+283 Emiya: grid has six columns and eight rows with stage background; redraw to specified layout.
+285 Rem: omits her flail and adds a generic beam; also has heavy cyan background residue. Redraw.
+284 Rem: several attack frames show duplicate flail heads; redraw with a single flail.
+288 Subaru: generated generic energy blast does not fit the character; redraw the attack poses.
+290 Megumin: generated grid has six columns and eight rows; redraw to specified layout.

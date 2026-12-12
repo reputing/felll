@@ -3691,5 +3691,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 284,
+    "character": "REM",
+    "description": "Base (blue hair, maid dress, morning star)",
+    "gimmick": "Flail Spin: she swings her flail; the flail ball stays out until she recalls it",
+    "ultimate": "Oni Flail Dance: her flail is drawn as a blue blur, a dance, an Oni horn grows",
+    "source": "Base (blue hair, maid dress, morning star). GIMMICK Flail Spin: she swings her flail; the flail ball stays out until she recalls it. ULT Oni Flail Dance: her flail is drawn as a blue blur, a dance, an Oni horn grows.",
+    "series": "RE:ZERO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 285,
+    "character": "REM",
+    "description": "Oni Mode (horn, blue aura)",
+    "gimmick": "Oni Power: +40% damage, +15% speed, but guard cannot be used",
+    "ultimate": "Oni Rem Rampage: a rampage with a blue demon silhouette behind her and a rain of flail balls",
+    "source": "Oni Mode (horn, blue aura). GIMMICK Oni Power: +40% damage, +15% speed, but guard cannot be used. ULT Oni Rem Rampage: a rampage with a blue demon silhouette behind her and a rain of flail balls.",
+    "series": "RE:ZERO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 286,
+    "character": "EMILIA",
+    "description": "Base (silver hair, purple eyes, white-and-purple outfit)",
+    "gimmick": "Ice Shards: small blasts leave shards on the floor that slow the enemy",
+    "ultimate": "Frozen Garden: a garden of ice flowers, the enemy a statue in the middle",
+    "source": "Base (silver hair, purple eyes, white-and-purple outfit). GIMMICK Ice Shards: small blasts leave shards on the floor that slow the enemy. ULT Frozen Garden: a garden of ice flowers, the enemy a statue in the middle.",
+    "series": "RE:ZERO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 287,
+    "character": "EMILIA",
+    "description": "Frozen Spirit Form (bright ice crystals)",
+    "gimmick": "Spirit Link: Puck, a cat spirit, floats beside her and fires a small beam every 3s",
+    "ultimate": "Spirit Ice Cathedral: an ice cathedral grows with Puck as a giant ice cat",
+    "source": "Frozen Spirit Form (bright ice crystals). GIMMICK Spirit Link: Puck, a cat spirit, floats beside her and fires a small beam every 3s. ULT Spirit Ice Cathedral: an ice cathedral grows with Puck as a giant ice cat.",
+    "series": "RE:ZERO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 288,
+    "character": "SUBARU",
+    "description": "Base (black hair, tracksuit)",
+    "gimmick": "Return by Death: revives up to 3 times when KO'd, back at full health, each reset gives the enemy 20 ult bar; he is weak otherwise",
+    "ultimate": "Invisible Providence: invisible hands show as dark ghost outlines, a tug-of-war of the screen",
+    "source": "Base (black hair, tracksuit). GIMMICK Return by Death: revives up to 3 times when KO'd, back at full health, each reset gives the enemy 20 ult bar; he is weak otherwise. ULT Invisible Providence: invisible hands show as dark ghost outlines, a tug-of-war of the screen.",
+    "series": "RE:ZERO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 289,
+    "character": "SUBARU",
+    "description": "Witch's Curse Return by Death (black hands, red eyes)",
+    "gimmick": "Rewind: a rewind of 3 seconds on KO",
+    "ultimate": "Return by Death: a loop, the screen rewinds with a clock, the death is replayed and avoided",
+    "source": "Witch's Curse Return by Death (black hands, red eyes). GIMMICK Rewind: a rewind of 3 seconds on KO. ULT Return by Death: a loop, the screen rewinds with a clock, the death is replayed and avoided.",
+    "series": "RE:ZERO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 290,
+    "character": "MEGUMIN",
+    "description": "Base (brown hair, black witch hat and cape, staff)",
+    "gimmick": "Explosion Only: she has no blast or special; her ult bar charges 3x faster, she collapses 3s after using it",
+    "ultimate": "Explosion: a dramatic chant, each line fills a magic circle, she says 'EXPLOSION' and a wide white nova",
+    "source": "Base (brown hair, black witch hat and cape, staff). GIMMICK Explosion Only: she has no blast or special; her ult bar charges 3x faster, she collapses 3s after using it. ULT Explosion: a dramatic chant, each line fills a magic circle, she says 'EXPLOSION' and a wide white nova.",
+    "series": "KONOSUBA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 291,
+    "character": "MEGUMIN",
+    "description": "Explosion Mode (red eyes, glowing hat)",
+    "gimmick": "Mana Overflow: the ult has bigger radius but she loses 20% HP",
+    "ultimate": "Greater Explosion: a multi-layer red-white explosion with a crater in the shape of her hat",
+    "source": "Explosion Mode (red eyes, glowing hat). GIMMICK Mana Overflow: the ult has bigger radius but she loses 20% HP. ULT Greater Explosion: a multi-layer red-white explosion with a crater in the shape of her hat.",
+    "series": "KONOSUBA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 292,
+    "character": "AQUA",
+    "description": "Base (long blue hair, blue dress)",
+    "gimmick": "Party Trick: special randomly summons a water show (heals or soaks)",
+    "ultimate": "God Blow Festival: a goddess-style punch with fireworks",
+    "source": "Base (long blue hair, blue dress). GIMMICK Party Trick: special randomly summons a water show (heals or soaks). ULT God Blow Festival: a goddess-style punch with fireworks.",
+    "series": "KONOSUBA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 293,
+    "character": "AQUA",
+    "description": "Goddess Mode (white aura, wings)",
+    "gimmick": "Purify: removes all her debuffs and the enemy's buffs",
+    "ultimate": "Sacred Flood Festival: a flood of holy water",
+    "source": "Goddess Mode (white aura, wings). GIMMICK Purify: removes all her debuffs and the enemy's buffs. ULT Sacred Flood Festival: a flood of holy water.",
+    "series": "KONOSUBA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
