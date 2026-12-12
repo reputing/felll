@@ -75,6 +75,12 @@ const LORE: Record<string, string> = {
   Saitama: "serious",  // Serious mode: the longer the round, the harder every punch lands
   Ace: "flame",        // Flame body: anyone who hits him gets burned
   Sanji: "diable",     // Diable Jambe: kicks burn hotter
+  Gohan: "anger",      // Anger: below 40% life, his blows hit 30% harder
+  Madara: "susanoo",   // Susanoo: once a round, below half life, a armour of chakra takes the blows for four seconds
+  Erza: "requip",      // Requip: every fifteen seconds she changes into armour that cuts incoming damage for four seconds
+  Bakugo: "sweat",     // Explosion sweat: every hit he takes powers his next punch
+  "Light Yagami": "deathnote", // Death Note: every fifteen seconds his next blow carries a name that adds a heavy hit
+  Shigaraki: "decay",  // Decay: everything he touches loses its guard
 };
 export interface Traits { gim: string | null; /** a lore mechanic of the character's own */ lore: string | null; /** a passive of the fighter's own (fight.ts pasTick / strikeIn) */ pas: string | null; quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
 

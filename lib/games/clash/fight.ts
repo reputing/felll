@@ -82,7 +82,7 @@ class Fighter {
   /** gimmick state (gimTick / gimE / gimFire): a deleted move, scrambled inputs, held bullets, a save point, anxiety, the box, invisibility,
    *  harmless hits left, the first-attacker mark, the pod timer, E locked, the mech */
   lockName: string | null = null; lockT = 0; lastMove = ""; scr: { t: number; map: string[] } | null = null; holdT = 0; saved: { x: number; hp: number } | null = null; rewound = false; eCd = 0;
-  pasCd = 0; pasT = 0; pasHp = 0; loreN = 0; cloneUsed = false; blitzCd = 0; luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
+  pasCd = 0; pasT = 0; pasHp = 0; loreN = 0; loreT = 0; cloneUsed = false; blitzCd = 0; luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
   guardM = 0; techT = 0; exT = 0; linkT = 0; rcT = 0; guardAt = -9; lastEnd = -9; wakeD = 0;
   /** the form gauge: fills with time and with damage dealt and taken; full, the form key goes to the next form (each one fills slower) */
   formG = 0; formTier = 0; nx: Char | null = null;
@@ -204,7 +204,7 @@ export class Match {
       f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null; f.chase = false;
       // every round starts from the base fighter: forms (Gear 5), death forms, revives (return by death) and the form gauge do not carry over
       if (f.ch !== f.base) f.setChar(f.base); f.formTier = 0; f.formG = 0; f.deathUsed = false; f.revives = f.tr.revive?.[0] ?? 0; f.layer = f.tr.bars;
-      f.pasCd = 4; f.pasT = 0; f.pasHp = f.hp; f.loreN = 0; f.cloneUsed = false; f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
+      f.pasCd = 4; f.pasT = 0; f.pasHp = f.hp; f.loreN = 0; f.loreT = 0; f.cloneUsed = false; f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
     }
     this.rule = ""; this.ruleT = 0; this.dark = 0;
     // the arena is rebuilt every round; the first round opens with both fighters' entrances
@@ -704,6 +704,17 @@ export class Match {
   private loreTick(f: Fighter, _dt: number) {
     if (this.phase !== "fight" || f.state === "ko" || f.out) return;
     // Shadow Clone: the first time Naruto would drop under 30%, the clone takes the blow and he heals a fifth of his life
+    if (f.tr.lore === "susanoo" && !f.cloneUsed && f.hp > 0 && f.hp < f.maxHp * .5) {
+      f.cloneUsed = true; f.mechT = 4; this.popup(f.x, f.y - 70, "SUSANOO!", "#c9b8ff"); this.ring(f.x, f.y - 26, "#c9b8ff", 36);
+    }
+    if (f.tr.lore === "requip" || f.tr.lore === "deathnote") {
+      f.pasT += _dt;
+      if (f.pasT >= 15) {
+        f.pasT = 0; f.loreT = f.tr.lore === "requip" ? 4 : 1;
+        this.popup(f.x, f.y - 70, f.tr.lore === "requip" ? "REQUIP!" : "NAME WRITTEN", f.tr.lore === "requip" ? "#ff9fd0" : "#ff6f6f");
+      }
+    }
+    if (f.loreT > 0 && f.tr.lore === "requip") f.loreT -= _dt;
     if (f.tr.lore === "clone" && !f.cloneUsed && f.hp > 0 && f.hp < f.maxHp * .3) {
       f.cloneUsed = true; f.hp = Math.min(f.maxHp, f.hp + f.maxHp * .2); f.inv = Math.max(f.inv, 1);
       this.popup(f.x, f.y - 70, "SHADOW CLONE!", "#ffb15c"); this.ring(f.x, f.y - 26, "#ffb15c", 30); this.burst(f.x, f.y - 26, 16, "#ffb15c", 180); this.sfx("select");
@@ -715,6 +726,10 @@ export class Match {
     if (a.tr.lore === "pride" && a.hp / a.maxHp > .75) d = { ...d, dmg: d.dmg * 1.25 };
     if (a.tr.lore === "serious" && this.clock > 20) d = { ...d, dmg: d.dmg * (1 + Math.min(.6, (this.clock - 20) / 50)) };
     if (a.tr.lore === "diable" && a.state === "kick") d = { ...d, dmg: d.dmg * 1.3 };
+    if (a.tr.lore === "anger" && a.hp / a.maxHp < .4) d = { ...d, dmg: d.dmg * 1.3 };
+    if (v.tr.lore === "requip" && v.loreT > 0) d = { ...d, dmg: d.dmg * .75 };
+    if (a.tr.lore === "sweat" && a.loreN > 0 && a.state === "punch") d = { ...d, dmg: d.dmg * 1.4 };
+    if (a.tr.lore === "deathnote" && a.loreT > 0) d = { ...d, dmg: d.dmg + 6 };
     return d;
   }
   /** Lore effects after a blow connects (traits.ts LORE). Never knocks out, so only the normal damage can end a round. */
@@ -722,6 +737,10 @@ export class Match {
     if (a.tr.lore === "santoryu" && ++a.loreN % 3 === 0) {
       v.hp = Math.max(1, v.hp - 5 * a.ch.power); this.popup(v.x, v.y - 74, "SANTORYU!", "#7fe8c8"); this.ring(v.x, v.y - 26, "#7fe8c8", 24);
     }
+    if (v.tr.lore === "sweat") v.loreN = 2;
+    if (a.tr.lore === "sweat" && a.loreN > 0 && a.state === "punch") a.loreN--;
+    if (a.tr.lore === "deathnote" && a.loreT > 0) { a.loreT = 0; this.popup(v.x, v.y - 74, "DEATH NOTE!", "#ff6f6f"); this.ring(v.x, v.y - 26, "#ff6f6f", 30); }
+    if (a.tr.lore === "decay") v.guardM = Math.min(100, v.guardM + 8);
     if (v.tr.lore === "flame") {
       a.hp = Math.max(1, a.hp - 2); this.popup(a.x, a.y - 70, "BURN!", "#ff9f43"); this.burst(a.x, a.y - 26, 8, "#ff9f43", 120);
     }
