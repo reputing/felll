@@ -76,7 +76,7 @@ export class Online {
 
   // --------------------------------------------------------------------------------------------------------------- lobby
   private charOf(p: Pick): Char { const ch = this.chars[p.c]; return this.forms[ch.forms[Math.min(p.f, ch.forms.length - 1)]]; }
-  private setRules(t: unknown, r: unknown) { const T = [0, 30, 60, 99, 150, 300], tt = Number(t); this.time = T.includes(tt) && t !== undefined && t !== null ? tt : 60; this.rounds = [1, 2, 3].includes(Number(r)) ? Number(r) : 2; }
+  private setRules(t: unknown, r: unknown) { const T = [0, 30, 60, 99, 150, 300], tt = Number(t); this.time = T.includes(tt) && t !== undefined && t !== null ? tt : 60; this.rounds = [1, 2, 3, 4, 5, 6].includes(Number(r)) ? Number(r) : 2; }
   private tc = (t: [number, number]) => this.charOf({ c: t[0], f: t[1], lock: false });
   private sendPick() { this.link?.send({ t: "pick", team: this.team, lock: this.me.lock }); }
   private sendCfg() { this.team = []; this.themTeam = []; this.me.lock = false; this.them = null; this.link?.send({ t: "cfg", n: this.n, stage: this.stageSel, time: this.time, rounds: this.rounds }); }
@@ -145,7 +145,7 @@ export class Online {
         if (this.slot === 0 && !this.team.length && !this.themTeam.length) {
           if (ty.includes("Z")) { this.n = (this.n % 3) + 1; this.sfx("select"); this.sendCfg(); }
           if (ty.includes("V")) { const T = [0, 30, 60, 99, 150, 300]; this.time = T[(T.indexOf(this.time) + 1) % T.length]; this.sfx("select"); this.sendCfg(); }
-          if (ty.includes("B")) { this.rounds = (this.rounds % 3) + 1; this.sfx("select"); this.sendCfg(); }
+          if (ty.includes("B")) { this.rounds = (this.rounds % 6) + 1; this.sfx("select"); this.sendCfg(); }
           if (ty.includes("X")) { const k = stageCount(); this.stageSel = ((this.stageSel + 2) % (k + 1)) - 1; this.sfx("select"); this.sendCfg(); }
         }
         if (!this.me.lock) {
