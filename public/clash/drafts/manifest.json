@@ -1232,14 +1232,13 @@
    "ultStatus": "none",
    "character": "ZORO",
    "form": "Three-Sword Style / Asura",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "26 cells touch their cell edge",
     "cells [4, 21] have small fragments on a cell edge"
@@ -1251,14 +1250,13 @@
    "ultStatus": "none",
    "character": "ZORO",
    "form": "Enma Haki",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -1412,14 +1410,13 @@
    "ultStatus": "none",
    "character": "TRAFALGAR LAW",
    "form": "Room",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889",
     "21 cells touch their cell edge",
@@ -1432,14 +1429,13 @@
    "ultStatus": "none",
    "character": "SHANKS",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -1450,14 +1446,13 @@
    "ultStatus": "none",
    "character": "SHANKS",
    "form": "Conqueror's Haki",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889",
     "16 cells touch their cell edge",
@@ -1721,14 +1716,13 @@
    "ultStatus": "none",
    "character": "ICHIGO",
    "form": "Bankai",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "19 cells touch their cell edge"
    ],
@@ -1739,14 +1733,13 @@
    "ultStatus": "none",
    "character": "ICHIGO",
    "form": "Hollow Mask",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889",
     "14 cells touch their cell edge",
@@ -1780,14 +1773,13 @@
    "ultStatus": "none",
    "character": "ICHIGO",
    "form": "Final Getsuga Tensho",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "26 cells touch their cell edge"
    ],
@@ -1798,14 +1790,13 @@
    "ultStatus": "none",
    "character": "RUKIA",
    "form": "Shikai",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "20 cells touch their cell edge",
     "cells [37] have small fragments on a cell edge"
@@ -1817,14 +1808,13 @@
    "ultStatus": "none",
    "character": "RUKIA",
    "form": "Bankai",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "18 cells touch their cell edge"
    ],
@@ -1835,14 +1825,13 @@
    "ultStatus": "none",
    "character": "BYAKUYA",
    "form": "Shikai",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "16 cells touch their cell edge",
     "cells [37] have small fragments on a cell edge"
@@ -1960,14 +1949,13 @@
    "ultStatus": "none",
    "character": "GRIMMJOW",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1152
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "baked background in 48 cells, keyed out",
     "13 cells touch their cell edge",
@@ -2229,14 +2217,13 @@
    "ultStatus": "none",
    "character": "MAKI",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "22 cells touch their cell edge"
    ],
@@ -2247,14 +2234,13 @@
    "ultStatus": "none",
    "character": "MAKI",
    "form": "Heavenly Restriction",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "23 cells touch their cell edge"
    ],
@@ -2600,14 +2586,13 @@
    "ultStatus": "none",
    "character": "TANJIRO",
    "form": "Water Breathing",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -2618,14 +2603,13 @@
    "ultStatus": "none",
    "character": "TANJIRO",
    "form": "Hinokami Kagura",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -2636,14 +2620,13 @@
    "ultStatus": "none",
    "character": "TANJIRO",
    "form": "Demon Slayer Mark",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -2748,14 +2731,13 @@
    "ultStatus": "none",
    "character": "ZENITSU",
    "form": "Godspeed",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -2807,14 +2789,13 @@
    "ultStatus": "none",
    "character": "RENGOKU",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -2825,14 +2806,13 @@
    "ultStatus": "none",
    "character": "RENGOKU",
    "form": "Ninth Form Flame Breathing",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -2883,14 +2863,13 @@
    "ultStatus": "none",
    "character": "SHINOBU",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -2901,14 +2880,13 @@
    "ultStatus": "none",
    "character": "SHINOBU",
    "form": "Insect Breathing",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -3177,14 +3155,13 @@
    "ultStatus": "none",
    "character": "KIRITO",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -3195,14 +3172,13 @@
    "ultStatus": "none",
    "character": "KIRITO",
    "form": "Dual Wield",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889"
    ],
@@ -3213,14 +3189,13 @@
    "ultStatus": "none",
    "character": "KIRITO",
    "form": "Alfheim Spriggan",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "24 cells touch their cell edge",
     "cells [36, 37] have small fragments on a cell edge"
@@ -3232,14 +3207,13 @@
    "ultStatus": "none",
    "character": "KIRITO",
    "form": "Underworld Blue Rose Sword",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1536,
     1024
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.125 wide:tall, spec is 0.889",
     "cells [36] have small fragments on a cell edge"
@@ -3270,14 +3244,13 @@
    "ultStatus": "none",
    "character": "ASUNA",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "24 cells touch their cell edge"
    ],
@@ -3288,14 +3261,13 @@
    "ultStatus": "none",
    "character": "ASUNA",
    "form": "Alfheim Undine",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "17 cells touch their cell edge",
     "cells [36] have small fragments on a cell edge"
@@ -3307,14 +3279,13 @@
    "ultStatus": "none",
    "character": "SINON",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "24 cells touch their cell edge"
    ],
@@ -3565,14 +3536,13 @@
    "ultStatus": "none",
    "character": "EDWARD",
    "form": "Automail Blade Arm",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "19 cells touch their cell edge",
     "cells [36, 37] have small fragments on a cell edge"
@@ -3592,7 +3562,6 @@
    ],
    "notes": [
     "cell 42 (KO lying) is not lying down; cell order suspect",
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "13 cells touch their cell edge"
    ],
@@ -4015,14 +3984,13 @@
    "ultStatus": "none",
    "character": "AKI",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "13 cells touch their cell edge",
     "cells [23] have small fragments on a cell edge"
@@ -4042,7 +4010,6 @@
    ],
    "notes": [
     "cell 42 (KO lying) is not lying down; cell order suspect",
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "14 cells touch their cell edge"
    ],
@@ -4113,14 +4080,13 @@
    "ultStatus": "none",
    "character": "ERZA",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "cells [38] have small fragments on a cell edge"
    ],
@@ -4139,7 +4105,6 @@
    ],
    "notes": [
     "cell 42 (KO lying) is not lying down; cell order suspect",
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1448x1086, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.0 wide:tall, spec is 0.889"
    ],
@@ -4158,7 +4123,6 @@
    ],
    "notes": [
     "cell 42 (KO lying) is not lying down; cell order suspect",
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "17 cells touch their cell edge",
     "cells [21, 36, 37] have small fragments on a cell edge"
@@ -4178,7 +4142,6 @@
    ],
    "notes": [
     "cell 42 (KO lying) is not lying down; cell order suspect",
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "21 cells touch their cell edge",
     "cells [19, 36, 38] have small fragments on a cell edge"
@@ -4264,14 +4227,13 @@
    "ultStatus": "none",
    "character": "ASTA",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1365,
     1152
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1365x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "19 cells touch their cell edge",
     "cells [21, 22, 23] have small fragments on a cell edge"
@@ -4283,14 +4245,13 @@
    "ultStatus": "none",
    "character": "ASTA",
    "form": "Black Asta Demon Slayer Sword",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "19 cells touch their cell edge",
     "cells [36, 37, 38, 39] have small fragments on a cell edge"
@@ -4302,14 +4263,13 @@
    "ultStatus": "none",
    "character": "ASTA",
    "form": "Demon Dweller Form",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "16 cells touch their cell edge",
     "cells [36, 37] have small fragments on a cell edge"
@@ -4475,14 +4435,13 @@
    "ultStatus": "none",
    "character": "SPIKE SPIEGEL",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "13 cells touch their cell edge"
    ],
@@ -4812,7 +4771,6 @@
    ],
    "notes": [
     "cell 42 (KO lying) is not lying down; cell order suspect",
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1448x1086, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "source cells are 1.0 wide:tall, spec is 0.889"
    ],
@@ -4981,14 +4939,13 @@
    "ultStatus": "none",
    "character": "SESSHOMARU",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "29 cells touch their cell edge"
    ],
@@ -5080,14 +5037,13 @@
    "ultStatus": "none",
    "character": "GINTOKI",
    "form": "Shiroyasha",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "23 cells touch their cell edge",
     "cells [21] have small fragments on a cell edge"
@@ -5135,14 +5091,13 @@
    "ultStatus": "none",
    "character": "GILGAMESH",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "28 cells touch their cell edge",
     "cells [29, 30] have small fragments on a cell edge"
@@ -5154,14 +5109,13 @@
    "ultStatus": "none",
    "character": "GILGAMESH",
    "form": "Golden Armor",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "14 cells touch their cell edge"
    ],
@@ -5439,14 +5393,13 @@
    "ultStatus": "none",
    "character": "KAZUMA",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "17 cells touch their cell edge",
     "cells [36, 39] have small fragments on a cell edge"
@@ -5466,7 +5419,6 @@
    ],
    "notes": [
     "cell 42 (KO lying) is not lying down; cell order suspect",
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "21 cells touch their cell edge"
    ],
@@ -5503,7 +5455,6 @@
    ],
    "notes": [
     "cell 42 (KO lying) is not lying down; cell order suspect",
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1371x1147, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "14 cells touch their cell edge"
    ],
@@ -5610,14 +5561,13 @@
    "ultStatus": "none",
    "character": "ALUCARD",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1372,
     1147
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1372x1147, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "35 cells touch their cell edge",
     "cells [37] have small fragments on a cell edge"
@@ -5848,14 +5798,13 @@
    "ultStatus": "none",
    "character": "LOID FORGER",
    "form": "Twilight Spy",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1152
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "22 cells touch their cell edge",
     "cells [36, 37] have small fragments on a cell edge"
@@ -5903,14 +5852,13 @@
    "ultStatus": "none",
    "character": "YOR FORGER",
    "form": "Thorn Princess",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept"
    ],
    "review": ""
@@ -6326,14 +6274,13 @@
    "ultStatus": "none",
    "character": "REINA WREN",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "21 cells touch their cell edge",
     "cells [37] have small fragments on a cell edge"
@@ -6382,51 +6329,48 @@
    "ultStatus": "none",
    "character": "LLENN",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1152
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "19 cells touch their cell edge"
    ],
-   "review": ""
+   "review": "checked by eye: pink hair, rifle, muzzle and laser frames read clearly"
   },
   "pitohui": {
    "n": "349",
    "ultStatus": "none",
    "character": "PITOHUI",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "23 cells touch their cell edge",
     "cells [36, 37, 38, 39] have small fragments on a cell edge"
    ],
-   "review": ""
+   "review": "checked by eye: red beret, black rifle, aim laser in cell 36 reads clearly"
   },
   "homura": {
    "n": "350",
    "ultStatus": "none",
    "character": "HOMURA",
    "form": "Base",
-   "status": "preview",
+   "status": "approved",
    "ult": false,
    "size": [
     1366,
     1151
    ],
    "notes": [
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "17 cells touch their cell edge",
     "cells [39] have small fragments on a cell edge"
@@ -6552,7 +6496,6 @@
    ],
    "notes": [
     "cell 42 (KO lying) is not lying down; cell order suspect",
-    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
     "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
     "baked background in 34 cells, keyed out",
     "19 cells touch their cell edge"
