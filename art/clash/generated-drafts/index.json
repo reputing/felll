@@ -2781,5 +2781,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 214,
+    "character": "MERUEM",
+    "description": "Final Form (dark purple-black skin, spiked white hair, glowing eyes)",
+    "gimmick": "Evolution: gains +10% damage every 10s of the round and never loses it",
+    "ultimate": "Royal Rage Blast: a violet energy ring around his chest, the beam is drawn as a rectangle of dark light that wipes the stage left to right",
+    "source": "Final Form (dark purple-black skin, spiked white hair, glowing eyes). GIMMICK Evolution: gains +10% damage every 10s of the round and never loses it. ULT Royal Rage Blast: a violet energy ring around his chest, the beam is drawn as a rectangle of dark light that wipes the stage left to right.",
+    "series": "HUNTER x HUNTER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 215,
+    "character": "DENJI",
+    "description": "Base (blond hair, school-uniform shirt, a cord on his chest)",
+    "gimmick": "Blood Transfusion: holding special drinks his own blood to heal 10 HP over 2s but he cannot move; being hit during it cancels it",
+    "ultimate": "Ripcord Rampage: he pulls the cord, a lot of blood shows as a red filter, the screen glitches to a comic panel and he leaps in with both saws",
+    "source": "Base (blond hair, school-uniform shirt, a cord on his chest). GIMMICK Blood Transfusion: holding special drinks his own blood to heal 10 HP over 2s but he cannot move; being hit during it cancels it. ULT Ripcord Rampage: he pulls the cord, a lot of blood shows as a red filter, the screen glitches to a comic panel and he leaps in with both saws.",
+    "series": "CHAINSAW MAN",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 216,
+    "character": "DENJI",
+    "description": "Chainsaw Man (chainsaw head, chainsaw arms, grin)",
+    "gimmick": "Rev: holding attack spins the saws; each hit while revving shreds for +1 damage per second held, up to 10, and he is vulnerable while revving",
+    "ultimate": "Chainsaw Shredder: the frame shakes like a saw, scraps of tooth and blood across the screen, the camera runs through the enemy",
+    "source": "Chainsaw Man (chainsaw head, chainsaw arms, grin). GIMMICK Rev: holding attack spins the saws; each hit while revving shreds for +1 damage per second held, up to 10, and he is vulnerable while revving. ULT Chainsaw Shredder: the frame shakes like a saw, scraps of tooth and blood across the screen, the camera runs through the enemy.",
+    "series": "CHAINSAW MAN",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 217,
+    "character": "MAKIMA",
+    "description": "Base (red-orange hair in a braid, ringed yellow eyes, black suit)",
+    "gimmick": "Obey: the first time she is hit each round, the enemy is forced to repeat the same move for 2s (they cannot change input)",
+    "ultimate": "Sacrificial Pressure: a ringed eye on the sky, a ripple of yellow rings, the enemy kneels, the words 'kneel' shown as a subtitle",
+    "source": "Base (red-orange hair in a braid, ringed yellow eyes, black suit). GIMMICK Obey: the first time she is hit each round, the enemy is forced to repeat the same move for 2s (they cannot change input). ULT Sacrificial Pressure: a ringed eye on the sky, a ripple of yellow rings, the enemy kneels, the words 'kneel' shown as a subtitle.",
+    "series": "CHAINSAW MAN",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 218,
+    "character": "MAKIMA",
+    "description": "Control Devil (floating, ringed eyes, no expression)",
+    "gimmick": "Control: flips the enemy's left-right controls for 3s",
+    "ultimate": "Control Procession: a line of dead soldiers and monsters marches in from the horizon in silhouette, each takes a hit at her wave of hand",
+    "source": "Control Devil (floating, ringed eyes, no expression). GIMMICK Control: flips the enemy's left-right controls for 3s. ULT Control Procession: a line of dead soldiers and monsters marches in from the horizon in silhouette, each takes a hit at her wave of hand.",
+    "series": "CHAINSAW MAN",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 219,
+    "character": "POWER",
+    "description": "Base (blond hair, two horns, pink eyes, necktie)",
+    "gimmick": "Blood Weapons: each weapon (spear, hammer, axe) costs 4 HP but replaces her next special with a stronger one",
+    "ultimate": "Blood Weapons Rain: she spills blood on the floor, a hundred spears of blood grow up from it in rows, the enemy is a pincushion",
+    "source": "Base (blond hair, two horns, pink eyes, necktie). GIMMICK Blood Weapons: each weapon (spear, hammer, axe) costs 4 HP but replaces her next special with a stronger one. ULT Blood Weapons Rain: she spills blood on the floor, a hundred spears of blood grow up from it in rows, the enemy is a pincushion.",
+    "series": "CHAINSAW MAN",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 220,
+    "character": "POWER",
+    "description": "Blood Fiend (large, red horns, bloodied)",
+    "gimmick": "Bloodlust: each hit heals her 2 HP, but she cannot block",
+    "ultimate": "Blood Fiend Storm: she shapes a huge blood hammer and an axe at once, spins both like a typhoon",
+    "source": "Blood Fiend (large, red horns, bloodied). GIMMICK Bloodlust: each hit heals her 2 HP, but she cannot block. ULT Blood Fiend Storm: she shapes a huge blood hammer and an axe at once, spins both like a typhoon.",
+    "series": "CHAINSAW MAN",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 221,
+    "character": "AKI",
+    "description": "Base (black hair, black suit, katana, tired eyes)",
+    "gimmick": "Fox Contract: special gives up his next 5 seconds of ki regen to summon a fox head that bites the enemy's feet",
+    "ultimate": "Fox Head Bite: a huge fox head drawn like a shadow puppet bites the stage in half, a giant mouth",
+    "source": "Base (black hair, black suit, katana, tired eyes). GIMMICK Fox Contract: special gives up his next 5 seconds of ki regen to summon a fox head that bites the enemy's feet. ULT Fox Head Bite: a huge fox head drawn like a shadow puppet bites the stage in half, a giant mouth.",
+    "series": "CHAINSAW MAN",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 222,
+    "character": "AKI",
+    "description": "Fox Devil (fox mask, long black coat)",
+    "gimmick": "Kon: every bite steals 2 ult bar from the enemy",
+    "ultimate": "Kon Fox Contract: a contract page with a red stamp flies, the fox devil is drawn in a single thick brush stroke, the enemy is swallowed",
+    "source": "Fox Devil (fox mask, long black coat). GIMMICK Kon: every bite steals 2 ult bar from the enemy. ULT Kon Fox Contract: a contract page with a red stamp flies, the fox devil is drawn in a single thick brush stroke, the enemy is swallowed.",
+    "series": "CHAINSAW MAN",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 223,
+    "character": "NATSU",
+    "description": "Base (pink spiky hair, scale scarf, flame fist, vest)",
+    "gimmick": "Fire Eater: standing in fire (his own or the enemy's) refills ki 1 per second and boosts damage 20%",
+    "ultimate": "Crimson Lotus Fist: a lotus of flame opens around his fist, the petals are fists, the stem is a dragon",
+    "source": "Base (pink spiky hair, scale scarf, flame fist, vest). GIMMICK Fire Eater: standing in fire (his own or the enemy's) refills ki 1 per second and boosts damage 20%. ULT Crimson Lotus Fist: a lotus of flame opens around his fist, the petals are fists, the stem is a dragon.",
+    "series": "FAIRY TAIL",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
