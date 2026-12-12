@@ -23,6 +23,38 @@ export function img(path: string): HTMLImageElement | null {
   return im && im.complete && im.naturalWidth ? im : null;
 }
 
+// ---- generated drafts (public/clash/drafts, built by scripts/clash-drafts.py) ----------------------------------------------------------
+// A draft sheet is only played when the manifest says it was checked and approved, and the original sheet in f/<slug>/ is always the
+// fallback: a missing manifest, a missing or broken draft image, or ?drafts=off all give the original. ?drafts=all plays every draft that
+// has a converted sheet (for judging them in a real match); the viewer is /clash/drafts/index.html.
+export type DraftStatus = "approved" | "preview" | "rejected";
+export interface DraftInfo { status: DraftStatus; ult: boolean; ultStatus: DraftStatus | "none"; n: string; notes: string[] }
+let drafts: Map<string, DraftInfo> | null = null;
+export const draftMode: "off" | "approved" | "all" = (() => {
+  try { const m = /[?&]drafts=(\w+)/.exec(location.search)?.[1]; return m === "off" || m === "all" ? m : "approved"; } catch { return "approved"; }
+})();
+/** Fetches the draft manifest once. Missing is fine: nothing is a draft then. */
+export function loadDrafts() {
+  if (draftMode === "off" || typeof fetch === "undefined") return;
+  fetch("/clash/drafts/manifest.json").then((r) => (r.ok ? r.json() : null)).then((d: { drafts: Record<string, DraftInfo> } | null) => {
+    if (d?.drafts) drafts = new Map(Object.entries(d.drafts));
+  }).catch(() => { /* no drafts: the original art plays */ });
+}
+const draftOk = (st: DraftStatus | "none" | undefined) => st === "approved" || (draftMode === "all" && st !== undefined && st !== "none");
+/** Whether this fighter plays a draft sheet right now. False while the manifest is still loading, and again if the draft image failed. */
+export function usingDraft(slug: string | undefined): boolean {
+  if (!slug || draftMode === "off") return false;
+  const d = drafts?.get(slug);
+  return !!d && draftOk(d.status) && imgs.get(`drafts/${slug}/sheet.png`) !== null;
+}
+const sheetPath = (slug: string) => (usingDraft(slug) ? `drafts/${slug}/sheet.png` : `f/${slug}/sheet.png`);
+/** A fighter's keyframe sheet for the ultimate (4x4 keyframes of 320x180), or null when there is none, it is not approved, or it is still loading. */
+export function draftUlt(slug: string | undefined): HTMLImageElement | null {
+  const d = slug ? drafts?.get(slug) : undefined;
+  if (!slug || !d?.ult || draftMode === "off" || !draftOk(d.ultStatus)) return null;
+  return img(`drafts/${slug}/ult.png`);
+}
+
 // ---- sprite sheet: 8 columns x 6 rows of 64x72 cells --------------------------------------------------------------------------------
 export const COLS = 8, ROWS = 6;
 export const CELL = {
@@ -37,9 +69,9 @@ const cells = new Map<string, HTMLCanvasElement>();
 /** One 64x72 frame of a fighter's sheet, or null while it loads. Feet stand at (32, 66), facing right, like the drawn frames. */
 export function sheetFrame(slug: string | undefined, cell: number): HTMLCanvasElement | null {
   if (!slug) return null;
-  const sheet = img(`f/${slug}/sheet.png`);
+  const path = sheetPath(slug), sheet = img(path);
   if (!sheet) return null;
-  const k = slug + "#" + cell;
+  const k = path + "#" + cell;
   let c = cells.get(k);
   if (!c) {
     c = document.createElement("canvas"); c.width = FW; c.height = FH;
@@ -51,7 +83,8 @@ export function sheetFrame(slug: string | undefined, cell: number): HTMLCanvasEl
 /** One frame of a fighter's attack strips (f/<slug>/atk.png: eight 64x72 frames a row, one row per normal-attack
  *  route), or null if the fighter has none or it is still loading. Same anchor as the sheet. */
 export function atkFrame(slug: string | undefined, row: number, col: number): HTMLCanvasElement | null {
-  if (!slug) return null;
+  // the attack strips were drawn for the original sheet; next to a draft sheet they would show the old drawing mid-swing, so a draft plays its own cells
+  if (!slug || usingDraft(slug)) return null;
   const sheet = img(`f/${slug}/atk.png`);
   if (!sheet || (row + 1) * FH > sheet.naturalHeight) return null;
   const k = slug + "@" + row + "," + col;
@@ -65,13 +98,17 @@ export function atkFrame(slug: string | undefined, row: number, col: number): HT
 }
 /** Whether a fighter's sheet has this cell: the aim row exists only on sheets the kitbash rebuilt. */
 export function hasCell(slug: string | undefined, cell: number): boolean {
-  const sheet = slug ? img(`f/${slug}/sheet.png`) : null;
+  const sheet = slug ? img(sheetPath(slug)) : null;
   return !!sheet && sheet.naturalHeight >= (Math.floor(cell / COLS) + 1) * FH;
 }
 /** Starts loading everything a fighter needs in a match, so the ultimate and entrance are ready when they play. */
 export function preload(slug: string | undefined) {
   if (!slug) return;
   for (const f of ["sheet", "atk", "cutin"]) img(`f/${slug}/${f}.png`);
+  // an approved draft sheet (and its ultimate keyframes) loads now too, so nothing is fetched for the first time mid-fight
+  const d = drafts?.get(slug);
+  if (d && draftOk(d.status)) img(`drafts/${slug}/sheet.png`);
+  if (d?.ult && draftOk(d.ultStatus)) img(`drafts/${slug}/ult.png`);
 }
 
 const ports = new Map<number, HTMLCanvasElement>();

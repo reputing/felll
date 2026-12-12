@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>clash drafts</title>
+<style>
+  :root { color-scheme: dark; --bg:#16101f; --card:#221a32; --ink:#f3ecff; --soft:#a99bc9; --ok:#6fe08a; --warn:#ffd86b; --bad:#ff7a8a; }
+  * { box-sizing: border-box; } body { margin:0; font:14px/1.4 system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:5; background:#120a22ee; padding:10px 14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; border-bottom:1px solid #3a2d55; }
+  header h1 { font-size:16px; margin:0 8px 0 0; } select,input,button { background:#2c2142; color:var(--ink); border:1px solid #4a3a6b; border-radius:8px; padding:5px 9px; font:inherit; }
+  button { cursor:pointer; } button.on { background:#6a3aa8; }
+  #sum { color:var(--soft); } main { padding:14px; }
+  #grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; }
+  .card { background:var(--card); border:1px solid #3a2d55; border-radius:12px; padding:8px; cursor:pointer; } .card:hover { border-color:#8a5ad0; }
+  .card canvas { width:100%; image-rendering:pixelated; background:#2e2542; border-radius:8px; } .nm { font-weight:600; margin-top:4px; } .fm { color:var(--soft); font-size:12px; }
+  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:99px; border:1px solid; margin-top:3px; }
+  .approved { color:var(--ok); border-color:var(--ok); } .preview { color:var(--warn); border-color:var(--warn); } .rejected { color:var(--bad); border-color:var(--bad); }
+  #detail { display:none; position:fixed; inset:0; background:#0b0614f2; z-index:10; overflow:auto; padding:16px; }
+  #detail .box { max-width:1180px; margin:0 auto; } #detail h2 { margin:4px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; } .col { flex:1 1 440px; min-width:300px; }
+  .sheetwrap { position:relative; background:#2e2542; border-radius:8px; line-height:0; } .sheetwrap canvas { width:100%; image-rendering:pixelated; }
+  .lbl { color:var(--soft); font-size:12px; margin:8px 0 3px; } ul { margin:6px 0 0 18px; padding:0; } li { margin:2px 0; }
+  .anim { display:flex; gap:14px; align-items:flex-end; } .anim canvas { width:192px; height:216px; image-rendering:pixelated; background:#2e2542; border-radius:8px; }
+  #ultkeys { width:100%; max-width:640px; image-rendering:auto; border-radius:8px; background:#000; } video { width:100%; max-width:640px; border-radius:8px; }
+  .x { float:right; }
+</style></head><body>
+<header>
+  <h1>clash drafts</h1>
+  <select id="st"><option value="">all statuses</option><option>approved</option><option>preview</option><option>rejected</option></select>
+  <select id="ult"><option value="">any ultimate</option><option value="1">has ultimate keyframes</option></select>
+  <input id="q" placeholder="search" size="14">
+  <span id="sum"></span>
+  <span style="flex:1"></span>
+  <span style="color:var(--soft);font-size:12px">play them in a match: add ?drafts=all to the game page (?drafts=off turns them all off)</span>
+</header>
+<main><div id="grid"></div></main>
+<div id="detail"><div class="box"><button class="x" id="close">close</button><h2 id="dt"></h2><div id="ds"></div>
+  <div class="row" style="margin-top:10px">
+    <div class="col"><div class="lbl">draft sheet (converted to 8 x 6 cells of 64 x 72)</div><div class="sheetwrap"><canvas id="cd"></canvas></div>
+      <div class="lbl">current sheet in the game</div><div class="sheetwrap"><canvas id="co"></canvas></div>
+      <div style="margin-top:8px"><button id="gridbtn" class="on">grid</button> <button id="numbtn">cell numbers</button></div></div>
+    <div class="col"><div class="lbl">animation, played from the draft's own cells only</div>
+      <div id="anims" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      <div class="anim" style="margin-top:8px"><div><div class="lbl">draft</div><canvas id="ad" width="64" height="72"></canvas></div><div><div class="lbl">current</div><canvas id="ao" width="64" height="72"></canvas></div></div>
+      <div class="lbl" id="ultlbl">ultimate keyframes</div><canvas id="ultkeys" width="1280" height="720"></canvas>
+      <div id="vidbox"></div></div>
+  </div></div></div>
+<script>
+const ANIMS = { idle:[0,1,2,3], walk:[4,5,6,7], "walk back":[8,9,10,11], "jump":[12,13], block:[14], crouch:[15], punch:[16,17,18], kick:[19,20,21], uppercut:[22], sweep:[23], "ki charge":[24], blast:[25,25], special:[26,27], ultimate:[28,29], grab:[30,31], parry:[32], dash:[33], roll:[34,35], blink:[36], hit:[37,38], "ko":[39,41,42], "get up":[40], victory:[43,44], "air punch":[45], "air kick":[46], dive:[47] };
+const FPS = { punch:9, kick:9, special:5, ultimate:3, ko:3, hit:4, jump:3 };
+const imgs = {}; const load = (src) => imgs[src] || (imgs[src] = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
+let M = {}, names = {}, cur = null, anim = "idle", showGrid = true, showNum = false, raf = 0;
+const grid = document.getElementById("grid");
+async function init() {
+  M = (await (await fetch("manifest.json")).json()).drafts;
+  const r = await (await fetch("../roster.json")).json(); for (const f of r.forms) names[f.s] = f.n || f.s;
+  document.querySelectorAll("#st,#ult,#q").forEach((e) => e.addEventListener("input", render)); render();
+  document.getElementById("close").onclick = closeDetail; addEventListener("keydown", (e) => { if (e.key === "Escape") closeDetail(); });
+  document.getElementById("gridbtn").onclick = (e) => { showGrid = !showGrid; e.target.classList.toggle("on", showGrid); drawSheets(); };
+  document.getElementById("numbtn").onclick = (e) => { showNum = !showNum; e.target.classList.toggle("on", showNum); drawSheets(); };
+}
+function list() {
+  const st = document.getElementById("st").value, u = document.getElementById("ult").value, q = document.getElementById("q").value.toLowerCase();
+  return Object.entries(M).filter(([s, v]) => (!st || v.status === st) && (!u || v.ult) && (!q || (v.character + " " + v.form + " " + s).toLowerCase().includes(q))).sort((a, b) => a[1].n.localeCompare(b[1].n));
+}
+async function render() {
+  const items = list(), c = { approved: 0, preview: 0, rejected: 0 }; for (const v of Object.values(M)) c[v.status]++;
+  document.getElementById("sum").textContent = `${items.length} shown, ${c.approved} approved, ${c.preview} preview, ${c.rejected} rejected`;
+  grid.innerHTML = "";
+  for (const [s, v] of items) {
+    const d = document.createElement("div"); d.className = "card";
+    d.innerHTML = `<canvas width="64" height="72"></canvas><div class="nm">${v.n} ${v.character.toLowerCase()}</div><div class="fm">${v.form.toLowerCase()}</div><span class="tag ${v.status}">${v.status}</span>${v.ult ? ` <span class="tag ${v.ultStatus}">ultimate ${v.ultStatus}</span>` : ""}`;
+    d.onclick = () => open(s); grid.appendChild(d); d._s = s; d._v = v; d._c = d.querySelector("canvas");
+  }
+  cards = [...grid.children];
+}
+let cards = [];
+setInterval(async () => { for (const d of cards) { const i = await load(`${d._s}/sheet.png`); if (!i) continue; const g = d._c.getContext("2d"); g.clearRect(0, 0, 64, 72); g.drawImage(i, (Math.floor(Date.now() / 220) % 4) * 64, 0, 64, 72, 0, 0, 64, 72); } }, 220);
+async function open(slug) {
+  cur = slug; const v = M[slug]; document.getElementById("detail").style.display = "block";
+  document.getElementById("dt").textContent = `${v.n} ${v.character.toLowerCase()}, ${v.form.toLowerCase()}`;
+  document.getElementById("ds").innerHTML = `<span class="tag ${v.status}">${v.status}</span> ${v.ult ? `<span class="tag ${v.ultStatus}">ultimate ${v.ultStatus}</span>` : ""}<ul>${(v.notes.length ? v.notes : ["no notes"]).map((n) => `<li>${n.replace(/</g, "&lt;")}</li>`).join("")}</ul>`;
+  const a = document.getElementById("anims"); a.innerHTML = "";
+  for (const k of Object.keys(ANIMS)) { const b = document.createElement("button"); b.textContent = k; b.className = k === anim ? "on" : ""; b.onclick = () => { anim = k; [...a.children].forEach((x) => x.classList.toggle("on", x === b)); }; a.appendChild(b); }
+  await drawSheets(); play();
+  const k = document.getElementById("ultkeys"), has = v.ult, ctx = k.getContext("2d"); k.style.display = document.getElementById("ultlbl").style.display = has ? "" : "none";
+  document.getElementById("vidbox").innerHTML = "";
+  if (has) {
+    const ui = await load(`${slug}/ult.png`); let n = 0; clearInterval(open._t);
+    open._t = setInterval(() => { if (!ui || document.getElementById("detail").style.display === "none") return; ctx.drawImage(ui, (n % 4) * 320, Math.floor(n / 4) * 180, 320, 180, 0, 0, 1280, 720); n = (n + 1) % 16; }, 220);
+    // an optional rough preview video, only if someone has dropped one next to the sheet
+    fetch(`${slug}/ult.mp4`, { method: "HEAD" }).then((r) => { if (r.ok) document.getElementById("vidbox").innerHTML = `<div class="lbl">rough preview video from the draft (not game ready)</div><video src="${slug}/ult.mp4" controls loop muted></video>`; }).catch(() => {});
+  }
+}
+function closeDetail() { document.getElementById("detail").style.display = "none"; cancelAnimationFrame(raf); clearInterval(open._t); }
+async function drawSheets() {
+  if (!cur) return; const di = await load(`${cur}/sheet.png`), oi = await load(`../f/${cur}/sheet.png`);
+  for (const [id, im] of [["cd", di], ["co", oi]]) {
+    const c = document.getElementById(id); c.width = 512; c.height = 432; const g = c.getContext("2d"); g.clearRect(0, 0, 512, 432);
+    if (!im) { g.fillStyle = "#a99bc9"; g.font = "16px sans-serif"; g.fillText("no sheet", 20, 30); continue; }
+    g.drawImage(im, 0, 0);
+    if (showGrid) { g.strokeStyle = "rgba(255,216,107,.45)"; g.lineWidth = 1; for (let x = 0; x <= 512; x += 64) { g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, 432); g.stroke(); } for (let y = 0; y <= 432; y += 72) { g.beginPath(); g.moveTo(0, y + .5); g.lineTo(512, y + .5); g.stroke(); } }
+    if (showNum) { g.fillStyle = "#ffd86b"; g.font = "9px sans-serif"; for (let i = 0; i < 48; i++) g.fillText(String(i), (i % 8) * 64 + 2, Math.floor(i / 8) * 72 + 9); }
+  }
+}
+async function play() {
+  cancelAnimationFrame(raf); const slug = cur; const di = await load(`${slug}/sheet.png`), oi = await load(`../f/${slug}/sheet.png`); let last = 0, n = 0;
+  const step = (t) => { if (cur !== slug) return; raf = requestAnimationFrame(step); if (t - last < 1000 / (FPS[anim] || 8)) return; last = t; const cells = ANIMS[anim], c = cells[n++ % cells.length];
+    for (const [id, im] of [["ad", di], ["ao", oi]]) { const g = document.getElementById(id).getContext("2d"); g.clearRect(0, 0, 64, 72); if (im) g.drawImage(im, (c % 8) * 64, Math.floor(c / 8) * 72, 64, 72, 0, 0, 64, 72); } };
+  raf = requestAnimationFrame(step);
+}
+init();
+</script></body></html>

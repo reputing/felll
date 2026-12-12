@@ -5,7 +5,7 @@ import { hsl, css } from "./gfx-core";
 import { SKINS, packStage, nextForm, type Char, type PackProp } from "./roster";
 import { traits, BAR_COLS, type Traits, type Gun } from "./traits";
 import { drawCutscene } from "./cutscenes";
-import { sheetFrame, cellFor, cutinArt, stageArt, propArt, preload, drawAnim, frameAt, animLen, drawFxSprite, FX_ROW, hasCell, CELL, atkFrame } from "./assets";
+import { sheetFrame, cellFor, cutinArt, stageArt, propArt, preload, drawAnim, frameAt, animLen, drawFxSprite, FX_ROW, hasCell, CELL, atkFrame, usingDraft, draftUlt } from "./assets";
 import { text, textC, textW } from "./font";
 import { blastMove, kickMove, punchMove, specialMove, ultMove, throwMove, packMoves, ultDamage, NORMALS, type Move, type Ev, type Shape } from "./moves";
 import { keyName, type Settings } from "./settings";
@@ -22,6 +22,8 @@ const RANKS: [number, string, string][] = [[3, "NICE", "#c9ffd8"], [6, "GREAT", 
 /** Share of the super meter a fighter keeps from each gain, and how much faster than its source art an ultimate plays. */
 /** fighters whose ultimate frame (cell ultGo) is a hand-made pixel pose, shown during the charge-up of the live ultimate. Add a slug here when scripts/clash-ultpose.py puts a pose in its sheet. */
 const ULT_POSED = new Set(["subaru", "gokubase", "naruto", "luffy", "gojoblindfold"]);
+/** keyframe ultimates (assets.draftUlt): 16 keyframes, each held this long before it blends into the next */
+export const DRAFT_KEYS = 16, DRAFT_STEP = .21;
 export const ULT_BUILD = .55 / 3, ULT_SPEED = 1.3; // ultimates build at a third of the old rate
 /** Every fighter has twice the health they used to; damage is unchanged, so fights last about twice as long. */
 export const HP_MUL = 2;
@@ -143,7 +145,7 @@ export class Match {
   dir: StageDirector | null = null;
   rule: "" | "float" | "heavy" | "mirror" | "timer" = ""; ruleT = 0; dark = 0; hush = false;
   dummy: "stand" | "block" | "crouch" | "jump" | "replay" | "cpu" = "stand"; /** C records what P1 does (up to ten seconds, relative to facing) and the dummy then plays it on a loop */ rec: Record<string, boolean>[] = []; recOn = false; recI = 0; trBest = 0; boxes = true; trainIdle = 0; trLast = { hits: 0, dmg: 0 }; trAdv: number | null = null; trMove = "";
-  cine: { f: Fighter; t: number; dur: number; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; fx?: number; vx?: number; fz?: number; last?: number; taps?: number; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
+  cine: { f: Fighter; t: number; dur: number; /** plays the form's keyframe sheet (assets.draftUlt) instead of the pack animation */ draft?: boolean; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; fx?: number; vx?: number; fz?: number; last?: number; taps?: number; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
   props: Prop[] = []; edgeL = EDGE_L; edgeR = EDGE_R; entrLen = 0; domain: { owner: Fighter; t: number } | null = null; crack: { x: number; y: number; t: number } | null = null;
   /** a side, -1 none yet, -2 a draw */
   roundWinner = -1; banner = ""; bannerT = 0; stage: Stage; matchWinner = -1; ended = false; sfxFlag = 0;
@@ -890,6 +892,11 @@ export class Match {
       const fd = pk.ko / 1000 / ULT_SPEED;
       this.cine = { f, v: o, t: 0, dur: fd, kind: "anim", dmg, imp: [fd - .05], next: 0, film: src };
       this.sfx("boom"); return;
+    }
+    // a form with an approved keyframe sheet gets its own cinematic: sixteen keyframes, the blows landing on the strike beats (9 to 12)
+    if (draftUlt(f.ch.slug)) {
+      this.cine = { f, v: o, t: 0, dur: DRAFT_KEYS * DRAFT_STEP + .25, kind: "anim", dmg, imp: [8, 9, 10, 11].map((k) => k * DRAFT_STEP), next: 0, fx: f.x, vx: o.x, draft: true };
+      this.ultFx(f, o); return;
     }
     this.cine = { f, v: o, t: 0, dur, kind: "anim", dmg, imp, next: 0, fx: f.x, vx: o.x };
     this.ultFx(f, o);
@@ -1673,7 +1680,7 @@ export class Match {
       const row = f.move && (f.state === "punch" || f.state === "kick") ? ATK_ROW.get(f.move) : undefined;
       if (row !== undefined) { const a = atkFrame(f.ch.slug, row, Math.min(7, Math.floor(f.t / f.move!.dur * 8))); if (a) return a; }
       // sheet-only fighters (no attack strips) vary their normals: every swing picks its own wind-up and strike pose
-      if (f.ch.pack?.v && f.move && (f.state === "punch" || f.state === "kick")) { const c = this.m1Cell(f); if (c >= 0) return sheetFrame(f.ch.slug, c) ?? empty(); }
+      if ((f.ch.pack?.v || usingDraft(f.ch.slug)) && f.move && (f.state === "punch" || f.state === "kick")) { const c = this.m1Cell(f); if (c >= 0) return sheetFrame(f.ch.slug, c) ?? empty(); }
       let s = st; const n = f.move?.name;
       if (f.state === "dodge" && f.dashV * f.face > 0) s = "roll";
       else if ((f.state === "punch" || f.state === "kick") && !f.grounded && n !== "dive kick" && n !== "spike") s = f.state === "punch" ? "airpunch" : "airkick";
@@ -1903,7 +1910,7 @@ export class Match {
     const sh = this.st.shake && this.shake > 0 ? this.shake : 0, ox = Math.round((rnd(2) - 1) * sh), oy = Math.round((rnd(2) - 1) * sh);
     // the film itself is a video element the page lays over the canvas; under it the canvas just holds black
     if (this.cine?.film) { g.fillStyle = "#000"; g.fillRect(0, 0, SW, SH); return; }
-    if (this.cine?.kind === "anim") { if (hasCell(this.cine.f.ch.slug!, CELL.ultGo)) this.drawUltLive(g, ox, oy); else this.drawUltAnim(g, ox, oy); return; }
+    if (this.cine?.kind === "anim") { if (!this.cine.draft && hasCell(this.cine.f.ch.slug!, CELL.ultGo)) this.drawUltLive(g, ox, oy); else this.drawUltAnim(g, ox, oy); return; }
     g.save(); g.translate(ox, oy);
     if (this.rule === "mirror") { g.translate(SW, 0); g.scale(-1, 1); }
     // an up or down shift heaves the whole scene; a sideways one scrolls the backdrop under the fighters
@@ -2043,7 +2050,17 @@ export class Match {
     g.save(); g.translate(ox, oy);
     g.drawImage(stageArt(this.o.stage) ?? this.stage.img, 0, 0); this.drawProps(g);
     g.fillStyle = "rgba(8,4,20,.35)"; g.fillRect(0, 0, SW, SH);
-    if (!drawAnim(g, f.ch.slug!, "ult", frameAt(pk.u.ms, c.t * 1000 * ULT_SPEED), pk.u.c, 160, 90, 0, 0, 2, f.face < 0)) {
+    const keys = c.draft ? draftUlt(f.ch.slug) : null;
+    if (keys) {
+      // the keyframes are the draft's own pictures, so they are only held and blended into each other (no invented in-between drawings),
+      // with a small push-in on every blow. The target in them is already a featureless dark silhouette.
+      const u = Math.min(DRAFT_KEYS - 1e-6, c.t / DRAFT_STEP), i = Math.floor(u), k = u - i, blend = Math.max(0, (k - .7) / .3), j = Math.min(DRAFT_KEYS - 1, i + 1);
+      const zoom = 1 + (c.last !== undefined && c.t - c.last < .12 ? .03 * (1 - (c.t - c.last) / .12) : 0);
+      g.translate(160, 90); g.scale(zoom, zoom); g.translate(-160, -90);
+      if (f.face < 0) { g.translate(320, 0); g.scale(-1, 1); } // the keyframes face right
+      g.drawImage(keys, (i % 4) * 320, Math.floor(i / 4) * 180, 320, 180, 0, 0, 320, 180);
+      if (blend > 0 && j !== i) { g.globalAlpha = blend; g.drawImage(keys, (j % 4) * 320, Math.floor(j / 4) * 180, 320, 180, 0, 0, 320, 180); g.globalAlpha = 1; }
+    } else if (!drawAnim(g, f.ch.slug!, "ult", frameAt(pk.u.ms, c.t * 1000 * ULT_SPEED), pk.u.c, 160, 90, 0, 0, 2, f.face < 0)) {
       const art = cutinArt(f.ch.slug); if (art) g.drawImage(art, 0, 0, 160, 90, 0, 0, 320, 180);
     }
     g.restore();

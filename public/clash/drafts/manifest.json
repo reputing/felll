@@ -1,0 +1,3523 @@
+{
+ "spec": {
+  "sheet": [
+   1536,
+   1296
+  ],
+  "cell": [
+   192,
+   216
+  ],
+  "grid": [
+   8,
+   6
+  ]
+ },
+ "drafts": {
+  "gokubase": {
+   "n": "001",
+   "ultStatus": "none",
+   "character": "GOKU",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "13 cells touch their cell edge",
+    "cells [37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "gokukaioken": {
+   "n": "002",
+   "ultStatus": "none",
+   "character": "GOKU",
+   "form": "Kaioken",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1448,
+    1086
+   ],
+   "notes": [
+    "source is 1448x1086, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.0 wide:tall, spec is 0.889",
+    "14 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "gokusupersaiyan": {
+   "n": "003",
+   "ultStatus": "none",
+   "character": "GOKU",
+   "form": "Super Saiyan",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "13 cells touch their cell edge",
+    "cells [37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "gokusupersaiyantwo": {
+   "n": "004",
+   "ultStatus": "none",
+   "character": "GOKU",
+   "form": "Super Saiyan 2",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "18 cells touch their cell edge",
+    "cells [37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "gokusupersaiyanthree": {
+   "n": "005",
+   "ultStatus": "none",
+   "character": "GOKU",
+   "form": "Super Saiyan 3",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "32 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "40 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "gokusupersaiyangod": {
+   "n": "006",
+   "ultStatus": "none",
+   "character": "GOKU",
+   "form": "Super Saiyan God",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "gokusupersaiyanblue": {
+   "n": "007",
+   "ultStatus": "none",
+   "character": "GOKU",
+   "form": "Super Saiyan Blue",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "gokuultrainstinctsign": {
+   "n": "008",
+   "ultStatus": "none",
+   "character": "GOKU",
+   "form": "Ultra Instinct Sign",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "19 cells touch their cell edge",
+    "cells [18, 19, 21, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "gokumasteredultrainstinct": {
+   "n": "009",
+   "ultStatus": "none",
+   "character": "GOKU",
+   "form": "Mastered Ultra Instinct",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept"
+   ],
+   "review": ""
+  },
+  "vegetabase": {
+   "n": "010",
+   "ultStatus": "approved",
+   "character": "VEGETA",
+   "form": "Base",
+   "status": "approved",
+   "ult": true,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept"
+   ],
+   "review": ""
+  },
+  "vegetasupersaiyan": {
+   "n": "011",
+   "ultStatus": "approved",
+   "character": "VEGETA",
+   "form": "Super Saiyan",
+   "status": "approved",
+   "ult": true,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "20 cells touch their cell edge",
+    "cells [32] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "vegetasupersaiyantwo": {
+   "n": "012",
+   "ultStatus": "approved",
+   "character": "VEGETA",
+   "form": "Super Saiyan 2",
+   "status": "approved",
+   "ult": true,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "13 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "majinvegeta": {
+   "n": "013",
+   "ultStatus": "approved",
+   "character": "VEGETA",
+   "form": "Majin Vegeta",
+   "status": "approved",
+   "ult": true,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "16 cells touch their cell edge",
+    "cells [36, 37, 38] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "vegetasupersaiyanblue": {
+   "n": "014",
+   "ultStatus": "approved",
+   "character": "VEGETA",
+   "form": "Super Saiyan Blue",
+   "status": "approved",
+   "ult": true,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "cells [21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "vegetaultraego": {
+   "n": "015",
+   "ultStatus": "approved",
+   "character": "VEGETA",
+   "form": "Ultra Ego",
+   "status": "approved",
+   "ult": true,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "cells [35, 36, 39] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "kidgohan": {
+   "n": "016",
+   "ultStatus": "none",
+   "character": "GOHAN",
+   "form": "Kid",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "32 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 16, 17]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "47 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "gohanteensupersaiyantwo": {
+   "n": "017",
+   "ultStatus": "preview",
+   "character": "GOHAN",
+   "form": "Teen Super Saiyan 2",
+   "status": "approved",
+   "ult": true,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "ultimate: keyframes 5 to 8 and 13 to 14 contain a translucent blue Goku ghost behind Gohan; it is another character, not a featureless silhouette, so this ultimate stays preview-only until those frames are redrawn"
+   ],
+   "review": ""
+  },
+  "gohanultimategohan": {
+   "n": "018",
+   "ultStatus": "none",
+   "character": "GOHAN",
+   "form": "Ultimate Gohan",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "baked background in 20 cells, keyed out",
+    "16 cells touch their cell edge",
+    "cells [35, 36, 37, 39] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "gohanbeast": {
+   "n": "019",
+   "ultStatus": "none",
+   "character": "GOHAN",
+   "form": "Beast",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "20 cells touch their cell edge",
+    "cells [37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "piccolo": {
+   "n": "020",
+   "ultStatus": "none",
+   "character": "PICCOLO",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "baked background in 48 cells, keyed out",
+    "cells [21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "piccoloorangepiccolo": {
+   "n": "021",
+   "ultStatus": "none",
+   "character": "PICCOLO",
+   "form": "Orange Piccolo",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "baked background in 48 cells, keyed out",
+    "16 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "friezafirstform": {
+   "n": "022",
+   "ultStatus": "none",
+   "character": "FRIEZA",
+   "form": "First Form",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "20 cells touch their cell edge",
+    "cells [36, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "friezafinalform": {
+   "n": "023",
+   "ultStatus": "none",
+   "character": "FRIEZA",
+   "form": "Final Form",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "friezagoldenfrieza": {
+   "n": "024",
+   "ultStatus": "none",
+   "character": "FRIEZA",
+   "form": "Golden Frieza",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "friezablackfrieza": {
+   "n": "025",
+   "ultStatus": "none",
+   "character": "FRIEZA",
+   "form": "Black Frieza",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "24 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "futuretrunks": {
+   "n": "026",
+   "ultStatus": "none",
+   "character": "FUTURE TRUNKS",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "27 cells touch their cell edge",
+    "cells [20, 33, 36, 38] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "futuretrunkssupersaiyan": {
+   "n": "027",
+   "ultStatus": "none",
+   "character": "FUTURE TRUNKS",
+   "form": "Super Saiyan",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "known issue: Future Trunks Super Saiyan: duplicate sword hilt visible in some attack poses; attempted correction saved as battle-review.png, still needs work.",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "futuretrunksragesupersaiyan": {
+   "n": "028",
+   "ultStatus": "none",
+   "character": "FUTURE TRUNKS",
+   "form": "Rage Super Saiyan",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "13 cells touch their cell edge",
+    "cells [36] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "androidoneeight": {
+   "n": "029",
+   "ultStatus": "none",
+   "character": "ANDROID 18",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "17 cells touch their cell edge",
+    "cells [37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "naruto": {
+   "n": "030",
+   "ultStatus": "none",
+   "character": "NARUTO",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "16 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [16, 17, 18, 19, 21, 22, 23, 31]",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "43 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "narutosagemode": {
+   "n": "031",
+   "ultStatus": "none",
+   "character": "NARUTO",
+   "form": "Sage Mode",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "8 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [32, 33, 34, 35, 36, 37, 38, 39]",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "20 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "narutokuramachakramode": {
+   "n": "032",
+   "ultStatus": "none",
+   "character": "NARUTO",
+   "form": "Kurama Chakra Mode",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "14 cells touch their cell edge",
+    "cells [36, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "narutobaryonmode": {
+   "n": "033",
+   "ultStatus": "none",
+   "character": "NARUTO",
+   "form": "Baryon Mode",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "18 cells touch their cell edge",
+    "cells [20, 21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "narutosixpathssagemode": {
+   "n": "034",
+   "ultStatus": "none",
+   "character": "NARUTO",
+   "form": "Six Paths Sage Mode",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "known issue: Naruto Six Paths Sage Mode: corrected the number of idle orbs; check projectile poses for excess orbs.",
+    "review: a golden backdrop blob is left around the character in every cell; needs a clean redraw",
+    "24 pairs of action cells are near-identical (copied cells)",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "baked background in 29 cells, keyed out",
+    "48 cells touch their cell edge",
+    "cells [39, 42, 43] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "sasuke": {
+   "n": "035",
+   "ultStatus": "none",
+   "character": "SASUKE",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "baked background in 48 cells, keyed out",
+    "15 cells touch their cell edge",
+    "cells [36] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "sasukecursemark": {
+   "n": "036",
+   "ultStatus": "none",
+   "character": "SASUKE",
+   "form": "Curse Mark",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "7 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [33, 34, 35, 36, 37, 38, 39]",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "24 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "sasukemangekyosharingan": {
+   "n": "037",
+   "ultStatus": "none",
+   "character": "SASUKE",
+   "form": "Mangekyo Sharingan",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "29 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "47 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "sasukesusanoo": {
+   "n": "038",
+   "ultStatus": "none",
+   "character": "SASUKE",
+   "form": "Susanoo",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "27 cells touch their cell edge",
+    "cells [21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "sasukerinnegan": {
+   "n": "039",
+   "ultStatus": "none",
+   "character": "SASUKE",
+   "form": "Rinnegan",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "kakashi": {
+   "n": "040",
+   "ultStatus": "none",
+   "character": "KAKASHI",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "17 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "kakashimangekyosharingan": {
+   "n": "041",
+   "ultStatus": "none",
+   "character": "KAKASHI",
+   "form": "Mangekyo Sharingan",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "19 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "kakashisusanoo": {
+   "n": "042",
+   "ultStatus": "none",
+   "character": "KAKASHI",
+   "form": "Susanoo",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "itachi": {
+   "n": "043",
+   "ultStatus": "none",
+   "character": "ITACHI",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "32 cells touch their cell edge",
+    "cells [18, 19, 21, 22, 23] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "itachisusanoo": {
+   "n": "044",
+   "ultStatus": "none",
+   "character": "ITACHI",
+   "form": "Susanoo",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "itachiedotensei": {
+   "n": "045",
+   "ultStatus": "none",
+   "character": "ITACHI",
+   "form": "Edo Tensei",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "8 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [32, 33, 34, 35, 36, 37, 38, 39]",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "26 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "sakura": {
+   "n": "046",
+   "ultStatus": "none",
+   "character": "SAKURA",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "30 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 16, 17, 18, 19]",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "42 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "sakurastrengthofahundredseal": {
+   "n": "047",
+   "ultStatus": "none",
+   "character": "SAKURA",
+   "form": "Strength of a Hundred Seal",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "32 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "hinata": {
+   "n": "048",
+   "ultStatus": "none",
+   "character": "HINATA",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "21 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "hinatabyakugantwinlionfist": {
+   "n": "049",
+   "ultStatus": "none",
+   "character": "HINATA",
+   "form": "Byakugan Twin Lion Fist",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "18 cells touch their cell edge",
+    "cells [16, 17, 18, 19, 22, 23] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "minato": {
+   "n": "050",
+   "ultStatus": "none",
+   "character": "MINATO",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept"
+   ],
+   "review": ""
+  },
+  "minatoninetailschakramode": {
+   "n": "051",
+   "ultStatus": "none",
+   "character": "MINATO",
+   "form": "Nine-Tails Chakra Mode",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "rocklee": {
+   "n": "052",
+   "ultStatus": "none",
+   "character": "ROCK LEE",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "24 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [16, 17, 18, 19, 20, 21, 22, 23]",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "36 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "rockleeeightgatesgateofdeath": {
+   "n": "053",
+   "ultStatus": "none",
+   "character": "ROCK LEE",
+   "form": "Eight Gates",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "baked background in 48 cells, keyed out",
+    "17 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "gaara": {
+   "n": "054",
+   "ultStatus": "none",
+   "character": "GAARA",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept"
+   ],
+   "review": ""
+  },
+  "gaarasandarmor": {
+   "n": "055",
+   "ultStatus": "none",
+   "character": "GAARA",
+   "form": "Sand Armor",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "24 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "madara": {
+   "n": "056",
+   "ultStatus": "none",
+   "character": "MADARA",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "cells [20] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "madarasusanoo": {
+   "n": "057",
+   "ultStatus": "none",
+   "character": "MADARA",
+   "form": "Susanoo",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "17 cells touch their cell edge",
+    "cells [37, 38] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "madarasixpathsmadara": {
+   "n": "058",
+   "ultStatus": "none",
+   "character": "MADARA",
+   "form": "Six Paths Madara",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "cells [37, 38] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "jiraiya": {
+   "n": "059",
+   "ultStatus": "none",
+   "character": "JIRAIYA",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "19 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "jiraiyasagemode": {
+   "n": "060",
+   "ultStatus": "none",
+   "character": "JIRAIYA",
+   "form": "Sage Mode",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "luffy": {
+   "n": "061",
+   "ultStatus": "none",
+   "character": "LUFFY",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "35 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "46 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "luffygeartwo": {
+   "n": "062",
+   "ultStatus": "none",
+   "character": "LUFFY",
+   "form": "Gear 2",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "cells [31] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "luffygearthree": {
+   "n": "063",
+   "ultStatus": "none",
+   "character": "LUFFY",
+   "form": "Gear 3",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "21 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "luffygearfourboundman": {
+   "n": "064",
+   "ultStatus": "none",
+   "character": "LUFFY",
+   "form": "Gear 4 Boundman",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "20 cells touch their cell edge",
+    "cells [20] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "luffygearfoursnakeman": {
+   "n": "065",
+   "ultStatus": "none",
+   "character": "LUFFY",
+   "form": "Gear 4 Snakeman",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "14 cells touch their cell edge",
+    "cells [35, 36, 37, 38] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "luffygearfivenika": {
+   "n": "066",
+   "ultStatus": "none",
+   "character": "LUFFY",
+   "form": "Gear 5",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "21 cells touch their cell edge",
+    "cells [37, 38, 39] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "zoro": {
+   "n": "067",
+   "ultStatus": "none",
+   "character": "ZORO",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "known issue: Zoro Base: duplicate drawn and sheathed sword hilts in several poses; attempted correction saved as battle-review.png, still needs work.",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "zorothreeswordstyleasura": {
+   "n": "068",
+   "ultStatus": "none",
+   "character": "ZORO",
+   "form": "Three-Sword Style / Asura",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "26 cells touch their cell edge",
+    "cells [4, 21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "zoroenmahaki": {
+   "n": "069",
+   "ultStatus": "none",
+   "character": "ZORO",
+   "form": "Enma Haki",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "sanji": {
+   "n": "070",
+   "ultStatus": "none",
+   "character": "SANJI",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "baked background in 48 cells, keyed out"
+   ],
+   "review": ""
+  },
+  "sanjidiablejambe": {
+   "n": "071",
+   "ultStatus": "none",
+   "character": "SANJI",
+   "form": "Diable Jambe",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "sanjigermaraidsuit": {
+   "n": "072",
+   "ultStatus": "none",
+   "character": "SANJI",
+   "form": "Germa Raid Suit",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "20 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "nami": {
+   "n": "073",
+   "ultStatus": "none",
+   "character": "NAMI",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "23 cells touch their cell edge",
+    "cells [34, 36, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "namizeusthundertempo": {
+   "n": "074",
+   "ultStatus": "none",
+   "character": "NAMI",
+   "form": "Zeus Thunder Tempo",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "18 cells touch their cell edge",
+    "cells [21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "ace": {
+   "n": "075",
+   "ultStatus": "none",
+   "character": "ACE",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "22 cells touch their cell edge",
+    "cells [36, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "acefirefist": {
+   "n": "076",
+   "ultStatus": "none",
+   "character": "ACE",
+   "form": "Fire Fist",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "trafalgarlaw": {
+   "n": "077",
+   "ultStatus": "none",
+   "character": "TRAFALGAR LAW",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "known issue: Trafalgar Law Base: sword hilt stays on the back while a sword is drawn; remove the extra hilt in affected poses.",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "18 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "trafalgarlawroomgammaknife": {
+   "n": "078",
+   "ultStatus": "none",
+   "character": "TRAFALGAR LAW",
+   "form": "Room",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "21 cells touch their cell edge",
+    "cells [34, 35, 36, 37, 38] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "shanks": {
+   "n": "079",
+   "ultStatus": "none",
+   "character": "SHANKS",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "shanksconquerorshaki": {
+   "n": "080",
+   "ultStatus": "none",
+   "character": "SHANKS",
+   "form": "Conqueror's Haki",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "16 cells touch their cell edge",
+    "cells [35] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "boahancock": {
+   "n": "081",
+   "ultStatus": "none",
+   "character": "BOA HANCOCK",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "29 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [16, 17, 18, 19, 20, 21, 22, 23]",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "40 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "boahancockmeromeromellow": {
+   "n": "082",
+   "ultStatus": "none",
+   "character": "BOA HANCOCK",
+   "form": "Mero Mero Mellow",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "23 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [16, 17, 18, 19, 20, 21, 22, 23]",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "36 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "saitama": {
+   "n": "083",
+   "ultStatus": "none",
+   "character": "SAITAMA",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "saitamaseriousmode": {
+   "n": "084",
+   "ultStatus": "none",
+   "character": "SAITAMA",
+   "form": "Serious Mode",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "26 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "genos": {
+   "n": "085",
+   "ultStatus": "none",
+   "character": "GENOS",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "23 cells touch their cell edge",
+    "cells [21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "genosupgradedgenos": {
+   "n": "086",
+   "ultStatus": "none",
+   "character": "GENOS",
+   "form": "Upgraded Genos",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "baked background in 1 cells, keyed out"
+   ],
+   "review": ""
+  },
+  "genosincineratemode": {
+   "n": "087",
+   "ultStatus": "none",
+   "character": "GENOS",
+   "form": "Incinerate Mode",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1448,
+    1086
+   ],
+   "notes": [
+    "source is 1448x1086, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.0 wide:tall, spec is 0.889",
+    "20 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "tatsumaki": {
+   "n": "088",
+   "ultStatus": "none",
+   "character": "TATSUMAKI",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "baked background in 21 cells, keyed out",
+    "14 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "tatsumakifullpower": {
+   "n": "089",
+   "ultStatus": "none",
+   "character": "TATSUMAKI",
+   "form": "Full Power",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "garou": {
+   "n": "090",
+   "ultStatus": "none",
+   "character": "GAROU",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "garoumonstergarou": {
+   "n": "091",
+   "ultStatus": "none",
+   "character": "GAROU",
+   "form": "Monster Garou",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "garoucosmicfearmode": {
+   "n": "092",
+   "ultStatus": "none",
+   "character": "GAROU",
+   "form": "Cosmic Fear Mode",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "18 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "sonic": {
+   "n": "093",
+   "ultStatus": "none",
+   "character": "SONIC",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1448,
+    1086
+   ],
+   "notes": [
+    "known issue: Sonic: original was the wrong franchise character; replaced with the human One Punch Man ninja. Check that his single sword stays consistent across poses.",
+    "source is 1448x1086, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.0 wide:tall, spec is 0.889",
+    "28 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "ichigoshikai": {
+   "n": "094",
+   "ultStatus": "none",
+   "character": "ICHIGO",
+   "form": "Shikai",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "15 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "ichigobankai": {
+   "n": "095",
+   "ultStatus": "none",
+   "character": "ICHIGO",
+   "form": "Bankai",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "19 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "ichigohollowmask": {
+   "n": "096",
+   "ultStatus": "none",
+   "character": "ICHIGO",
+   "form": "Hollow Mask",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "14 cells touch their cell edge",
+    "cells [20] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "ichigovastolorde": {
+   "n": "097",
+   "ultStatus": "none",
+   "character": "ICHIGO",
+   "form": "Vasto Lorde",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "7 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [21, 32, 33, 34, 36, 37, 39]",
+    "known issue: Ichigo: generated sheet contains an extra partial row; the 8-by-6 grid and resulting animation need rebuilding.",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "25 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "ichigofinalgetsugatensho": {
+   "n": "098",
+   "ultStatus": "none",
+   "character": "ICHIGO",
+   "form": "Final Getsuga Tensho",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "26 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "rukiashikai": {
+   "n": "099",
+   "ultStatus": "none",
+   "character": "RUKIA",
+   "form": "Shikai",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "20 cells touch their cell edge",
+    "cells [37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "rukiabankai": {
+   "n": "100",
+   "ultStatus": "none",
+   "character": "RUKIA",
+   "form": "Bankai",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "18 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "byakuyashikai": {
+   "n": "101",
+   "ultStatus": "none",
+   "character": "BYAKUYA",
+   "form": "Shikai",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "16 cells touch their cell edge",
+    "cells [37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "byakuyabankai": {
+   "n": "102",
+   "ultStatus": "none",
+   "character": "BYAKUYA",
+   "form": "Bankai",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "10 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [17, 21, 22, 23, 32, 35, 36, 37]",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "30 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "kenpachi": {
+   "n": "103",
+   "ultStatus": "none",
+   "character": "KENPACHI",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "13 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "kenpachiunleashed": {
+   "n": "104",
+   "ultStatus": "none",
+   "character": "KENPACHI",
+   "form": "Unleashed",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "17 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "aizen": {
+   "n": "105",
+   "ultStatus": "none",
+   "character": "AIZEN",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "13 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "aizenhogyokufusion": {
+   "n": "106",
+   "ultStatus": "none",
+   "character": "AIZEN",
+   "form": "Hogyoku Fusion",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "18 cells touch their cell edge",
+    "cells [21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "aizenfinalform": {
+   "n": "107",
+   "ultStatus": "none",
+   "character": "AIZEN",
+   "form": "Final Form",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "18 cells touch their cell edge",
+    "cells [32, 36, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "grimmjow": {
+   "n": "108",
+   "ultStatus": "none",
+   "character": "GRIMMJOW",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "13 cells touch their cell edge",
+    "cells [21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "grimmjowresurreccionpantera": {
+   "n": "109",
+   "ultStatus": "none",
+   "character": "GRIMMJOW",
+   "form": "Resurreccion Pantera",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1365,
+    1152
+   ],
+   "notes": [
+    "source is 1365x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "21 cells touch their cell edge",
+    "cells [21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "gojoblindfold": {
+   "n": "110",
+   "ultStatus": "none",
+   "character": "GOJO",
+   "form": "Blindfold",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "19 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "gojosixeyesopen": {
+   "n": "111",
+   "ultStatus": "none",
+   "character": "GOJO",
+   "form": "Six Eyes Open",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "25 cells touch their cell edge",
+    "cells [38, 39] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "gojodomainexpansion": {
+   "n": "112",
+   "ultStatus": "none",
+   "character": "GOJO",
+   "form": "Domain Expansion",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "19 cells touch their cell edge",
+    "cells [38] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "gojohollowpurple": {
+   "n": "113",
+   "ultStatus": "none",
+   "character": "GOJO",
+   "form": "Hollow Purple",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "10 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [20, 21, 24, 25, 26, 27, 28, 29]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "25 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "itadori": {
+   "n": "114",
+   "ultStatus": "none",
+   "character": "ITADORI",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "13 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "itadoriblackflash": {
+   "n": "115",
+   "ultStatus": "none",
+   "character": "ITADORI",
+   "form": "Black Flash",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "25 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "itadorisukunapossessed": {
+   "n": "116",
+   "ultStatus": "none",
+   "character": "ITADORI",
+   "form": "Sukuna Possessed",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "21 cells touch their cell edge",
+    "cells [37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "sukuna": {
+   "n": "117",
+   "ultStatus": "none",
+   "character": "SUKUNA",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "29 cells touch their cell edge",
+    "cells [19, 23, 32, 33, 34, 36] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "sukunafourarmedtrueform": {
+   "n": "118",
+   "ultStatus": "none",
+   "character": "SUKUNA",
+   "form": "Four-Armed True Form",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 43 cells, keyed out",
+    "17 cells touch their cell edge",
+    "cells [21, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "sukunamalevolentshrine": {
+   "n": "119",
+   "ultStatus": "none",
+   "character": "SUKUNA",
+   "form": "Malevolent Shrine",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "17 cells touch their cell edge",
+    "cells [36, 37, 38] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "megumi": {
+   "n": "120",
+   "ultStatus": "none",
+   "character": "MEGUMI",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1365,
+    1152
+   ],
+   "notes": [
+    "source is 1365x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "15 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "megumichimerashadowgarden": {
+   "n": "121",
+   "ultStatus": "none",
+   "character": "MEGUMI",
+   "form": "Chimera Shadow Garden",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "25 cells touch their cell edge",
+    "cells [36, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "nobara": {
+   "n": "122",
+   "ultStatus": "none",
+   "character": "NOBARA",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "16 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "maki": {
+   "n": "123",
+   "ultStatus": "none",
+   "character": "MAKI",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "22 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "makiheavenlyrestriction": {
+   "n": "124",
+   "ultStatus": "none",
+   "character": "MAKI",
+   "form": "Heavenly Restriction",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "23 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "toji": {
+   "n": "125",
+   "ultStatus": "none",
+   "character": "TOJI",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "18 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "deku": {
+   "n": "126",
+   "ultStatus": "none",
+   "character": "DEKU",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "22 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "dekufullcowl": {
+   "n": "127",
+   "ultStatus": "none",
+   "character": "DEKU",
+   "form": "Full Cowl",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "16 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "dekuoneforallonezerozero": {
+   "n": "128",
+   "ultStatus": "none",
+   "character": "DEKU",
+   "form": "One For All 100%",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "23 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "dekublackwhip": {
+   "n": "129",
+   "ultStatus": "none",
+   "character": "DEKU",
+   "form": "Blackwhip",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "21 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "bakugo": {
+   "n": "130",
+   "ultStatus": "none",
+   "character": "BAKUGO",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "26 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "bakugohowitzerimpact": {
+   "n": "131",
+   "ultStatus": "none",
+   "character": "BAKUGO",
+   "form": "Howitzer Impact",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "19 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "todoroki": {
+   "n": "132",
+   "ultStatus": "none",
+   "character": "TODOROKI",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "18 cells touch their cell edge",
+    "cells [21, 22, 23] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "todorokifireandice": {
+   "n": "133",
+   "ultStatus": "none",
+   "character": "TODOROKI",
+   "form": "Fire And Ice",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "23 cells touch their cell edge",
+    "cells [21, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "allmightmuscleform": {
+   "n": "134",
+   "ultStatus": "none",
+   "character": "ALL MIGHT",
+   "form": "Muscle Form",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "known issue: All Might Base: generated unsupported energy-beam poses. A correction is saved as battle-review.png but includes a detached fist and still needs redrawing. Check other All Might forms for the same issue.",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "15 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "allmightskinnyform": {
+   "n": "135",
+   "ultStatus": "none",
+   "character": "ALL MIGHT",
+   "form": "Skinny Form",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1367,
+    1151
+   ],
+   "notes": [
+    "source is 1367x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "24 cells touch their cell edge",
+    "cells [36, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "allmightplusultra": {
+   "n": "136",
+   "ultStatus": "none",
+   "character": "ALL MIGHT",
+   "form": "Plus Ultra",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "28 cells touch their cell edge",
+    "cells [21, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "uraraka": {
+   "n": "137",
+   "ultStatus": "none",
+   "character": "URARAKA",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept"
+   ],
+   "review": ""
+  },
+  "urarakameteorstorm": {
+   "n": "138",
+   "ultStatus": "none",
+   "character": "URARAKA",
+   "form": "Meteor Storm",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "8 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [32, 33, 34, 35, 36, 37, 38, 39]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "17 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "endeavor": {
+   "n": "139",
+   "ultStatus": "none",
+   "character": "ENDEAVOR",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "endeavorhellflameprominenceburn": {
+   "n": "140",
+   "ultStatus": "none",
+   "character": "ENDEAVOR",
+   "form": "Hellflame Prominence Burn",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "shigaraki": {
+   "n": "141",
+   "ultStatus": "none",
+   "character": "SHIGARAKI",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "cells [21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "shigarakiallforoneawakened": {
+   "n": "142",
+   "ultStatus": "none",
+   "character": "SHIGARAKI",
+   "form": "All For One Awakened",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "tanjiro": {
+   "n": "143",
+   "ultStatus": "none",
+   "character": "TANJIRO",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "18 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 16, 17, 18, 19]",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "30 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "tanjirowaterbreathing": {
+   "n": "144",
+   "ultStatus": "none",
+   "character": "TANJIRO",
+   "form": "Water Breathing",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "tanjirohinokamikagura": {
+   "n": "145",
+   "ultStatus": "none",
+   "character": "TANJIRO",
+   "form": "Hinokami Kagura",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "tanjirodemonslayermark": {
+   "n": "146",
+   "ultStatus": "none",
+   "character": "TANJIRO",
+   "form": "Demon Slayer Mark",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "nezuko": {
+   "n": "147",
+   "ultStatus": "none",
+   "character": "NEZUKO",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "nezukodemonform": {
+   "n": "148",
+   "ultStatus": "none",
+   "character": "NEZUKO",
+   "form": "Demon Form",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "nezukoblooddemonart": {
+   "n": "149",
+   "ultStatus": "none",
+   "character": "NEZUKO",
+   "form": "Blood Demon Art",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "35 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "47 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "zenitsu": {
+   "n": "150",
+   "ultStatus": "none",
+   "character": "ZENITSU",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "known issue: Zenitsu: one attack pose has a duplicate head-like afterimage that is not clearly separated; redraw that pose.",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "baked background in 48 cells, keyed out"
+   ],
+   "review": ""
+  },
+  "zenitsuthunderbreathing": {
+   "n": "151",
+   "ultStatus": "none",
+   "character": "ZENITSU",
+   "form": "Thunder Breathing",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "7 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [16, 17, 18, 19, 22, 23, 38]",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "35 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "zenitsugodspeed": {
+   "n": "152",
+   "ultStatus": "none",
+   "character": "ZENITSU",
+   "form": "Godspeed",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "inosuke": {
+   "n": "153",
+   "ultStatus": "none",
+   "character": "INOSUKE",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "21 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [16, 17, 18, 19, 21, 22, 24, 25]",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "33 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "inosukebeastbreathing": {
+   "n": "154",
+   "ultStatus": "none",
+   "character": "INOSUKE",
+   "form": "Beast Breathing",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "known issue: Inosuke Beast Breathing: generated unarmed attack sheet omits his two jagged swords; redraw and validate all frames.",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "24 cells touch their cell edge",
+    "cells [13, 23] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "rengoku": {
+   "n": "155",
+   "ultStatus": "none",
+   "character": "RENGOKU",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "rengokuninthformflamebreathing": {
+   "n": "156",
+   "ultStatus": "none",
+   "character": "RENGOKU",
+   "form": "Ninth Form Flame Breathing",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "giyu": {
+   "n": "157",
+   "ultStatus": "none",
+   "character": "GIYU",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "35 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 14, 16, 17]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "47 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "giyudemonslayermark": {
+   "n": "158",
+   "ultStatus": "none",
+   "character": "GIYU",
+   "form": "Demon Slayer Mark",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1363,
+    1154
+   ],
+   "notes": [
+    "21 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 16, 17, 18, 19]",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1363x1154, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "35 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "shinobu": {
+   "n": "159",
+   "ultStatus": "none",
+   "character": "SHINOBU",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "shinobuinsectbreathing": {
+   "n": "160",
+   "ultStatus": "none",
+   "character": "SHINOBU",
+   "form": "Insect Breathing",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "muzanhumanform": {
+   "n": "161",
+   "ultStatus": "none",
+   "character": "MUZAN",
+   "form": "Human Form",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1362,
+    1155
+   ],
+   "notes": [
+    "source is 1362x1155, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "22 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "muzandemonking": {
+   "n": "162",
+   "ultStatus": "none",
+   "character": "MUZAN",
+   "form": "Demon King",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "18 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "38 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "levi": {
+   "n": "163",
+   "ultStatus": "none",
+   "character": "LEVI",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "leviodmgearcombat": {
+   "n": "164",
+   "ultStatus": "none",
+   "character": "LEVI",
+   "form": "ODM Gear Combat",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "23 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [16, 17, 18, 19, 20, 21, 22, 23]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "32 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "erenhuman": {
+   "n": "165",
+   "ultStatus": "none",
+   "character": "EREN",
+   "form": "Human",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "19 cells touch their cell edge",
+    "cells [37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "erenattacktitan": {
+   "n": "166",
+   "ultStatus": "none",
+   "character": "EREN",
+   "form": "Attack Titan",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "erenfoundingtitan": {
+   "n": "167",
+   "ultStatus": "none",
+   "character": "EREN",
+   "form": "Founding Titan",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "7 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [12, 22, 23, 24, 29, 30, 31]",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "16 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "mikasa": {
+   "n": "168",
+   "ultStatus": "none",
+   "character": "MIKASA",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "mikasaackermanawakening": {
+   "n": "169",
+   "ultStatus": "none",
+   "character": "MIKASA",
+   "form": "Ackerman Awakening",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "armin": {
+   "n": "170",
+   "ultStatus": "none",
+   "character": "ARMIN",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "10 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [20, 21, 32, 33, 34, 35, 36, 37]",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "29 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "armincolossaltitan": {
+   "n": "171",
+   "ultStatus": "none",
+   "character": "ARMIN",
+   "form": "Colossal Titan",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "24 cells touch their cell edge",
+    "cells [36, 37, 38, 39] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "erwin": {
+   "n": "172",
+   "ultStatus": "none",
+   "character": "ERWIN",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "35 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "reiner": {
+   "n": "173",
+   "ultStatus": "none",
+   "character": "REINER",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "35 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "baked background in 48 cells, keyed out",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "reinerarmoredtitan": {
+   "n": "174",
+   "ultStatus": "none",
+   "character": "REINER",
+   "form": "Armored Titan",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1373,
+    1146
+   ],
+   "notes": [
+    "source is 1373x1146, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "15 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "kirito": {
+   "n": "175",
+   "ultStatus": "none",
+   "character": "KIRITO",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "kiritodualwield": {
+   "n": "176",
+   "ultStatus": "none",
+   "character": "KIRITO",
+   "form": "Dual Wield",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889"
+   ],
+   "review": ""
+  },
+  "kiritoalfheimspriggan": {
+   "n": "177",
+   "ultStatus": "none",
+   "character": "KIRITO",
+   "form": "Alfheim Spriggan",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "24 cells touch their cell edge",
+    "cells [36, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "kiritounderworldbluerosesword": {
+   "n": "178",
+   "ultStatus": "none",
+   "character": "KIRITO",
+   "form": "Underworld Blue Rose Sword",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1536x1024, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "source cells are 1.125 wide:tall, spec is 0.889",
+    "cells [36] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "kiritoggoavatar": {
+   "n": "179",
+   "ultStatus": "none",
+   "character": "KIRITO",
+   "form": "GGO Avatar",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "8 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [32, 33, 34, 35, 36, 37, 38, 39]",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "23 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "asuna": {
+   "n": "180",
+   "ultStatus": "none",
+   "character": "ASUNA",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "24 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "asunaalfheimundine": {
+   "n": "181",
+   "ultStatus": "none",
+   "character": "ASUNA",
+   "form": "Alfheim Undine",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "17 cells touch their cell edge",
+    "cells [36] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "sinon": {
+   "n": "182",
+   "ultStatus": "none",
+   "character": "SINON",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "24 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "sinonhecateiisnipermode": {
+   "n": "183",
+   "ultStatus": "none",
+   "character": "SINON",
+   "form": "Hecate II Sniper Mode",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "idle cells 0-3 do not match each other (overlap 0.53); cell order suspect",
+    "known issue: Sinon: action frames overlap in the fifth row; sheet needs redraw and cell-order verification before use.",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "36 cells touch their cell edge",
+    "cells [34, 35, 38, 39] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "jotarowithstarplatinum": {
+   "n": "184",
+   "ultStatus": "none",
+   "character": "JOTARO",
+   "form": "With Star Platinum",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "25 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "jotarostarplatinumtheworld": {
+   "n": "185",
+   "ultStatus": "none",
+   "character": "JOTARO",
+   "form": "Star Platinum: The World",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "22 cells touch their cell edge",
+    "cells [21] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "diovampirepartone": {
+   "n": "186",
+   "ultStatus": "none",
+   "character": "DIO",
+   "form": "Vampire",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "28 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "diotheworld": {
+   "n": "187",
+   "ultStatus": "none",
+   "character": "DIO",
+   "form": "The World",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "27 cells touch their cell edge",
+    "cells [20, 21, 36, 37, 38, 39] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "dioheavenascension": {
+   "n": "188",
+   "ultStatus": "none",
+   "character": "DIO",
+   "form": "Heaven Ascension",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "8 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [16, 20, 21, 30, 36, 37, 38, 39]",
+    "known issue: DIO: white and yellow background residue surrounds the sprites; transparency requires redraw or cleanup.",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "23 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "giornogoldexperience": {
+   "n": "189",
+   "ultStatus": "none",
+   "character": "GIORNO",
+   "form": "Gold Experience",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "8 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [32, 33, 34, 35, 36, 37, 38, 39]",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "30 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "giornogoldexperiencerequiem": {
+   "n": "190",
+   "ultStatus": "none",
+   "character": "GIORNO",
+   "form": "Gold Experience Requiem",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "7 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [16, 20, 21, 35, 36, 37, 38]",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "22 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "josukecrazydiamond": {
+   "n": "191",
+   "ultStatus": "none",
+   "character": "JOSUKE",
+   "form": "Crazy Diamond",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "21 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "jolynestonefree": {
+   "n": "192",
+   "ultStatus": "none",
+   "character": "JOLYNE",
+   "form": "Stone Free",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "18 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "josephjoestaryounghermitpurple": {
+   "n": "193",
+   "ultStatus": "none",
+   "character": "JOSEPH JOESTAR",
+   "form": "Young Hermit Purple",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "known issue: Joseph Joestar: sheet depicts an inappropriate energy-beam attack and needs a character-accurate redraw.",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "24 cells touch their cell edge"
+   ],
+   "review": ""
+  }
+ }
+}
