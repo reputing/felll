@@ -4653,5 +4653,31 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 358,
+    "character": "MONIKA",
+    "description": "Base (long brown hair, big white ribbon, school uniform)",
+    "gimmick": "Controls Scramble: hitting scrambles the enemy's buttons (left, right, punch, kick randomised for 3s) and a green '!' appears",
+    "ultimate": "Monika.chr: the screen glitches, text boxes, a file is deleted, the enemy is a deleted character, the dialogue box reads 'just Monika'",
+    "source": "Base (long brown hair, big white ribbon, school uniform). GIMMICK Controls Scramble: hitting scrambles the enemy's buttons (left, right, punch, kick randomised for 3s) and a green '!' appears. ULT Monika.chr: the screen glitches, text boxes, a file is deleted, the enemy is a deleted character, the dialogue box reads 'just Monika'.",
+    "series": "Doki Doki Literature Club!",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 359,
+    "character": "ZERO TWO",
+    "description": "Base (long pink hair, red horns, pilot suit)",
+    "gimmick": "Partner Link: with a partner on the bench she gains power; without one, she burns 1 HP per second",
+    "ultimate": "Strelizia Rush: a red-white mech with a pink dragon, a lance, a rush through a stained-glass stage, a kiss on the helmet",
+    "source": "Base (long pink hair, red horns, pilot suit). GIMMICK Partner Link: with a partner on the bench she gains power; without one, she burns 1 HP per second. ULT Strelizia Rush: a red-white mech with a pink dragon, a lance, a rush through a stained-glass stage, a kiss on the helmet.",
+    "series": "Darling in the Franxx",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
