@@ -4523,5 +4523,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 348,
+    "character": "LLENN",
+    "description": "Base (pink bodysuit, pink beret, tiny, P-Chan SMG)",
+    "gimmick": "P-Chan Spray: the form key sprays an SMG 5s with fast shots; tiny hurtbox",
+    "ultimate": "Pink Devil Spray: a pink neon firing range, she weaves around bullets, a hundred pink bullets form a heart",
+    "source": "Base (pink bodysuit, pink beret, tiny, P-Chan SMG). GIMMICK P-Chan Spray: the form key sprays an SMG 5s with fast shots; tiny hurtbox. ULT Pink Devil Spray: a pink neon firing range, she weaves around bullets, a hundred pink bullets form a heart.",
+    "series": "GUN GALE ONLINE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 349,
+    "character": "PITOHUI",
+    "description": "Base (long black hair, pale, red beret, huge smile, KTR-09)",
+    "gimmick": "Snipe and Spray: a red laser marks the enemy for 2s, then a 25-damage shot; she is crazy and takes 5% extra damage",
+    "ultimate": "Kill Them All: a crazy smile, a blood-red room, a hundred bullets fired as a laugh, the screen is spattered",
+    "source": "Base (long black hair, pale, red beret, huge smile, KTR-09). GIMMICK Snipe and Spray: a red laser marks the enemy for 2s, then a 25-damage shot; she is crazy and takes 5% extra damage. ULT Kill Them All: a crazy smile, a blood-red room, a hundred bullets fired as a laugh, the screen is spattered.",
+    "series": "GUN GALE ONLINE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 350,
+    "character": "HOMURA",
+    "description": "Base (long black hair, purple soldier outfit, shield with gears)",
+    "gimmick": "Time Stop: a shield flip stops time for 1.5s; the enemy and projectiles freeze, she throws grenades",
+    "ultimate": "Shield of Time: gears turn, the world goes monochrome, grenades hang in the air, the stop ends in an explosion",
+    "source": "Base (long black hair, purple soldier outfit, shield with gears). GIMMICK Time Stop: a shield flip stops time for 1.5s; the enemy and projectiles freeze, she throws grenades. ULT Shield of Time: gears turn, the world goes monochrome, grenades hang in the air, the stop ends in an explosion.",
+    "series": "Puella Magi Madoka Magica",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 351,
+    "character": "BOCCHI",
+    "description": "Base (pink hair, tracksuit jacket, guitar)",
+    "gimmick": "Anxiety Meter: it grows when hit and reduces damage, but at 100 she stops everything; tapping to rhythm in ults boosts damage",
+    "ultimate": "Rhythm Finale: a stage with a spotlight, she shakes and plays a solo as the camera zooms into her sweat, the audience",
+    "source": "Base (pink hair, tracksuit jacket, guitar). GIMMICK Anxiety Meter: it grows when hit and reduces damage, but at 100 she stops everything; tapping to rhythm in ults boosts damage. ULT Rhythm Finale: a stage with a spotlight, she shakes and plays a solo as the camera zooms into her sweat, the audience.",
+    "series": "Bocchi the Rock!",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 352,
+    "character": "MAI",
+    "description": "Base (long black hair, bunny-girl outfit, black tights)",
+    "gimmick": "Invisible: half-there; after a dash, she is nearly invisible for 2s; her ult darkens the stage 5s",
+    "ultimate": "Vanishing Chase: the screen darkens, only her bunny silhouette flickers, a chase through empty corridors, then she is behind the enemy",
+    "source": "Base (long black hair, bunny-girl outfit, black tights). GIMMICK Invisible: half-there; after a dash, she is nearly invisible for 2s; her ult darkens the stage 5s. ULT Vanishing Chase: the screen darkens, only her bunny silhouette flickers, a chase through empty corridors, then she is behind the enemy.",
+    "series": "Rascal Does Not Dream of Bunny Girl Senpai",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 353,
+    "character": "OSAKA",
+    "description": "Base (brown hair, school uniform, sleepy)",
+    "gimmick": "Daydream: random moments she spaces out; hits during that are ignored but she misses a turn",
+    "ultimate": "Sleep Snores: she falls asleep and a dream bubble opens: a funny cartoon stage with giant sheep, the enemy is bonked",
+    "source": "Base (brown hair, school uniform, sleepy). GIMMICK Daydream: random moments she spaces out; hits during that are ignored but she misses a turn. ULT Sleep Snores: she falls asleep and a dream bubble opens: a funny cartoon stage with giant sheep, the enemy is bonked.",
+    "series": "Azumanga Daioh",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 354,
+    "character": "KAGUYA",
+    "description": "Base (black hair, red ribbon, student council uniform)",
+    "gimmick": "Love is War: whoever acts first in a clash ('FIRST!') is marked; the other side's next move becomes a dud for 5s",
+    "ultimate": "How Cute: a high-society dinner table, a gentle smile, the enemy is struck by a heart attack drawn as a comic panel",
+    "source": "Base (black hair, red ribbon, student council uniform). GIMMICK Love is War: whoever acts first in a clash ('FIRST!') is marked; the other side's next move becomes a dud for 5s. ULT How Cute: a high-society dinner table, a gentle smile, the enemy is struck by a heart attack drawn as a comic panel.",
+    "series": "Kaguya-sama: Love Is War",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 355,
+    "character": "KOMI",
+    "description": "Base (long black hair, school uniform, silent)",
+    "gimmick": "Hush: her combos are silent: no hit counter, no hit sound, and the enemy cannot read her combo count",
+    "ultimate": "Hundred Friends: a notebook with a hundred names, each friend appears as a chibi sticker and helps hit, the enemy is overwhelmed by kindness",
+    "source": "Base (long black hair, school uniform, silent). GIMMICK Hush: her combos are silent: no hit counter, no hit sound, and the enemy cannot read her combo count. ULT Hundred Friends: a notebook with a hundred names, each friend appears as a chibi sticker and helps hit, the enemy is overwhelmed by kindness.",
+    "series": "Komi Can't Communicate",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 356,
+    "character": "MIKU",
+    "description": "Base (long teal twin tails, tech outfit)",
+    "gimmick": "Beat: a beat metronome shows on the HUD; a hit on the beat deals 30% more for either fighter",
+    "ultimate": "Concert Finale: a stage of glowing teal lights, a thousand audience light sticks, six meteors fall in time to the song",
+    "source": "Base (long teal twin tails, tech outfit). GIMMICK Beat: a beat metronome shows on the HUD; a hit on the beat deals 30% more for either fighter. ULT Concert Finale: a stage of glowing teal lights, a thousand audience light sticks, six meteors fall in time to the song.",
+    "series": "Hatsune Miku / Vocaloid",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 357,
+    "character": "2B",
+    "description": "Base (white hair, black dress, blindfold, sword)",
+    "gimmick": "Pod Support: a floating pod fires a free shot with each combo; her ult leaves her at 1 HP",
+    "ultimate": "Self Destruct: a blast of white-light, the screen goes 'ERROR', the explosion leaves her as a tiny memorial flower",
+    "source": "Base (white hair, black dress, blindfold, sword). GIMMICK Pod Support: a floating pod fires a free shot with each combo; her ult leaves her at 1 HP. ULT Self Destruct: a blast of white-light, the screen goes 'ERROR', the explosion leaves her as a tiny memorial flower.",
+    "series": "NieR:Automata",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
