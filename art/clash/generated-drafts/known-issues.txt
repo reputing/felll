@@ -15,3 +15,5 @@ Check all weapon-bearing characters for drawn weapons remaining duplicated in th
 194 Joseph Joestar (old): speech balloons and overlapping artwork violate the cell layout; redraw needed.
 195 Edward Elric: alchemy effects cross cell boundaries; clean up the sheet and verify its cell order.
 199 Alphonse restored body: generated sheet resembles Edward with a red coat, rather than Alphonse; regenerate.
+207 Killua: strong white, pink, and blue background residue makes the sheet unusable without redraw or cleanup.
+208 Killua Godspeed: strong cyan and white residue fills the background; cleanup or redraw required.

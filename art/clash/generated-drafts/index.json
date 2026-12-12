@@ -2651,5 +2651,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 204,
+    "character": "GON",
+    "description": "Base (green jacket, spiky black hair, fishing rod)",
+    "gimmick": "Jajanken Dial: special cycles rock (slow heavy punch), paper (ranged wave), scissors (fast cut); a match to the enemy's last move deals double",
+    "ultimate": "Rock Paper Scissors: a fist charges rock, a hand opens paper, two fingers cut; the three shapes drawn as big icons",
+    "source": "Base (green jacket, spiky black hair, fishing rod). GIMMICK Jajanken Dial: special cycles rock (slow heavy punch), paper (ranged wave), scissors (fast cut); a match to the enemy's last move deals double. ULT Rock Paper Scissors: a fist charges rock, a hand opens paper, two fingers cut; the three shapes drawn as big icons.",
+    "series": "HUNTER x HUNTER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 205,
+    "character": "GON",
+    "description": "Jajanken (aura fist, glowing)",
+    "gimmick": "Aura Charge: holding special charges the fist, 3s max, but he stands still",
+    "ultimate": "Full Power Jajanken: a giant aura fist that fills the screen, drawn as a 3D wireframe",
+    "source": "Jajanken (aura fist, glowing). GIMMICK Aura Charge: holding special charges the fist, 3s max, but he stands still. ULT Full Power Jajanken: a giant aura fist that fills the screen, drawn as a 3D wireframe.",
+    "series": "HUNTER x HUNTER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 206,
+    "character": "GON",
+    "description": "Adult Gon (tall, long spiky hair, black aura)",
+    "gimmick": "Life for Power: loses 2 HP a second, but all attacks are unblockable",
+    "ultimate": "Final Jajanken: a black-red giant hand that eats the horizon",
+    "source": "Adult Gon (tall, long spiky hair, black aura). GIMMICK Life for Power: loses 2 HP a second, but all attacks are unblockable. ULT Final Jajanken: a black-red giant hand that eats the horizon.",
+    "series": "HUNTER x HUNTER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 207,
+    "character": "KILLUA",
+    "description": "Base (white spiky hair, cat eyes, yo-yos)",
+    "gimmick": "Assassin Step: a dash leaves an afterimage that holds the enemy's attention 0.4s",
+    "ultimate": "Thunderbolt Chain: yo-yos tangle the enemy in electric wire",
+    "source": "Base (white spiky hair, cat eyes, yo-yos). GIMMICK Assassin Step: a dash leaves an afterimage that holds the enemy's attention 0.4s. ULT Thunderbolt Chain: yo-yos tangle the enemy in electric wire.",
+    "series": "HUNTER x HUNTER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 208,
+    "character": "KILLUA",
+    "description": "Godspeed (Thunderbolt Mode) (lightning hair, blue aura)",
+    "gimmick": "Reflex Mode: every dodge is instant and he gets a free 1-hit counter, but his nerves cost 1 HP per dodge",
+    "ultimate": "Godspeed Thunderbolt: a white-blue line crosses the screen 8 times, each line leaves a thin lightning outline",
+    "source": "Godspeed (Thunderbolt Mode) (lightning hair, blue aura). GIMMICK Reflex Mode: every dodge is instant and he gets a free 1-hit counter, but his nerves cost 1 HP per dodge. ULT Godspeed Thunderbolt: a white-blue line crosses the screen 8 times, each line leaves a thin lightning outline.",
+    "series": "HUNTER x HUNTER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 209,
+    "character": "KURAPIKA",
+    "description": "Base (blond hair, blue tabard, chain nails)",
+    "gimmick": "Chain Judgment: marks an enemy with a chain on hit; the chain pulls them back toward him once",
+    "ultimate": "Judgment Chain: a chain of the judgment piercing the chest",
+    "source": "Base (blond hair, blue tabard, chain nails). GIMMICK Chain Judgment: marks an enemy with a chain on hit; the chain pulls them back toward him once. ULT Judgment Chain: a chain of the judgment piercing the chest.",
+    "series": "HUNTER x HUNTER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 210,
+    "character": "KURAPIKA",
+    "description": "Scarlet Eyes (Emperor Time) (red eyes, golden aura)",
+    "gimmick": "Emperor Time: uses all chain types for 6s; the cost is drained health",
+    "ultimate": "Emperor Judgment: five chains, five colours, each a different effect",
+    "source": "Scarlet Eyes (Emperor Time) (red eyes, golden aura). GIMMICK Emperor Time: uses all chain types for 6s; the cost is drained health. ULT Emperor Judgment: five chains, five colours, each a different effect.",
+    "series": "HUNTER x HUNTER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 211,
+    "character": "HISOKA",
+    "description": "Base (red hair, clown face, card deck)",
+    "gimmick": "Card Trap: throws cards that stay on the stage; stepping on one triggers an effect",
+    "ultimate": "Elastic Deck: a deck of cards flies, each is a mini-slash, drawn as a magician's trick",
+    "source": "Base (red hair, clown face, card deck). GIMMICK Card Trap: throws cards that stay on the stage; stepping on one triggers an effect. ULT Elastic Deck: a deck of cards flies, each is a mini-slash, drawn as a magician's trick.",
+    "series": "HUNTER x HUNTER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 212,
+    "character": "HISOKA",
+    "description": "Bungee Gum (pink elastic aura)",
+    "gimmick": "Bungee Pull: pulls the enemy to him or himself to the enemy",
+    "ultimate": "Bungee Gum Web: pink threads fill the stage like a spider web",
+    "source": "Bungee Gum (pink elastic aura). GIMMICK Bungee Pull: pulls the enemy to him or himself to the enemy. ULT Bungee Gum Web: pink threads fill the stage like a spider web.",
+    "series": "HUNTER x HUNTER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 213,
+    "character": "MERUEM",
+    "description": "Base (green-grey skin, antennae, wings, hair in a mane)",
+    "gimmick": "Royal Dominance: the first 2 hits each round cannot stun him, and every time he is hit he stores 3% damage reduction (max 30%)",
+    "ultimate": "Royal Checkmate: the stage becomes a chess board seen from above, the enemy is a pawn, he moves a piece and the matching square explodes, three moves, checkmate text",
+    "source": "Base (green-grey skin, antennae, wings, hair in a mane). GIMMICK Royal Dominance: the first 2 hits each round cannot stun him, and every time he is hit he stores 3% damage reduction (max 30%). ULT Royal Checkmate: the stage becomes a chess board seen from above, the enemy is a pawn, he moves a piece and the matching square explodes, three moves, checkmate text.",
+    "series": "HUNTER x HUNTER",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
