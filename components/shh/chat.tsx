@@ -7,7 +7,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
-import { Brain, Check, Cloud, CloudOff, ChevronDown, Copy, Drama, EyeOff, Feather, FileText, Globe, ImagePlus, Link2, Loader2, Lock, LogOut, MessageSquarePlus, Paperclip, Pencil, RotateCw, Search, Send, Settings2, Sliders, Sparkles, Square, Terminal, Trash2, Upload, Users, X } from "lucide-react";
+import { Brain, Check, Cloud, CloudOff, ChevronDown, Copy, Drama, ExternalLink, EyeOff, Feather, FileText, Globe, ImagePlus, Link2, Loader2, Lock, LogOut, MessageSquarePlus, Paperclip, Pencil, RotateCw, Search, Send, Settings2, Sliders, Sparkles, Square, Terminal, Trash2, Upload, Users, X } from "lucide-react";
 import { OVERLAY, POPUP } from "@/components/ui/popup";
 import { Decoy, DECOY_SKINS, type DecoyConfig } from "@/components/shh/decoy";
 import { pushCloak, syncCloak, type CloakPrefs } from "@/lib/cloak";
@@ -864,6 +864,16 @@ export function ShhChat({ me }: { me?: string }) {
         <HumanizeDialog code={code} model={model} prefs={hum} setPrefs={setHum} />
         <Setup code={code} />
         <ClipboardBox code={code} />
+        <DM.Root>
+          <DM.Trigger asChild>
+            <button type="button" aria-label="Open proxy" title="open in proxy" className="flex h-10 items-center gap-1.5 rounded-full border-1.5 border-line bg-cream-card px-3 text-[13px] font-bold text-plum-muted hover:border-frost-hot"><ExternalLink className="size-3.5" /><ChevronDown className="size-3.5 opacity-60" /></button>
+          </DM.Trigger>
+          <DM.Portal>
+            <DM.Content align="end" sideOffset={6} className={cn(POPUP, "z-50 flex w-[220px] flex-col gap-0.5 rounded-2xl p-1.5")}>
+              <DM.Item onSelect={() => window.open(atob("aHR0cHM6Ly9jdXBjYWtlLnhvLmpl"), "_blank")} className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-bold outline-none hover:bg-cream-blush"><ExternalLink className="size-4 text-frost-text" />Open in proxy tab</DM.Item>
+            </DM.Content>
+          </DM.Portal>
+        </DM.Root>
       </div>
 
       {cloud.showNag && !room && (
