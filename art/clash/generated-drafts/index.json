@@ -2521,5 +2521,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 194,
+    "character": "JOSEPH JOESTAR",
+    "description": "Old (white hair, coat, cane)",
+    "gimmick": "Predict Move: his speech bubble shows what the enemy will do next",
+    "ultimate": "Hermit Overdrive: a purple vine web that shocks",
+    "source": "Old (white hair, coat, cane). GIMMICK Predict Move: his speech bubble shows what the enemy will do next. ULT Hermit Overdrive: a purple vine web that shocks.",
+    "series": "JOJO'S BIZARRE ADVENTURE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 195,
+    "character": "EDWARD",
+    "description": "Base (blond braid, red coat, automail arm)",
+    "gimmick": "Clap Alchemy: claps hands to turn the floor into a wall, blade or pillar; each is a different move",
+    "ultimate": "Stone Fist Foundry: a fist made of stone rises and pounds, alchemy circles flash",
+    "source": "Base (blond braid, red coat, automail arm). GIMMICK Clap Alchemy: claps hands to turn the floor into a wall, blade or pillar; each is a different move. ULT Stone Fist Foundry: a fist made of stone rises and pounds, alchemy circles flash.",
+    "series": "FULLMETAL ALCHEMIST",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 196,
+    "character": "EDWARD",
+    "description": "Automail Blade Arm (arm blade)",
+    "gimmick": "Blade Arm: extra reach",
+    "ultimate": "Automail Spiral: spinning blade in a vortex",
+    "source": "Automail Blade Arm (arm blade). GIMMICK Blade Arm: extra reach. ULT Automail Spiral: spinning blade in a vortex.",
+    "series": "FULLMETAL ALCHEMIST",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 197,
+    "character": "EDWARD",
+    "description": "Philosopher's Stone Alchemy (red glow, no clap)",
+    "gimmick": "No Clap: instant alchemy",
+    "ultimate": "Philosopher's Fault: the ground splits in a ring, red lightning from alchemy circles",
+    "source": "Philosopher's Stone Alchemy (red glow, no clap). GIMMICK No Clap: instant alchemy. ULT Philosopher's Fault: the ground splits in a ring, red lightning from alchemy circles.",
+    "series": "FULLMETAL ALCHEMIST",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 198,
+    "character": "ALPHONSE",
+    "description": "Armor (huge suit of armour, empty)",
+    "gimmick": "Hollow Body: his head can be knocked off; he fights on for 5s until it is replaced",
+    "ultimate": "Alchemist Bastion: a bastion of walls built on the stage",
+    "source": "Armor (huge suit of armour, empty). GIMMICK Hollow Body: his head can be knocked off; he fights on for 5s until it is replaced. ULT Alchemist Bastion: a bastion of walls built on the stage.",
+    "series": "FULLMETAL ALCHEMIST",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 199,
+    "character": "ALPHONSE",
+    "description": "Restored Body (young boy, thin)",
+    "gimmick": "Quick Hands: fast",
+    "ultimate": "Alkahestry Rampart: a gold rampart",
+    "source": "Restored Body (young boy, thin). GIMMICK Quick Hands: fast. ULT Alkahestry Rampart: a gold rampart.",
+    "series": "FULLMETAL ALCHEMIST",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 200,
+    "character": "ROY MUSTANG",
+    "description": "Base (black hair, blue uniform, ignition gloves)",
+    "gimmick": "Spark Snap: snaps leave a flame at the enemy's position",
+    "ultimate": "Pinpoint Inferno: a tiny spark, then oxygen flickers, the entire frame becomes a wall of orange",
+    "source": "Base (black hair, blue uniform, ignition gloves). GIMMICK Spark Snap: snaps leave a flame at the enemy's position. ULT Pinpoint Inferno: a tiny spark, then oxygen flickers, the entire frame becomes a wall of orange.",
+    "series": "FULLMETAL ALCHEMIST",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 201,
+    "character": "ROY MUSTANG",
+    "description": "Flame Alchemy Full Power (flames)",
+    "gimmick": "Oxygen Control: flames draw all projectiles",
+    "ultimate": "Flame Alchemy Cascade: a cascade of flames",
+    "source": "Flame Alchemy Full Power (flames). GIMMICK Oxygen Control: flames draw all projectiles. ULT Flame Alchemy Cascade: a cascade of flames.",
+    "series": "FULLMETAL ALCHEMIST",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 202,
+    "character": "SCAR",
+    "description": "Base (scarred face, tattooed arm, sunglasses)",
+    "gimmick": "Destruction Touch: touching a prop destroys it into shrapnel",
+    "ultimate": "Destruction Faultline: a crack along the ground in a straight line to the enemy",
+    "source": "Base (scarred face, tattooed arm, sunglasses). GIMMICK Destruction Touch: touching a prop destroys it into shrapnel. ULT Destruction Faultline: a crack along the ground in a straight line to the enemy.",
+    "series": "FULLMETAL ALCHEMIST",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 203,
+    "character": "SCAR",
+    "description": "Destruction Arm (tattooed arm glows)",
+    "gimmick": "Decompose: guards break",
+    "ultimate": "Destruction Arm: a hand that breaks the frame",
+    "source": "Destruction Arm (tattooed arm glows). GIMMICK Decompose: guards break. ULT Destruction Arm: a hand that breaks the frame.",
+    "series": "FULLMETAL ALCHEMIST",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]

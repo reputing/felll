@@ -12,3 +12,6 @@ Check all weapon-bearing characters for drawn weapons remaining duplicated in th
 183 Sinon: action frames overlap in the fifth row; sheet needs redraw and cell-order verification before use.
 188 DIO: white and yellow background residue surrounds the sprites; transparency requires redraw or cleanup.
 193 Joseph Joestar: sheet depicts an inappropriate energy-beam attack and needs a character-accurate redraw.
+194 Joseph Joestar (old): speech balloons and overlapping artwork violate the cell layout; redraw needed.
+195 Edward Elric: alchemy effects cross cell boundaries; clean up the sheet and verify its cell order.
+199 Alphonse restored body: generated sheet resembles Edward with a red coat, rather than Alphonse; regenerate.
