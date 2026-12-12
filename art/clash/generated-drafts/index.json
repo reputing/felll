@@ -3301,5 +3301,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 254,
+    "character": "LELOUCH",
+    "description": "Student (black hair, school uniform, purple eyes)",
+    "gimmick": "Chess Plan: standing still marks 3 squares on the floor; whoever the enemy steps on first triggers a free trap",
+    "ultimate": "Obey the Order: his eye with the red bird sigil fills the screen, the enemy's body turns and walks into a wall by itself",
+    "source": "Student (black hair, school uniform, purple eyes). GIMMICK Chess Plan: standing still marks 3 squares on the floor; whoever the enemy steps on first triggers a free trap. ULT Obey the Order: his eye with the red bird sigil fills the screen, the enemy's body turns and walks into a wall by itself.",
+    "series": "CODE GEASS / CODE GEASS",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 255,
+    "character": "LELOUCH",
+    "description": "Zero (black cape, mask with a visor)",
+    "gimmick": "Black Knights Call: summons 2 allies who each hit once and vanish",
+    "ultimate": "Black Knights Ambush: a map of the stage with chess pieces, a pincer closes, each piece fires",
+    "source": "Zero (black cape, mask with a visor). GIMMICK Black Knights Call: summons 2 allies who each hit once and vanish. ULT Black Knights Ambush: a map of the stage with chess pieces, a pincer closes, each piece fires.",
+    "series": "CODE GEASS / CODE GEASS",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 256,
+    "character": "LELOUCH",
+    "description": "Geass Emperor (white-purple robe, red-glowing eye)",
+    "gimmick": "Absolute Order: once a round, forces the enemy to stop attacking for 2s; costs half the ult bar",
+    "ultimate": "Emperor's Command: a throne rises, his voice echoes as text, the enemy bows and the screen cracks",
+    "source": "Geass Emperor (white-purple robe, red-glowing eye). GIMMICK Absolute Order: once a round, forces the enemy to stop attacking for 2s; costs half the ult bar. ULT Emperor's Command: a throne rises, his voice echoes as text, the enemy bows and the screen cracks.",
+    "series": "CODE GEASS / CODE GEASS",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 257,
+    "character": "C.C.",
+    "description": "Base (long green hair, white outfit, pizza)",
+    "gimmick": "Immortal Contract: when KO'd she revives once at 40% HP, and the enemy loses 50 ult bar",
+    "ultimate": "Code Resonance: a bright white-blue room of floating memories, the enemy views them and is drained",
+    "source": "Base (long green hair, white outfit, pizza). GIMMICK Immortal Contract: when KO'd she revives once at 40% HP, and the enemy loses 50 ult bar. ULT Code Resonance: a bright white-blue room of floating memories, the enemy views them and is drained.",
+    "series": "CODE GEASS / CODE GEASS",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 258,
+    "character": "SUZAKU",
+    "description": "Student (brown hair, school uniform)",
+    "gimmick": "Parkour Fighter: wall-runs and air-dashes; every extra jump deals +5% damage",
+    "ultimate": "Live Command Roundhouse: the world flashes red with a 'live' command, a spinning kick that cuts through the frame",
+    "source": "Student (brown hair, school uniform). GIMMICK Parkour Fighter: wall-runs and air-dashes; every extra jump deals +5% damage. ULT Live Command Roundhouse: the world flashes red with a 'live' command, a spinning kick that cuts through the frame.",
+    "series": "CODE GEASS / CODE GEASS",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 259,
+    "character": "SUZAKU",
+    "description": "Knight of Zero (white knight uniform, mech)",
+    "gimmick": "Lancelot Armor: his hits are heavy and he is slow; the mech parries once per round",
+    "ultimate": "Lancelot Albion Charge: a white mech with green slash harkens, the stage a battlefield, one thrust shown from 8 camera angles",
+    "source": "Knight of Zero (white knight uniform, mech). GIMMICK Lancelot Armor: his hits are heavy and he is slow; the mech parries once per round. ULT Lancelot Albion Charge: a white mech with green slash harkens, the stage a battlefield, one thrust shown from 8 camera angles.",
+    "series": "CODE GEASS / CODE GEASS",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 260,
+    "character": "YUSUKE",
+    "description": "Base (slick black hair, green school uniform, pointing finger)",
+    "gimmick": "Spirit Gun Shots: special loads up to 4 shots (one per second); each shot is weak, but all 4 fired together become a 'shotgun'",
+    "ultimate": "Spirit Mega Cannon: a finger gun, a soft blue ball grows until it is bigger than the stage, then he shoots it with a tiny 'bang' and the beam fills the screen in white",
+    "source": "Base (slick black hair, green school uniform, pointing finger). GIMMICK Spirit Gun Shots: special loads up to 4 shots (one per second); each shot is weak, but all 4 fired together become a 'shotgun'. ULT Spirit Mega Cannon: a finger gun, a soft blue ball grows until it is bigger than the stage, then he shoots it with a tiny 'bang' and the beam fills the screen in white.",
+    "series": "YU YU HAKUSHO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 261,
+    "character": "YUSUKE",
+    "description": "Demon Awakening (black markings, purple skin, silver hair)",
+    "gimmick": "Demon Blood: his punches heal him 2 HP, but each use costs ki",
+    "ultimate": "Demon Spirit Gun: a dark purple beam with a skull in its tip, the sound of heartbeats",
+    "source": "Demon Awakening (black markings, purple skin, silver hair). GIMMICK Demon Blood: his punches heal him 2 HP, but each use costs ki. ULT Demon Spirit Gun: a dark purple beam with a skull in its tip, the sound of heartbeats.",
+    "series": "YU YU HAKUSHO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 262,
+    "character": "YUSUKE",
+    "description": "Spirit Gun Max (glowing blue aura, full-power stance)",
+    "gimmick": "Max Charge: charging a spirit gun can go to 8 shots at the cost of 1 HP per shot; being hit cancels it and wastes everything",
+    "ultimate": "Spirit Gun Maximum: eight shots become eight separate blue beams that cross into a star on the enemy",
+    "source": "Spirit Gun Max (glowing blue aura, full-power stance). GIMMICK Max Charge: charging a spirit gun can go to 8 shots at the cost of 1 HP per shot; being hit cancels it and wastes everything. ULT Spirit Gun Maximum: eight shots become eight separate blue beams that cross into a star on the enemy.",
+    "series": "YU YU HAKUSHO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 263,
+    "character": "HIEI",
+    "description": "Base (black spiky hair with a white streak, black cloak, sword)",
+    "gimmick": "Speed Cuts: each dash leaves a trail that cuts anyone who crosses it 1s later",
+    "ultimate": "Darkness Flame Dragon: a black flame wraps his arm, the dragon bursts out and roars with a drawn-on-parchment look",
+    "source": "Base (black spiky hair with a white streak, black cloak, sword). GIMMICK Speed Cuts: each dash leaves a trail that cuts anyone who crosses it 1s later. ULT Darkness Flame Dragon: a black flame wraps his arm, the dragon bursts out and roars with a drawn-on-parchment look.",
+    "series": "YU YU HAKUSHO",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]

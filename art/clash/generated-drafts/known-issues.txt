@@ -24,3 +24,4 @@ Check all weapon-bearing characters for drawn weapons remaining duplicated in th
 241 Asuka: generated energy blast and floating percentage labels require character-accurate redraw; remove labels.
 243 Shinji: generated energy blasts are not character-accurate; redraw attacks and correct background.
 250 Mob: incorrect row count and cropped bottom row; redraw before slicing into frames.
+258 Suzaku: incorrect row count and overlapping effects; redraw before slicing.
