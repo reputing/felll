@@ -4133,5 +4133,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 318,
+    "character": "LOID FORGER",
+    "description": "Twilight Spy (slicked blond hair, round glasses, grey suit)",
+    "gimmick": "Disguise: dash swaps his outfit; his next hit hits from the enemy's blind side",
+    "ultimate": "Twilight Crossfire: a rotating spotlight room, bullets drawn as thin red lines, each shot ricochets off a prop and hits",
+    "source": "Twilight Spy (slicked blond hair, round glasses, grey suit). GIMMICK Disguise: dash swaps his outfit; his next hit hits from the enemy's blind side. ULT Twilight Crossfire: a rotating spotlight room, bullets drawn as thin red lines, each shot ricochets off a prop and hits.",
+    "series": "SPY X FAMILY",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 319,
+    "character": "LOID FORGER",
+    "description": "Base (home outfit, apron)",
+    "gimmick": "Family Man: blocking heals 1 HP a hit and boosts his guard",
+    "ultimate": "Forger's Extraction: a quick smash into a picture frame of a family, a grab and a toss from the frame",
+    "source": "Base (home outfit, apron). GIMMICK Family Man: blocking heals 1 HP a hit and boosts his guard. ULT Forger's Extraction: a quick smash into a picture frame of a family, a grab and a toss from the frame.",
+    "series": "SPY X FAMILY",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 320,
+    "character": "YOR FORGER",
+    "description": "Civilian (black hair, red sweater, shy)",
+    "gimmick": "Secret Strength: clumsy and weak until she is hit; then a hidden assassin awakens for 5s",
+    "ultimate": "Quiet Protective Rush: a hushed rush with stabs drawn as thin red lines, she says 'sorry' in a speech bubble",
+    "source": "Civilian (black hair, red sweater, shy). GIMMICK Secret Strength: clumsy and weak until she is hit; then a hidden assassin awakens for 5s. ULT Quiet Protective Rush: a hushed rush with stabs drawn as thin red lines, she says 'sorry' in a speech bubble.",
+    "series": "SPY X FAMILY",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 321,
+    "character": "YOR FORGER",
+    "description": "Thorn Princess (black dress, red roses, golden daggers)",
+    "gimmick": "Assassin Step: attacks from behind do double",
+    "ultimate": "Princess's Rose Waltz: a dance of blades in a dark ballroom, rose petals drawn as red slashes",
+    "source": "Thorn Princess (black dress, red roses, golden daggers). GIMMICK Assassin Step: attacks from behind do double. ULT Princess's Rose Waltz: a dance of blades in a dark ballroom, rose petals drawn as red slashes.",
+    "series": "SPY X FAMILY",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 322,
+    "character": "SAILOR MOON",
+    "description": "Base (blond odango twin tails, sailor suit, tiara)",
+    "gimmick": "Tiara Boomerang: a thrown tiara returns for another hit; she can catch it in a pose",
+    "ultimate": "Moon Healing Spiral: a pink spiral, a transformation sequence with ribbons, then a heal-beam",
+    "source": "Base (blond odango twin tails, sailor suit, tiara). GIMMICK Tiara Boomerang: a thrown tiara returns for another hit; she can catch it in a pose. ULT Moon Healing Spiral: a pink spiral, a transformation sequence with ribbons, then a heal-beam.",
+    "series": "Sailor Moon",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 323,
+    "character": "SAILOR MOON",
+    "description": "Super Sailor Moon (wings, long white skirt)",
+    "gimmick": "Heart Charge: collected 'hearts' power the next special",
+    "ultimate": "Rainbow Moon Heart: a rainbow-heart-shaped beam, a drawn 90s sparkle layer",
+    "source": "Super Sailor Moon (wings, long white skirt). GIMMICK Heart Charge: collected 'hearts' power the next special. ULT Rainbow Moon Heart: a rainbow-heart-shaped beam, a drawn 90s sparkle layer.",
+    "series": "Sailor Moon",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 324,
+    "character": "SAILOR MOON",
+    "description": "Eternal Sailor Moon (angel wings, white dress, crystal)",
+    "gimmick": "Crystal Light: allies and herself heal 1 HP per second while in the light",
+    "ultimate": "Silver Moon Crystal: a silver crystal opens in the sky with a choir, the whole stage is washed in white-pink",
+    "source": "Eternal Sailor Moon (angel wings, white dress, crystal). GIMMICK Crystal Light: allies and herself heal 1 HP per second while in the light. ULT Silver Moon Crystal: a silver crystal opens in the sky with a choir, the whole stage is washed in white-pink.",
+    "series": "Sailor Moon",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 325,
+    "character": "HINATA SHOYO",
+    "description": "Base (small, orange hair, black jersey, volleyball)",
+    "gimmick": "Quick Spike: a leaping dive attack in 0.2s with a ball; hitting a ball launches it as a projectile",
+    "ultimate": "Quick Spike Rally: a rally across the screen, the ball goes back and forth like a ping-pong, speed doubles each time, the last spike is a streak",
+    "source": "Base (small, orange hair, black jersey, volleyball). GIMMICK Quick Spike: a leaping dive attack in 0.2s with a ball; hitting a ball launches it as a projectile. ULT Quick Spike Rally: a rally across the screen, the ball goes back and forth like a ping-pong, speed doubles each time, the last spike is a streak.",
+    "series": "Haikyu!!",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 326,
+    "character": "HINATA SHOYO",
+    "description": "Super Hinata (jersey number 10, glow)",
+    "gimmick": "Little Giant Jump: a high jump with a free air attack",
+    "ultimate": "Little Giant's Spike: a huge jump to the sky, the sun behind him, a spike that shakes the stage",
+    "source": "Super Hinata (jersey number 10, glow). GIMMICK Little Giant Jump: a high jump with a free air attack. ULT Little Giant's Spike: a huge jump to the sky, the sun behind him, a spike that shakes the stage.",
+    "series": "Haikyu!!",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 327,
+    "character": "MOMO",
+    "description": "Base (long dark hair with a gold tip, school uniform)",
+    "gimmick": "Psychic Grip: holds the enemy in place with a pink psychic hand for 0.8s; costs ki per second",
+    "ultimate": "Psychic Giant Grip: a giant pink hand rises, grabs the enemy, squeezes, then throws them across the stage",
+    "source": "Base (long dark hair with a gold tip, school uniform). GIMMICK Psychic Grip: holds the enemy in place with a pink psychic hand for 0.8s; costs ki per second. ULT Psychic Giant Grip: a giant pink hand rises, grabs the enemy, squeezes, then throws them across the stage.",
+    "series": "Dandadan",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
