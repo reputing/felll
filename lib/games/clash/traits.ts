@@ -82,7 +82,27 @@ const LORE: Record<string, string> = {
   "Light Yagami": "deathnote", // Death Note: every fifteen seconds his next blow carries a name that adds a heavy hit
   Shigaraki: "decay",  // Decay: everything he touches loses its guard
 };
-export interface Traits { gim: string | null; /** a lore mechanic of the character's own */ lore: string | null; /** a passive of the fighter's own (fight.ts pasTick / strikeIn) */ pas: string | null; quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
+/** A character's own E move (the form key when the form gauge is not full): a name, what it does (fight.ts kitE), its number, reach and cooldown. */
+export interface Kit { name: string; eff: "heal" | "shield" | "blast" | "stun" | "pull" | "ki" | "guard"; n: number; r: number; cd: number }
+const KITS: Record<string, Kit> = {
+  Luffy: { name: "GOMU PISTOL", eff: "pull", n: 0, r: 70, cd: 9 },
+  Zoro: { name: "ONIGIRI", eff: "blast", n: 9, r: 44, cd: 8 },
+  Vegeta: { name: "GALICK GUN", eff: "blast", n: 12, r: 60, cd: 10 },
+  Naruto: { name: "RASENGAN", eff: "stun", n: 1.1, r: 40, cd: 9 },
+  Saitama: { name: "SHINY", eff: "ki", n: 30, r: 0, cd: 8 },
+  Ace: { name: "FLAME CLOAK", eff: "shield", n: 2, r: 0, cd: 10 },
+  Sanji: { name: "FLAMBE", eff: "stun", n: .8, r: 40, cd: 8 },
+  Gohan: { name: "SENZU BEAN", eff: "heal", n: .12, r: 0, cd: 14 },
+  Piccolo: { name: "MAKANKOSAPPO", eff: "blast", n: 8, r: 56, cd: 9 },
+  Gaara: { name: "SAND ARMOUR", eff: "guard", n: 3, r: 0, cd: 12 },
+  Madara: { name: "GREAT FIREBALL", eff: "blast", n: 10, r: 70, cd: 10 },
+  Itachi: { name: "TSUKUYOMI", eff: "stun", n: 1.2, r: 50, cd: 12 },
+  Sasuke: { name: "CHIDORI", eff: "blast", n: 10, r: 40, cd: 8 },
+  Sakura: { name: "SHANNARO", eff: "heal", n: .1, r: 0, cd: 12 },
+  Kakashi: { name: "LIGHTNING BLADE", eff: "stun", n: .9, r: 44, cd: 10 },
+  Hinata: { name: "EIGHT TRIGRAMS", eff: "shield", n: 1.5, r: 0, cd: 11 },
+};
+export interface Traits { gim: string | null; /** the character's own E move (kitE), or null */ kit: Kit | null; /** a lore mechanic of the character's own */ lore: string | null; /** a passive of the fighter's own (fight.ts pasTick / strikeIn) */ pas: string | null; quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
 
 export function traits(ch: Char): Traits {
   const q = QUICK[ch.slug ?? ""] ?? 1, w = WEAK[ch.name] ?? [1, 1];
@@ -92,7 +112,7 @@ export function traits(ch: Char): Traits {
   // more bars for tougher fighters: 4 to 6. Speedsters are glass, so 4.
   const bars = q > 1 ? 4 : ch.hp >= 107 ? 6 : ch.hp >= 100 ? 5 : 4;
   const lore = LORE[ch.name] ?? null;
-  return { gim: GIM[ch.name] ?? null, lore, pas: GIM[ch.name] || lore ? null : (PAS[ch.name] ?? ARCH_PAS[ch.arch] ?? null), quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null, snipe: SNIPES[ch.name] ?? null };
+  return { gim: GIM[ch.name] ?? null, kit: GIM[ch.name] ? null : (KITS[ch.name] ?? null), lore, pas: GIM[ch.name] || lore ? null : (PAS[ch.name] ?? ARCH_PAS[ch.arch] ?? null), quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null, snipe: SNIPES[ch.name] ?? null };
 }
 
 /** Layer colours from the last bar up: red last, then orange, yellow, green, blue, violet. */

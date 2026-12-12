@@ -82,7 +82,7 @@ class Fighter {
   /** gimmick state (gimTick / gimE / gimFire): a deleted move, scrambled inputs, held bullets, a save point, anxiety, the box, invisibility,
    *  harmless hits left, the first-attacker mark, the pod timer, E locked, the mech */
   lockName: string | null = null; lockT = 0; lastMove = ""; scr: { t: number; map: string[] } | null = null; holdT = 0; saved: { x: number; hp: number } | null = null; rewound = false; eCd = 0;
-  pasCd = 0; pasT = 0; pasHp = 0; loreN = 0; loreT = 0; cloneUsed = false; blitzCd = 0; luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
+  pasCd = 0; pasT = 0; pasHp = 0; loreN = 0; loreT = 0; kitCd = 0; cloneUsed = false; blitzCd = 0; luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
   guardM = 0; techT = 0; exT = 0; linkT = 0; rcT = 0; guardAt = -9; lastEnd = -9; wakeD = 0;
   /** the form gauge: fills with time and with damage dealt and taken; full, the form key goes to the next form (each one fills slower) */
   formG = 0; formTier = 0; nx: Char | null = null;
@@ -204,7 +204,7 @@ export class Match {
       f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null; f.chase = false;
       // every round starts from the base fighter: forms (Gear 5), death forms, revives (return by death) and the form gauge do not carry over
       if (f.ch !== f.base) f.setChar(f.base); f.formTier = 0; f.formG = 0; f.deathUsed = false; f.revives = f.tr.revive?.[0] ?? 0; f.layer = f.tr.bars;
-      f.pasCd = 4; f.pasT = 0; f.pasHp = f.hp; f.loreN = 0; f.loreT = 0; f.cloneUsed = false; f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
+      f.pasCd = 4; f.pasT = 0; f.pasHp = f.hp; f.loreN = 0; f.loreT = 0; f.kitCd = 0; f.cloneUsed = false; f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
     }
     this.rule = ""; this.ruleT = 0; this.dark = 0;
     // the arena is rebuilt every round; the first round opens with both fighters' entrances
@@ -329,6 +329,7 @@ export class Match {
     if (f.ai && ctrl) this.think(f, o, dt);
     if (ctrl && this.phase === "fight") this.formGain(f, 2.6 * dt);
     if (f.scr) this.scramble(f, dt);
+    f.kitCd = Math.max(0, f.kitCd - dt);
     this.gimDecay(f, dt); if (f.tr.gim) this.gimTick(f, o, dt); else if (f.tr.pas) this.pasTick(f, o, dt);
     if (f.tr.lore) this.loreTick(f, dt);
     // in the box: untouchable and still, until she acts or it runs out
@@ -786,6 +787,25 @@ export class Match {
     if (g === "zerotwo" && this.phase === "fight" && !this.bench[f.pl] && f.mechT <= 0) f.hp = Math.max(1, f.hp - .9 * dt); // no partner: she burns herself
   }
   /** The E key for fighters whose E is a gimmick, not a form. True when it was used. */
+  /** A character's own E move (traits.ts KITS). Cooldown shows as a count on the press. */
+  private kitE(f: Fighter, o: Fighter): boolean {
+    const k = f.tr.kit!;
+    if (this.phase !== "fight" || f.hp <= 0 || f.state === "ko" || f.out) return false;
+    if (f.kitCd > 0) { this.popup(f.x, f.y - 62, `${k.name} ${Math.ceil(f.kitCd)}s`, "#9a8fb5"); return true; }
+    f.kitCd = k.cd;
+    this.popup(f.x, f.y - 70, k.name, f.col.l); this.ring(f.x, f.y - 26, f.col.l, 36); this.sfx("select");
+    const near = Math.abs(o.x - f.x) < k.r && Math.abs(o.y - f.y) < 50;
+    switch (k.eff) {
+      case "heal": f.hp = Math.min(f.maxHp, f.hp + f.maxHp * k.n); f.ghost = Math.max(f.ghost, f.hp); this.burst(f.x, f.y - 26, 14, "#9fffb0", 120); break;
+      case "shield": f.inv = Math.max(f.inv, k.n); break;
+      case "guard": f.mechT = k.n; break;
+      case "ki": f.ki = 100; f.meter = Math.min(100, f.meter + k.n); break;
+      case "blast": if (near) this.strike(f, o, { dmg: k.n, kb: 260, stun: .5, heavy: true, hs: 6 }); break;
+      case "stun": if (near) { o.move = null; o.active = []; o.state = "hit"; o.stun = Math.max(o.stun, k.n); o.vx = 0; } break;
+      case "pull": if (Math.abs(o.x - f.x) < 110) { o.x = clamp(f.x + f.face * 22, this.minX(), this.maxX()); o.face = f.x >= o.x ? 1 : -1; o.state = "hit"; o.stun = .3; o.vx = 0; } break;
+    }
+    return true;
+  }
   private gimE(f: Fighter, o: Fighter): boolean {
     const g = f.tr.gim;
     if (this.phase !== "fight" || f.hp <= 0 || (g !== "monika" && g !== "homura" && g !== "twob" && g !== "zerotwo")) return false;
@@ -1096,6 +1116,8 @@ export class Match {
     f.inp.buf.form = 0;
     if (f.noE > 0) { this.popup(f.x, f.y - 62, "E LOCKED", "#ff6f8a"); return false; }
     if (f.tr.gim && this.gimE(f, o)) return true;
+    // every other fighter with a kit: E uses it, unless the form gauge is full (then the form comes first)
+    if (f.tr.kit && !f.tr.gun && !(f.nx && f.formG >= 100) && this.kitE(f, o)) return true;
     // gunners: the form key pulls the gun, unless the form gauge is full (then it transforms as usual)
     if (f.tr.gun && !(f.nx && f.formG >= 100)) return this.gunUp(f);
     if (this.phase !== "fight" || !f.nx || f.formG < 100 || f.hp <= 0) return false;

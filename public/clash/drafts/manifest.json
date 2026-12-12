@@ -281,7 +281,7 @@
   },
   "kidgohan": {
    "n": "016",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "GOHAN",
    "form": "Kid",
    "status": "rejected",
@@ -301,7 +301,7 @@
   },
   "gohanteensupersaiyantwo": {
    "n": "017",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "GOHAN",
    "form": "Teen Super Saiyan 2",
    "status": "approved",
@@ -319,7 +319,7 @@
   },
   "gohanultimategohan": {
    "n": "018",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "GOHAN",
    "form": "Ultimate Gohan",
    "status": "approved",
@@ -339,7 +339,7 @@
   },
   "gohanbeast": {
    "n": "019",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "GOHAN",
    "form": "Beast",
    "status": "approved",
@@ -357,7 +357,7 @@
   },
   "piccolo": {
    "n": "020",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "PICCOLO",
    "form": "Base",
    "status": "approved",
@@ -376,7 +376,7 @@
   },
   "piccoloorangepiccolo": {
    "n": "021",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "PICCOLO",
    "form": "Orange Piccolo",
    "status": "approved",
@@ -395,7 +395,7 @@
   },
   "friezafirstform": {
    "n": "022",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "FRIEZA",
    "form": "First Form",
    "status": "approved",
@@ -413,7 +413,7 @@
   },
   "friezafinalform": {
    "n": "023",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "FRIEZA",
    "form": "Final Form",
    "status": "approved",
@@ -430,7 +430,7 @@
   },
   "friezagoldenfrieza": {
    "n": "024",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "FRIEZA",
    "form": "Golden Frieza",
    "status": "approved",
@@ -447,7 +447,7 @@
   },
   "friezablackfrieza": {
    "n": "025",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "FRIEZA",
    "form": "Black Frieza",
    "status": "approved",
@@ -464,7 +464,7 @@
   },
   "futuretrunks": {
    "n": "026",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "FUTURE TRUNKS",
    "form": "Base",
    "status": "approved",
@@ -482,7 +482,7 @@
   },
   "futuretrunkssupersaiyan": {
    "n": "027",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "FUTURE TRUNKS",
    "form": "Super Saiyan",
    "status": "rejected",
@@ -500,7 +500,7 @@
   },
   "futuretrunksragesupersaiyan": {
    "n": "028",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "FUTURE TRUNKS",
    "form": "Rage Super Saiyan",
    "status": "approved",
@@ -519,7 +519,7 @@
   },
   "androidoneeight": {
    "n": "029",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "ANDROID 18",
    "form": "Base",
    "status": "approved",
@@ -537,7 +537,7 @@
   },
   "naruto": {
    "n": "030",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "NARUTO",
    "form": "Base",
    "status": "rejected",
@@ -555,7 +555,7 @@
   },
   "narutosagemode": {
    "n": "031",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "NARUTO",
    "form": "Sage Mode",
    "status": "rejected",
@@ -574,7 +574,7 @@
   },
   "narutokuramachakramode": {
    "n": "032",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "NARUTO",
    "form": "Kurama Chakra Mode",
    "status": "approved",
@@ -593,7 +593,7 @@
   },
   "narutobaryonmode": {
    "n": "033",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "NARUTO",
    "form": "Baryon Mode",
    "status": "approved",
@@ -612,7 +612,7 @@
   },
   "narutosixpathssagemode": {
    "n": "034",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "NARUTO",
    "form": "Six Paths Sage Mode",
    "status": "rejected",
@@ -635,7 +635,7 @@
   },
   "sasuke": {
    "n": "035",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "SASUKE",
    "form": "Base",
    "status": "approved",
@@ -655,7 +655,7 @@
   },
   "sasukecursemark": {
    "n": "036",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "SASUKE",
    "form": "Curse Mark",
    "status": "rejected",
@@ -673,7 +673,7 @@
   },
   "sasukemangekyosharingan": {
    "n": "037",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "SASUKE",
    "form": "Mangekyo Sharingan",
    "status": "rejected",
@@ -692,7 +692,7 @@
   },
   "sasukesusanoo": {
    "n": "038",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "SASUKE",
    "form": "Susanoo",
    "status": "approved",
@@ -710,7 +710,7 @@
   },
   "sasukerinnegan": {
    "n": "039",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "SASUKE",
    "form": "Rinnegan",
    "status": "approved",
@@ -727,7 +727,7 @@
   },
   "kakashi": {
    "n": "040",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "KAKASHI",
    "form": "Base",
    "status": "approved",
@@ -744,7 +744,7 @@
   },
   "kakashimangekyosharingan": {
    "n": "041",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "KAKASHI",
    "form": "Mangekyo Sharingan",
    "status": "approved",
@@ -761,7 +761,7 @@
   },
   "kakashisusanoo": {
    "n": "042",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "KAKASHI",
    "form": "Susanoo",
    "status": "approved",
@@ -778,7 +778,7 @@
   },
   "itachi": {
    "n": "043",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "ITACHI",
    "form": "Base",
    "status": "approved",
@@ -796,7 +796,7 @@
   },
   "itachisusanoo": {
    "n": "044",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "ITACHI",
    "form": "Susanoo",
    "status": "approved",
@@ -813,7 +813,7 @@
   },
   "itachiedotensei": {
    "n": "045",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "ITACHI",
    "form": "Edo Tensei",
    "status": "rejected",
@@ -850,7 +850,7 @@
   },
   "sakurastrengthofahundredseal": {
    "n": "047",
-   "ultStatus": "preview",
+   "ultStatus": "approved",
    "character": "SAKURA",
    "form": "Strength of a Hundred Seal",
    "status": "rejected",
