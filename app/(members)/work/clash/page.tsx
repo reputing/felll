@@ -1,5 +1,5 @@
 import { requireMember } from "@/lib/auth";
-import { ClashClient } from "@/components/work/clash-client";
+import { ClashClient } from "@/components/games/clash-client";
 
 export const metadata = { title: "cupcake clash", robots: { index: false, follow: false } };
 
