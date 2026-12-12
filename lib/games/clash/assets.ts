@@ -7,11 +7,14 @@ const BASE = "/clash/";
 const PCOLS = 20;
 
 const imgs = new Map<string, HTMLImageElement | null>();
+/** Counts images first requested while `watchLate` is on (a match is running): each one is a first-time load that can stall a fight. */
+export const lateLoads = { watch: false, n: 0, paths: [] as string[] };
 /** A loaded image, or null while it loads (or if it failed). Safe to call every frame: the first call starts the download. */
 export function img(path: string): HTMLImageElement | null {
   const im = imgs.get(path);
   if (im === undefined) {
     if (typeof Image === "undefined") return null;
+    if (lateLoads.watch) { lateLoads.n++; if (lateLoads.paths.length < 20) lateLoads.paths.push(path); }
     const e = new Image(); e.decoding = "async";
     e.onerror = () => imgs.set(path, null);
     e.src = BASE + path; imgs.set(path, e);

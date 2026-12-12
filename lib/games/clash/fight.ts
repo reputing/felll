@@ -204,6 +204,8 @@ export class Match {
     // the arena is rebuilt every round; the first round opens with both fighters' entrances
     const ps = packStage(this.o.stage);
     this.props = ps ? ps.objects.map((d) => ({ d, hp: d.hp, broken: false, shake: 0 })) : [];
+    // both states of every prop now: the broken image used to be fetched the moment a prop broke, mid-fight
+    for (const p of this.props) { propArt(this.o.stage, p.d.intact); propArt(this.o.stage, p.d.broken); }
     this.dir = ps?.events?.length || ps?.anim?.length ? new StageDirector(ps as StageDef) : null;
     this.edgeL = EDGE_L; this.edgeR = EDGE_R;
     // the pack's AI-made entrance clips are gone: every round opens straight on the ROUND banner until pixel entrances exist
