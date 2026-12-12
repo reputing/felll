@@ -4263,5 +4263,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 328,
+    "character": "MOMO",
+    "description": "Psychic Burst (pink aura, glowing eyes)",
+    "gimmick": "Burst Wave: each hit builds a pink wave; at full, a burst pushes the enemy across the map",
+    "ultimate": "Psychic Spiral Press: a spiral of pink light, the enemy is pressed like a spring",
+    "source": "Psychic Burst (pink aura, glowing eyes). GIMMICK Burst Wave: each hit builds a pink wave; at full, a burst pushes the enemy across the map. ULT Psychic Spiral Press: a spiral of pink light, the enemy is pressed like a spring.",
+    "series": "Dandadan",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 329,
+    "character": "OKARUN",
+    "description": "Base (black hair, glasses, school uniform)",
+    "gimmick": "Turbo Wind: dashes grant 25% speed for 2s",
+    "ultimate": "Turbo Granny Rush: a rush in a stream of white, trail of a long-haired ghost",
+    "source": "Base (black hair, glasses, school uniform). GIMMICK Turbo Wind: dashes grant 25% speed for 2s. ULT Turbo Granny Rush: a rush in a stream of white, trail of a long-haired ghost.",
+    "series": "Dandadan",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 330,
+    "character": "OKARUN",
+    "description": "Turbo Granny Possessed (yellow hair, horns, body of a ghost)",
+    "gimmick": "Ghost Speed: each dash leaves a ghost trail hitting enemies for chip damage; moving continuously builds speed",
+    "ultimate": "All-Out Turbo Run: a run through the stage in one long line, the whole stage is blurred in speed lines, ending with a heavy hit",
+    "source": "Turbo Granny Possessed (yellow hair, horns, body of a ghost). GIMMICK Ghost Speed: each dash leaves a ghost trail hitting enemies for chip damage; moving continuously builds speed. ULT All-Out Turbo Run: a run through the stage in one long line, the whole stage is blurred in speed lines, ending with a heavy hit.",
+    "series": "Dandadan",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 331,
+    "character": "HINA",
+    "description": "Base (Plunderer, short hair, school uniform)",
+    "gimmick": "Count: the enemy's attacks are counted on a HUD 'count'; the 7th hit of any kind is amplified for him",
+    "ultimate": "Count of Trust: a counter on the screen climbs to 100 as a chain of friendly strikes",
+    "source": "Base (Plunderer, short hair, school uniform). GIMMICK Count: the enemy's attacks are counted on a HUD 'count'; the 7th hit of any kind is amplified for him. ULT Count of Trust: a counter on the screen climbs to 100 as a chain of friendly strikes.",
+    "series": "Plunderer",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 332,
+    "character": "LYNN MAY",
+    "description": "Base (Plunderer, blue hair, medic outfit)",
+    "gimmick": "Count: a count that rises on each hit; at 5 she heals 5 HP",
+    "ultimate": "Count of Kindness: a warm glowing count of 100 with a heal and a hit",
+    "source": "Base (Plunderer, blue hair, medic outfit). GIMMICK Count: a count that rises on each hit; at 5 she heals 5 HP. ULT Count of Kindness: a warm glowing count of 100 with a heal and a hit.",
+    "series": "Plunderer",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 333,
+    "character": "CHOCOLA",
+    "description": "Base (long black hair, red ribbon, black cat ears and tail, maid outfit)",
+    "gimmick": "Pounce Dash: a clean dash opens a free pounce; she is the fastest and weakest of the sisters",
+    "ultimate": "Red Ribbon Rush: her red ribbon unrolls across the stage like a racing line, she runs along it on all fours, a trail of paw prints, ending in a big pounce with a cat 'nyaa' in a speech bubble",
+    "source": "Base (long black hair, red ribbon, black cat ears and tail, maid outfit). GIMMICK Pounce Dash: a clean dash opens a free pounce; she is the fastest and weakest of the sisters. ULT Red Ribbon Rush: her red ribbon unrolls across the stage like a racing line, she runs along it on all fours, a trail of paw prints, ending in a big pounce with a cat 'nyaa' in a speech bubble.",
+    "series": "NEKOPARA (the six catgirl sisters, TV-anime designs)",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 334,
+    "character": "VANILLA",
+    "description": "Base (long white hair, blue ribbon, white cat ears, calm face)",
+    "gimmick": "Ribbon Bind: a landed special ties the enemy with a ribbon and slows them 30% for 3s",
+    "ultimate": "Blue Ribbon Lock: blue ribbons lace the whole stage into a cat's cradle, the enemy is caught in the web, she pulls it tight with one finger",
+    "source": "Base (long white hair, blue ribbon, white cat ears, calm face). GIMMICK Ribbon Bind: a landed special ties the enemy with a ribbon and slows them 30% for 3s. ULT Blue Ribbon Lock: blue ribbons lace the whole stage into a cat's cradle, the enemy is caught in the web, she pulls it tight with one finger.",
+    "series": "NEKOPARA (the six catgirl sisters, TV-anime designs)",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 335,
+    "character": "AZUKI",
+    "description": "Base (brown hair, red ribbon, sleepy, a Japanese sweet motif)",
+    "gimmick": "Sweet Stock: collects bean-sweets from hits; at 3 she eats one and heals 8 HP",
+    "ultimate": "Red Bean Rally: a pastry shop rally, red bean buns shower like a rain, each hit is a thump, the enemy is stuffed",
+    "source": "Base (brown hair, red ribbon, sleepy, a Japanese sweet motif). GIMMICK Sweet Stock: collects bean-sweets from hits; at 3 she eats one and heals 8 HP. ULT Red Bean Rally: a pastry shop rally, red bean buns shower like a rain, each hit is a thump, the enemy is stuffed.",
+    "series": "NEKOPARA (the six catgirl sisters, TV-anime designs)",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 336,
+    "character": "MAPLE",
+    "description": "Base (blond long hair, gold ribbon, elegant, tea set)",
+    "gimmick": "Hostess: blocking serves tea that heals 2 HP and her next special is cheaper",
+    "ultimate": "Golden Service: a golden tea table sets itself on the stage, silver trays fly like blades, the enemy ends as the tea",
+    "source": "Base (blond long hair, gold ribbon, elegant, tea set). GIMMICK Hostess: blocking serves tea that heals 2 HP and her next special is cheaper. ULT Golden Service: a golden tea table sets itself on the stage, silver trays fly like blades, the enemy ends as the tea.",
+    "series": "NEKOPARA (the six catgirl sisters, TV-anime designs)",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 337,
+    "character": "CINNAMON",
+    "description": "Base (light purple hair, lavender ribbon, shy, tail curled)",
+    "gimmick": "Hide Away: crouch hides her in a box for 1s (invulnerable), then a free hit",
+    "ultimate": "Lavender Room: a lavender bedroom opens on the stage, soft light, a pillow fight with pillows as hammers, the enemy falls asleep",
+    "source": "Base (light purple hair, lavender ribbon, shy, tail curled). GIMMICK Hide Away: crouch hides her in a box for 1s (invulnerable), then a free hit. ULT Lavender Room: a lavender bedroom opens on the stage, soft light, a pillow fight with pillows as hammers, the enemy falls asleep.",
+    "series": "NEKOPARA (the six catgirl sisters, TV-anime designs)",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
