@@ -35,3 +35,5 @@ Check all weapon-bearing characters for drawn weapons remaining duplicated in th
 284 Rem: several attack frames show duplicate flail heads; redraw with a single flail.
 288 Subaru: generated generic energy blast does not fit the character; redraw the attack poses.
 290 Megumin: generated grid has six columns and eight rows; redraw to specified layout.
+295 Darkness: sheet lacks her sword and invents an energy beam; redraw.
+298 Rimuru slime form: generated humanoid form instead of blue slime; regenerate.

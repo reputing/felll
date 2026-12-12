@@ -3821,5 +3821,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 294,
+    "character": "DARKNESS",
+    "description": "Base (blond ponytail, heavy armour, sword)",
+    "gimmick": "Masochist Guard: taking hits builds her ult bar 2x and she cannot be knocked back, but her attacks miss often",
+    "ultimate": "Last Bastion: a wall of shield rises, enemies hit it, blushing",
+    "source": "Base (blond ponytail, heavy armour, sword). GIMMICK Masochist Guard: taking hits builds her ult bar 2x and she cannot be knocked back, but her attacks miss often. ULT Last Bastion: a wall of shield rises, enemies hit it, blushing.",
+    "series": "KONOSUBA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 295,
+    "character": "DARKNESS",
+    "description": "Crusader Armor (shining silver armour)",
+    "gimmick": "Aegis: reflects 20% of blocked damage",
+    "ultimate": "Unyielding Crusade: a heavy armoured charge with a banner",
+    "source": "Crusader Armor (shining silver armour). GIMMICK Aegis: reflects 20% of blocked damage. ULT Unyielding Crusade: a heavy armoured charge with a banner.",
+    "series": "KONOSUBA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 296,
+    "character": "KAZUMA",
+    "description": "Base (brown hair, green cape, short sword)",
+    "gimmick": "Steal: special steals 10 ult bar from the enemy; a lucky 5% chance steals their move",
+    "ultimate": "Cunning Ambush: a sneak with a flashlight, a surprise from behind",
+    "source": "Base (brown hair, green cape, short sword). GIMMICK Steal: special steals 10 ult bar from the enemy; a lucky 5% chance steals their move. ULT Cunning Ambush: a sneak with a flashlight, a surprise from behind.",
+    "series": "KONOSUBA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 297,
+    "character": "KAZUMA",
+    "description": "Steal Mode (wild eyes, thief)",
+    "gimmick": "Snatch: grabs steal projectiles",
+    "ultimate": "Thief's Reversal: swaps health bars with the enemy",
+    "source": "Steal Mode (wild eyes, thief). GIMMICK Snatch: grabs steal projectiles. ULT Thief's Reversal: swaps health bars with the enemy.",
+    "series": "KONOSUBA",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 298,
+    "character": "RIMURU",
+    "description": "Slime (a blue slime blob with a smile)",
+    "gimmick": "Predator: absorbs the enemy's first projectile each round and fires it back as a copy",
+    "ultimate": "Megiddo Rain: the slime splits into thousands of tiny slimes, each fires a beam from the sky",
+    "source": "Slime (a blue slime blob with a smile). GIMMICK Predator: absorbs the enemy's first projectile each round and fires it back as a copy. ULT Megiddo Rain: the slime splits into thousands of tiny slimes, each fires a beam from the sky.",
+    "series": "That Time I Got Reincarnated as a Slime",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 299,
+    "character": "RIMURU",
+    "description": "Human (long blue hair, gold eyes, black coat)",
+    "gimmick": "Skill Copy: copies the last special the enemy used for 8s",
+    "ultimate": "Predator's Torrent: a black liquid wave swallows the stage, the enemy is eaten and recreated",
+    "source": "Human (long blue hair, gold eyes, black coat). GIMMICK Skill Copy: copies the last special the enemy used for 8s. ULT Predator's Torrent: a black liquid wave swallows the stage, the enemy is eaten and recreated.",
+    "series": "That Time I Got Reincarnated as a Slime",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 300,
+    "character": "RIMURU",
+    "description": "Demon Lord (black wings, horns, crown)",
+    "gimmick": "Harvest: killing blow heals him fully; every hit steals 1 ki",
+    "ultimate": "Harvest Festival Rain: a rain of black stars, a dark sun, a coronation",
+    "source": "Demon Lord (black wings, horns, crown). GIMMICK Harvest: killing blow heals him fully; every hit steals 1 ki. ULT Harvest Festival Rain: a rain of black stars, a dark sun, a coronation.",
+    "series": "That Time I Got Reincarnated as a Slime",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 301,
+    "character": "ANOS VOLDIGOAD",
+    "description": "Base (black hair, red eyes, black coat)",
+    "gimmick": "Reverse Magic: a counter that returns any projectile at double power",
+    "ultimate": "Source Ruin Beam: a black-red beam that deletes anything in its path, drawn as blank white",
+    "source": "Base (black hair, red eyes, black coat). GIMMICK Reverse Magic: a counter that returns any projectile at double power. ULT Source Ruin Beam: a black-red beam that deletes anything in its path, drawn as blank white.",
+    "series": "The Misfit of Demon King Academy",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 302,
+    "character": "ANOS VOLDIGOAD",
+    "description": "True Demon King (horned crown, lightning)",
+    "gimmick": "Death Is Beneath Me: once a round, revives at 50% HP",
+    "ultimate": "Egil Grone Angdroa: a black sun and a demon king's roar, the stage rewritten",
+    "source": "True Demon King (horned crown, lightning). GIMMICK Death Is Beneath Me: once a round, revives at 50% HP. ULT Egil Grone Angdroa: a black sun and a demon king's roar, the stage rewritten.",
+    "series": "The Misfit of Demon King Academy",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 303,
+    "character": "AINZ OOAL GOWN",
+    "description": "Base (skeleton in a black robe, purple flame eyes)",
+    "gimmick": "Undead Resilience: cannot be poisoned or bled; revives once at 40%",
+    "ultimate": "Fallen Down: a giant magic circle of 12 black suns",
+    "source": "Base (skeleton in a black robe, purple flame eyes). GIMMICK Undead Resilience: cannot be poisoned or bled; revives once at 40%. ULT Fallen Down: a giant magic circle of 12 black suns.",
+    "series": "Overlord",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
