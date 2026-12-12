@@ -3518,6 +3518,372 @@
     "24 cells touch their cell edge"
    ],
    "review": ""
+  },
+  "josephjoestarold": {
+   "n": "194",
+   "ultStatus": "none",
+   "character": "JOSEPH JOESTAR",
+   "form": "Old",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "known issue: Joseph Joestar (old): speech balloons and overlapping artwork violate the cell layout; redraw needed.",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "31 cells touch their cell edge",
+    "cells [32, 33, 34, 37, 38, 39] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "edward": {
+   "n": "195",
+   "ultStatus": "none",
+   "character": "EDWARD",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "known issue: Edward Elric: alchemy effects cross cell boundaries; clean up the sheet and verify its cell order.",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "28 cells touch their cell edge",
+    "cells [38, 39] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "edwardautomailbladearm": {
+   "n": "196",
+   "ultStatus": "none",
+   "character": "EDWARD",
+   "form": "Automail Blade Arm",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "19 cells touch their cell edge",
+    "cells [36, 37] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "edwardphilosophersstonealchemy": {
+   "n": "197",
+   "ultStatus": "none",
+   "character": "EDWARD",
+   "form": "Philosopher's Stone Alchemy",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "13 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "alphonsearmor": {
+   "n": "198",
+   "ultStatus": "none",
+   "character": "ALPHONSE",
+   "form": "Armor",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept"
+   ],
+   "review": ""
+  },
+  "alphonserestoredbody": {
+   "n": "199",
+   "ultStatus": "none",
+   "character": "ALPHONSE",
+   "form": "Restored Body",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "known issue: Alphonse restored body: generated sheet resembles Edward with a red coat, rather than Alphonse; regenerate.",
+    "review: the draft resembles Edward in a red coat, not Alphonse; regenerate",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "27 cells touch their cell edge",
+    "cells [8, 9, 11] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "roymustang": {
+   "n": "200",
+   "ultStatus": "none",
+   "character": "ROY MUSTANG",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "22 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "roymustangflamealchemyfullpower": {
+   "n": "201",
+   "ultStatus": "none",
+   "character": "ROY MUSTANG",
+   "form": "Flame Alchemy Full Power",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "25 cells touch their cell edge",
+    "cells [23] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "scar": {
+   "n": "202",
+   "ultStatus": "none",
+   "character": "SCAR",
+   "form": "Base",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "17 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "scardestructionarm": {
+   "n": "203",
+   "ultStatus": "none",
+   "character": "SCAR",
+   "form": "Destruction Arm",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "17 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 16, 19]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "38 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "gon": {
+   "n": "204",
+   "ultStatus": "none",
+   "character": "GON",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "13 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "gonjajanken": {
+   "n": "205",
+   "ultStatus": "none",
+   "character": "GON",
+   "form": "Jajanken",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "9 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [22, 32, 33, 34, 35, 36, 37, 38]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "24 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "gonadultgon": {
+   "n": "206",
+   "ultStatus": "none",
+   "character": "GON",
+   "form": "Adult Gon",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "26 cells touch their cell edge",
+    "cells [14, 35, 36, 37, 38, 39] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "killua": {
+   "n": "207",
+   "ultStatus": "none",
+   "character": "KILLUA",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1367,
+    1151
+   ],
+   "notes": [
+    "known issue: Killua: strong white, pink, and blue background residue makes the sheet unusable without redraw or cleanup.",
+    "source is 1367x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept"
+   ],
+   "review": ""
+  },
+  "killuagodspeedthunderboltmode": {
+   "n": "208",
+   "ultStatus": "none",
+   "character": "KILLUA",
+   "form": "Godspeed",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "known issue: Killua Godspeed: strong cyan and white residue fills the background; cleanup or redraw required.",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept"
+   ],
+   "review": ""
+  },
+  "kurapika": {
+   "n": "209",
+   "ultStatus": "none",
+   "character": "KURAPIKA",
+   "form": "Base",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "8 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [32, 33, 34, 35, 36, 37, 38, 39]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "18 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "kurapikascarleteyesemperortime": {
+   "n": "210",
+   "ultStatus": "none",
+   "character": "KURAPIKA",
+   "form": "Scarlet Eyes",
+   "status": "approved",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept"
+   ],
+   "review": ""
+  },
+  "hisoka": {
+   "n": "211",
+   "ultStatus": "none",
+   "character": "HISOKA",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "16 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "hisokabungeegum": {
+   "n": "212",
+   "ultStatus": "none",
+   "character": "HISOKA",
+   "form": "Bungee Gum",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "22 cells touch their cell edge",
+    "cells [22, 23] have small fragments on a cell edge"
+   ],
+   "review": ""
+  },
+  "meruem": {
+   "n": "213",
+   "ultStatus": "none",
+   "character": "MERUEM",
+   "form": "Base",
+   "status": "preview",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "23 cells touch their cell edge",
+    "cells [21] have small fragments on a cell edge"
+   ],
+   "review": ""
   }
  }
 }

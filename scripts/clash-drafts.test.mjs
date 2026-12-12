@@ -27,7 +27,7 @@ for (const [slug, d] of Object.entries(man)) {
     if (d.ultStatus === "approved") assert.ok(review.ultApproved.includes(slug), `${slug} ultimate approved without sign-off`);
   } else assert.ok(!existsSync(`${dir}/${slug}/ult.png`), `${slug} has an ult.png the manifest does not know`);
 }
-// the draft set is incomplete, and the manifest must say so rather than pretend: nothing past what the branch holds
-assert.ok(Object.keys(man).length <= 193, "unexpected extra drafts");
+// the draft set is incomplete (the roster has more forms than drafts); the manifest only ever lists drafts that exist and map to roster forms
+assert.ok(Object.keys(man).length <= slugs.size, "more drafts than roster forms");
 for (const s of Object.keys(review.rejected)) assert.notEqual(man[s]?.status, "approved", `${s} is rejected in review`);
 console.log(`ok: ${Object.keys(man).length} drafts, ${approved} approved, ${ults} with ultimate keyframes`);

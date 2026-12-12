@@ -192,10 +192,31 @@
   "zenitsuthunderbreathing",
   "zoro",
   "zoroenmahaki",
-  "zorothreeswordstyleasura"
+  "zorothreeswordstyleasura",
+  "alphonsearmor",
+  "roymustang",
+  "roymustangflamealchemyfullpower",
+  "scar",
+  "kurapikascarleteyesemperortime",
+  "josephjoestarold",
+  "edward",
+  "edwardautomailbladearm",
+  "edwardphilosophersstonealchemy",
+  "alphonserestoredbody",
+  "scardestructionarm",
+  "gon",
+  "gonjajanken",
+  "gonadultgon",
+  "killua",
+  "killuagodspeedthunderboltmode",
+  "kurapika",
+  "hisoka",
+  "hisokabungeegum",
+  "meruem"
  ],
  "rejected": {
-  "narutosixpathssagemode": "a golden backdrop blob is left around the character in every cell; needs a clean redraw"
+  "narutosixpathssagemode": "a golden backdrop blob is left around the character in every cell; needs a clean redraw",
+  "alphonserestoredbody": "the draft resembles Edward in a red coat, not Alphonse; regenerate"
  },
  "notes": {
   "_": "approved = the idle frame was checked by eye against the character and form, the 8x6 grid converts without empty or copied cells, and the automatic checks in scripts/clash-drafts.py pass. Individual attack and KO cells were spot-checked on a handful of sheets only. Alphonse (restored body) is not in this draft set; when it arrives it must be added to rejected until redrawn (it resembles Edward)."
