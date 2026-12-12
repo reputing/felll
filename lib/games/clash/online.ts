@@ -3,7 +3,7 @@
 import { Match } from "./fight";
 import { Link, Lockstep, makeCode, CODE_CHARS, type Msg } from "./net";
 import { newInp, type Input } from "./input";
-import { getChars, getRoster, nextForm, type Char } from "./roster";
+import { getChars, getRoster, nextForm, packStage, type Char } from "./roster";
 import { getStage, stageCount, portrait, SW, SH } from "./gfx";
 import { drawIcon, settled, draftsSettled } from "./assets";
 import { text, textC, textW } from "./font";
@@ -24,6 +24,7 @@ const panel = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: 
 export class Online {
   st: St = "menu"; private sel = 0; private code = ""; private msg = ""; private t = 0; private copied = 0;
   private link: Link | null = null; private role: "host" | "join" = "host"; private tries = 0;
+  private n = 1; private stageSel = -1; private team: [number, number][] = []; private themTeam: [number, number][] = [];
   private me: Pick = { c: 0, f: 0, lock: false }; private them: Pick | null = null; private peerName = "";
   private seed = 0; private stage = 0; private match: Match | null = null; private lock: Lockstep | null = null;
   private sentReady = false; private theirReady = false; private winner = -2; private quitAsk = false;
@@ -52,11 +53,15 @@ export class Online {
         if (m.why === "taken" && this.role === "host" && this.tries++ < 6) { this.code = makeCode(); this.connect("host"); return; }
         this.fail(m.why === "nohost" ? "NO ROOM WITH THAT CODE" : m.why === "full" ? "THAT ROOM IS FULL" : "COULD NOT OPEN THE ROOM"); return;
       }
-      case "peer": this.peerName = String(m.name || "PLAYER").toUpperCase().slice(0, 16); if (this.st === "wait") { this.st = "pick"; this.me.lock = false; this.them = null; } break;
+      case "peer": this.peerName = String(m.name || "PLAYER").toUpperCase().slice(0, 16); if (this.st === "wait") { this.st = "pick"; this.me.lock = false; this.them = null; this.team = []; this.themTeam = []; } break;
       case "left": this.onLeft(); break;
       case "closed": if (this.st !== "error" && this.st !== "menu") this.fail(this.link?.err === "connect" ? "COULD NOT CONNECT. ARE YOU SIGNED IN?" : "CONNECTION LOST"); break;
-      case "pick": this.them = { c: Number(m.c) | 0, f: Number(m.f) | 0, lock: !!m.lock }; this.maybeGo(); break;
-      case "go": if (this.slot === 1 && this.st === "pick") this.begin(Number(m.seed) >>> 0, Number(m.stage) | 0); break;
+      case "pick": {
+        const t = Array.isArray(m.team) ? (m.team as unknown[]).slice(0, 3).map((x) => (Array.isArray(x) ? [Number(x[0]) | 0, Number(x[1]) | 0] : [-1, 0]) as [number, number]).filter((x) => this.chars[x[0]]) : [];
+        this.themTeam = t; this.them = { c: 0, f: 0, lock: !!m.lock && t.length === this.n }; this.maybeGo(); break;
+      }
+      case "cfg": if (this.slot === 1) { this.n = Math.max(1, Math.min(3, Number(m.n) | 0)); this.stageSel = Number(m.stage) | 0; this.team = []; this.themTeam = []; this.me.lock = false; this.them = null; } break;
+      case "go": if (this.slot === 1 && this.st === "pick") { this.n = Math.max(1, Math.min(3, Number(m.n) | 0)); this.begin(Number(m.seed) >>> 0, Number(m.stage) | 0); } break;
       case "rdy": this.theirReady = true; break;
       case "in": this.lock?.remote(Number(m.f), Number(m.h) | 0, Number(m.e) | 0); break;
       case "ck": { const f = Number(m.f), v = Number(m.v) >>> 0; this.theirCk.set(f, v); this.cmpCk(f); break; }
@@ -71,11 +76,14 @@ export class Online {
 
   // --------------------------------------------------------------------------------------------------------------- lobby
   private charOf(p: Pick): Char { const ch = this.chars[p.c]; return this.forms[ch.forms[Math.min(p.f, ch.forms.length - 1)]]; }
-  private sendPick() { this.link?.send({ t: "pick", c: this.me.c, f: this.me.f, lock: this.me.lock }); }
+  private tc = (t: [number, number]) => this.charOf({ c: t[0], f: t[1], lock: false });
+  private sendPick() { this.link?.send({ t: "pick", team: this.team, lock: this.me.lock }); }
+  private sendCfg() { this.team = []; this.themTeam = []; this.me.lock = false; this.them = null; this.link?.send({ t: "cfg", n: this.n, stage: this.stageSel }); }
+  private stageName() { return this.stageSel < 0 ? "RANDOM" : (packStage(this.stageSel)?.name ?? "STAGE " + (this.stageSel + 1)).toUpperCase().slice(0, 20); }
   private maybeGo() {
     if (this.st !== "pick" || this.slot !== 0 || !this.me.lock || !this.them?.lock) return;
-    const seed = (Math.random() * 4294967296) >>> 0, stage = Math.floor(Math.random() * stageCount());
-    this.link?.send({ t: "go", seed, stage }); this.begin(seed, stage);
+    const seed = (Math.random() * 4294967296) >>> 0, stage = this.stageSel < 0 ? Math.floor(Math.random() * stageCount()) : this.stageSel;
+    this.link?.send({ t: "go", seed, stage, n: this.n }); this.begin(seed, stage);
   }
   private begin(seed: number, stage: number) {
     this.seed = seed; this.stage = stage; this.st = "load"; this.sentReady = false; this.theirReady = false; this.loadT = 0; this.match = null;
@@ -84,19 +92,20 @@ export class Online {
   private artReady() {
     if (!draftsSettled()) return false;
     let ok = true;
-    for (const p of [this.me, this.them!]) for (let ch: Char | null = this.charOf(p); ch; ch = nextForm(ch)) if (!settled(ch.slug)) ok = false;
+    for (const t of [...this.team, ...this.themTeam]) for (let ch: Char | null = this.tc(t); ch; ch = nextForm(ch)) if (!settled(ch.slug)) ok = false;
     return ok;
   }
   private startFight() {
     const lock = this.lock = new Lockstep(this.slot, this.link!, [newInp(), newInp()]);
-    const mine = this.charOf(this.me), theirs = this.charOf(this.them!);
-    const chars = this.slot === 0 ? [mine, theirs] : [theirs, mine];
+    const mine = this.team.map(this.tc), theirs = this.themTeam.map(this.tc);
+    const sides = this.slot === 0 ? [mine, theirs] : [theirs, mine];
+    const chars = sides.map((t) => t[0]);
     // every setting that changes the fight is fixed, so both screens run the same one; only sound and keys are the player's own
     const settings: Settings = { ...this.c.settings, time: 60, rounds: 2, difficulty: 1, shake: true, hints: true };
     this.match = new Match({
-      chars, cpu: [false, false], stage: this.stage, settings, audio: this.c.audio, seed: this.seed, net: true,
+      chars, teams: this.n > 1 ? sides : undefined, cpu: [false, false], stage: this.stage, settings, audio: this.c.audio, seed: this.seed, net: true,
       filmReady: () => false, input: { inp: lock.inp } as unknown as Input,
-      onEnd: (w) => { this.winner = w; this.st = "result"; this.me.lock = false; this.them = null; },
+      onEnd: (w) => { this.winner = w; this.st = "result"; this.me.lock = false; this.them = null; this.team = []; this.themTeam = []; },
     });
     this.c.audio.playMusic(getStage(this.stage).music); this.st = "fight";
   }
@@ -129,7 +138,11 @@ export class Online {
         else if (ty.includes("C") && this.role === "host") { this.copyLink(); }
         break;
       case "pick": {
-        if (nav.back) { this.sfx("back"); if (this.me.lock) { this.me.lock = false; this.sendPick(); } else this.leave(); break; }
+        if (nav.back) { this.sfx("back"); if (this.team.length) { this.team.pop(); this.me.lock = false; this.sendPick(); } else this.leave(); break; }
+        if (this.slot === 0 && !this.team.length && !this.themTeam.length) {
+          if (ty.includes("Z")) { this.n = (this.n % 3) + 1; this.sfx("select"); this.sendCfg(); }
+          if (ty.includes("X")) { const k = stageCount(); this.stageSel = ((this.stageSel + 2) % (k + 1)) - 1; this.sfx("select"); this.sendCfg(); }
+        }
         if (!this.me.lock) {
           const n = this.chars.length;
           if (nav.left) this.me = { c: (this.me.c + n - 1) % n, f: 0, lock: false };
@@ -137,8 +150,10 @@ export class Online {
           if (nav.up) this.me = { c: (this.me.c + n - COLS) % n, f: 0, lock: false };
           if (nav.down) this.me = { c: (this.me.c + COLS) % n, f: 0, lock: false };
           if (inp.edge.form) this.me.f = (this.me.f + 1) % this.chars[this.me.c].forms.length;
-          if (nav.left || nav.right || nav.up || nav.down || inp.edge.form) { this.sfx("select"); this.sendPick(); }
-          if (nav.ok) { this.me.lock = true; this.sfx("fight"); this.sendPick(); this.maybeGo(); }
+          if (nav.left || nav.right || nav.up || nav.down || inp.edge.form) this.sfx("select");
+          if (nav.ok && !this.team.some((t) => t[0] === this.me.c)) {
+            this.team.push([this.me.c, this.me.f]); this.me.lock = this.team.length >= this.n; this.sfx(this.me.lock ? "fight" : "select"); this.sendPick(); this.maybeGo();
+          }
         }
         break;
       }
@@ -222,9 +237,16 @@ export class Online {
   private drawPick(g: CanvasRenderingContext2D) {
     const n = this.chars.length, row = Math.floor(this.me.c / COLS), top = Math.max(0, Math.min(Math.ceil(n / COLS) - VIS, row - Math.floor(VIS / 2)));
     const mine = this.charOf(this.me);
-    text(g, "YOU", 6, 22, PINK, 1, INK); text(g, mine.name.toUpperCase().slice(0, 30), 6, 31, "#fff", 1, INK);
-    const on = this.peerName || "OPPONENT", ts = this.them?.lock ? this.charOf(this.them).name.toUpperCase().slice(0, 18) : "PICKING";
-    text(g, on, SW - 6 - textW(on), 22, SKY, 1, INK); text(g, this.them?.lock ? "READY: " + ts : ts, SW - 6 - textW(this.them?.lock ? "READY: " + ts : ts), 31, this.them?.lock ? MINT : LILAC, 1, INK);
+    text(g, "YOU", 6, 14, PINK, 1, INK); text(g, mine.name.toUpperCase().slice(0, 26), 6, 23, "#fff", 1, INK);
+    const on = this.peerName || "OPPONENT", st = this.them?.lock ? "READY" : "PICKING " + this.themTeam.length + "/" + this.n;
+    text(g, on, SW - 6 - textW(on), 14, SKY, 1, INK); text(g, st, SW - 6 - textW(st), 23, this.them?.lock ? MINT : LILAC, 1, INK);
+    for (let i = 0; i < this.n; i++) {
+      const t = this.team[i], x = 6 + i * 12, x2 = SW - 17 - i * 12, y = 32;
+      g.fillStyle = "#2a1b4a"; g.fillRect(x, y, 10, 10); g.fillRect(x2, y, 10, 10);
+      if (t) { const idx = this.chars[t[0]].forms[Math.min(t[1], this.chars[t[0]].forms.length - 1)]; if (!drawIcon(g, idx, x, y)) g.drawImage(portrait(this.forms[idx]), 2, 0, 10, 10, x, y, 10, 10); }
+      if (i < this.themTeam.length) { g.fillStyle = SKY; g.fillRect(x2 + 3, y + 3, 4, 4); }
+    }
+    textC(g, `${this.n}V${this.n}${this.n > 1 ? " TAG" : ""}  STAGE ${this.stageName()}${this.slot === 0 ? "  Z X CHANGE" : ""}`, 160, 33, GOLD, 1, INK);
     g.save(); g.beginPath(); g.rect(X0 - 2, Y0 - 1, COLS * CELL + 3, VIS * CELL + 1); g.clip();
     this.chars.forEach((c, i) => {
       const x = X0 + (i % COLS) * CELL, y = Y0 + (Math.floor(i / COLS) - top) * CELL;
@@ -235,7 +257,7 @@ export class Online {
       if (isMe) { g.strokeStyle = this.me.lock ? MINT : GOLD; g.lineWidth = 1; g.strokeRect(x - .5, y - .5, L + 1, L + 1); }
     });
     g.restore();
-    const hint = this.me.lock ? "LOCKED IN. WAITING FOR " + (this.peerName || "THE OTHER PLAYER") : `ENTER LOCKS IN  ${keyName(this.c.settings.binds[0].form)} CHANGES FORM  ESC BACK`;
+    const hint = this.me.lock ? "LOCKED IN. WAITING FOR " + (this.peerName || "THE OTHER PLAYER") : `ENTER PICKS ${this.team.length}/${this.n}  ${keyName(this.c.settings.binds[0].form)} CHANGES FORM  ESC BACK`;
     textC(g, hint, 160, 166, this.me.lock ? MINT : "#8a78b8", 1, INK);
   }
 }
