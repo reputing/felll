@@ -27,6 +27,8 @@ export class Online {
   private n = 1; private time = 60; private rounds = 2; private stageSel = -1; private team: [number, number][] = []; private themTeam: [number, number][] = [];
   private me: Pick = { c: 0, f: 0, lock: false }; private them: Pick | null = null; private peerName = "";
   private seed = 0; private stage = 0; private match: Match | null = null; private lock: Lockstep | null = null;
+  /** inputs that arrive before this side has started its own fight (kept, not dropped) */
+  private early: [number, number, number][] = [];
   private sentReady = false; private theirReady = false; private winner = -2; private quitAsk = false;
   private mineCk = new Map<number, number>(); private theirCk = new Map<number, number>(); private loadT = 0;
   private chars = getChars(); private forms = getRoster();
@@ -64,7 +66,7 @@ export class Online {
       case "cfg": if (this.slot === 1) { this.n = Math.max(1, Math.min(3, Number(m.n) | 0)); this.stageSel = Number(m.stage) | 0; this.setRules(m.time, m.rounds); this.team = this.team.slice(0, this.n); this.me.lock = this.team.length >= this.n; this.sendPick(); } break;
       case "go": if (this.slot === 1 && this.st === "pick") { this.n = Math.max(1, Math.min(3, Number(m.n) | 0)); this.setRules(m.time, m.rounds); this.begin(Number(m.seed) >>> 0, Number(m.stage) | 0); } break;
       case "rdy": this.theirReady = true; break;
-      case "in": this.lock?.remote(Number(m.f), Number(m.h) | 0, Number(m.e) | 0); break;
+      case "in": { const q: [number, number, number] = [Number(m.f), Number(m.h) | 0, Number(m.e) | 0]; if (this.lock) this.lock.remote(q[0], q[1], q[2]); else this.early.push(q); break; }
       case "ck": { const f = Number(m.f), v = Number(m.v) >>> 0; this.theirCk.set(f, v); this.cmpCk(f); break; }
       case "quit": this.onLeft(); break;
     }
@@ -89,7 +91,7 @@ export class Online {
   }
   private begin(seed: number, stage: number) {
     this.seed = seed; this.stage = stage; this.st = "load"; this.sentReady = false; this.theirReady = false; this.loadT = 0; this.match = null;
-    this.mineCk.clear(); this.theirCk.clear(); this.quitAsk = false;
+    this.mineCk.clear(); this.theirCk.clear(); this.quitAsk = false; this.early = [];
   }
   private artReady() {
     if (!draftsSettled()) return false;
@@ -99,6 +101,8 @@ export class Online {
   }
   private startFight() {
     const lock = this.lock = new Lockstep(this.slot, this.link!, [newInp(), newInp()]);
+    for (const [f, h, e] of this.early) lock.remote(f, h, e);
+    this.early = [];
     const mine = this.team.map(this.tc), theirs = this.themTeam.map(this.tc);
     if (!mine.length || mine.length !== theirs.length || mine.some((c) => !c) || theirs.some((c) => !c)) { this.fail("THE TEAMS DID NOT MATCH UP. TRY AGAIN"); return; }
     const sides = this.slot === 0 ? [mine, theirs] : [theirs, mine];
@@ -185,7 +189,7 @@ export class Online {
     if (this.quitAsk && nav.ok) { this.link?.send({ t: "quit" }); this.leave(); return; }
     const me = this.c.input.inp[0];
     lock.sample(me.held, me.edge);
-    if (!lock.ready()) { if (++lock.stall > 60 * 12) this.fail("THE OTHER PLAYER STOPPED ANSWERING"); return; }
+    if (!lock.ready()) { if (++lock.stall > 60 * 30) this.fail("THE OTHER PLAYER STOPPED ANSWERING"); return; }
     lock.stall = 0; const f = lock.fr;
     lock.apply(DT); m.update(DT); lock.fr++;
     if (f % 60 === 0) { const v = m.checksum(); this.mineCk.set(f, v); this.link?.send({ t: "ck", f, v }); this.cmpCk(f); }

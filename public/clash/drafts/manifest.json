@@ -281,11 +281,11 @@
   },
   "kidgohan": {
    "n": "016",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "GOHAN",
    "form": "Kid",
    "status": "rejected",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -319,11 +319,11 @@
   },
   "gohanultimategohan": {
    "n": "018",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "GOHAN",
    "form": "Ultimate Gohan",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -339,11 +339,11 @@
   },
   "gohanbeast": {
    "n": "019",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "GOHAN",
    "form": "Beast",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -357,11 +357,11 @@
   },
   "piccolo": {
    "n": "020",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "PICCOLO",
    "form": "Base",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -376,11 +376,11 @@
   },
   "piccoloorangepiccolo": {
    "n": "021",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "PICCOLO",
    "form": "Orange Piccolo",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -395,11 +395,11 @@
   },
   "friezafirstform": {
    "n": "022",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "FRIEZA",
    "form": "First Form",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -413,11 +413,11 @@
   },
   "friezafinalform": {
    "n": "023",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "FRIEZA",
    "form": "Final Form",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -430,11 +430,11 @@
   },
   "friezagoldenfrieza": {
    "n": "024",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "FRIEZA",
    "form": "Golden Frieza",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -447,11 +447,11 @@
   },
   "friezablackfrieza": {
    "n": "025",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "FRIEZA",
    "form": "Black Frieza",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -464,11 +464,11 @@
   },
   "futuretrunks": {
    "n": "026",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "FUTURE TRUNKS",
    "form": "Base",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -482,11 +482,11 @@
   },
   "futuretrunkssupersaiyan": {
    "n": "027",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "FUTURE TRUNKS",
    "form": "Super Saiyan",
    "status": "rejected",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -500,11 +500,11 @@
   },
   "futuretrunksragesupersaiyan": {
    "n": "028",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "FUTURE TRUNKS",
    "form": "Rage Super Saiyan",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -519,11 +519,11 @@
   },
   "androidoneeight": {
    "n": "029",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "ANDROID 18",
    "form": "Base",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -537,11 +537,11 @@
   },
   "naruto": {
    "n": "030",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "NARUTO",
    "form": "Base",
    "status": "rejected",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -555,11 +555,11 @@
   },
   "narutosagemode": {
    "n": "031",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "NARUTO",
    "form": "Sage Mode",
    "status": "rejected",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -574,11 +574,11 @@
   },
   "narutokuramachakramode": {
    "n": "032",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "NARUTO",
    "form": "Kurama Chakra Mode",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -593,11 +593,11 @@
   },
   "narutobaryonmode": {
    "n": "033",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "NARUTO",
    "form": "Baryon Mode",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -612,11 +612,11 @@
   },
   "narutosixpathssagemode": {
    "n": "034",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "NARUTO",
    "form": "Six Paths Sage Mode",
    "status": "rejected",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -635,11 +635,11 @@
   },
   "sasuke": {
    "n": "035",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "SASUKE",
    "form": "Base",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -655,11 +655,11 @@
   },
   "sasukecursemark": {
    "n": "036",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "SASUKE",
    "form": "Curse Mark",
    "status": "rejected",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -673,11 +673,11 @@
   },
   "sasukemangekyosharingan": {
    "n": "037",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "SASUKE",
    "form": "Mangekyo Sharingan",
    "status": "rejected",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -692,11 +692,11 @@
   },
   "sasukesusanoo": {
    "n": "038",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "SASUKE",
    "form": "Susanoo",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -710,11 +710,11 @@
   },
   "sasukerinnegan": {
    "n": "039",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "SASUKE",
    "form": "Rinnegan",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -727,11 +727,11 @@
   },
   "kakashi": {
    "n": "040",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "KAKASHI",
    "form": "Base",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -744,11 +744,11 @@
   },
   "kakashimangekyosharingan": {
    "n": "041",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "KAKASHI",
    "form": "Mangekyo Sharingan",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -761,11 +761,11 @@
   },
   "kakashisusanoo": {
    "n": "042",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "KAKASHI",
    "form": "Susanoo",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -778,11 +778,11 @@
   },
   "itachi": {
    "n": "043",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "ITACHI",
    "form": "Base",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -796,11 +796,11 @@
   },
   "itachisusanoo": {
    "n": "044",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "ITACHI",
    "form": "Susanoo",
    "status": "approved",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024
@@ -813,11 +813,11 @@
   },
   "itachiedotensei": {
    "n": "045",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "ITACHI",
    "form": "Edo Tensei",
    "status": "rejected",
-   "ult": false,
+   "ult": true,
    "size": [
     1366,
     1151
@@ -850,11 +850,11 @@
   },
   "sakurastrengthofahundredseal": {
    "n": "047",
-   "ultStatus": "none",
+   "ultStatus": "preview",
    "character": "SAKURA",
    "form": "Strength of a Hundred Seal",
    "status": "rejected",
-   "ult": false,
+   "ult": true,
    "size": [
     1536,
     1024

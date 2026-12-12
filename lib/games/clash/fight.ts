@@ -25,7 +25,7 @@ const RANKS: [number, string, string][] = [[3, "NICE", "#c9ffd8"], [6, "GREAT", 
 const ULT_POSED = new Set(["subaru", "gokubase", "naruto", "luffy", "gojoblindfold"]);
 /** keyframe ultimates (assets.draftUlt): 16 keyframes, each held this long before it blends into the next */
 export const DRAFT_KEYS = 16, DRAFT_STEP = .21;
-export const ULT_BUILD = .55 / 3, ULT_SPEED = 1.3; // ultimates build at a third of the old rate
+export const ULT_BUILD = .55 / 1.6, ULT_SPEED = 1.3; // ultimates build about twice as fast as before (was a third of the old rate)
 /** Every fighter has twice the health they used to; damage is unchanged, so fights last about twice as long. */
 export const HP_MUL = 2;
 /** The AI-made anime knockout and ultimate MP4s are switched off: ultimates play live in pixels until real ones exist. */
