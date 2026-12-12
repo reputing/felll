@@ -4003,5 +4003,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 308,
+    "character": "KANEKI",
+    "description": "Centipede Kakuja (armoured centipede body, jagged plates, spine)",
+    "gimmick": "Segment Armour: each of 4 plates absorbs 1 hit then breaks and slowly regrows; with plates gone he is slow",
+    "ultimate": "Centipede Kakuja Rush: the armoured body coils around the whole stage like a snake, one bite, the screen is a spiral of black plates",
+    "source": "Centipede Kakuja (armoured centipede body, jagged plates, spine). GIMMICK Segment Armour: each of 4 plates absorbs 1 hit then breaks and slowly regrows; with plates gone he is slow. ULT Centipede Kakuja Rush: the armoured body coils around the whole stage like a snake, one bite, the screen is a spiral of black plates.",
+    "series": "Tokyo Ghoul",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 309,
+    "character": "KANEKI",
+    "description": "One-Eyed King (white hair, black-and-red armour, a crown)",
+    "gimmick": "Ghoul King: each hit steals 2 ki and adds it to him; his guard has no meter",
+    "ultimate": "One-Eyed Throne: a throne of bones grows up from the stage, he sits, bony hands lift the enemy toward him, a king's grin",
+    "source": "One-Eyed King (white hair, black-and-red armour, a crown). GIMMICK Ghoul King: each hit steals 2 ki and adds it to him; his guard has no meter. ULT One-Eyed Throne: a throne of bones grows up from the stage, he sits, bony hands lift the enemy toward him, a king's grin.",
+    "series": "Tokyo Ghoul",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 310,
+    "character": "SUNG JINWOO",
+    "description": "E-Rank (black hair, plain clothes, two daggers)",
+    "gimmick": "Level Up: each round won adds +10% to all stats for the rest of the match; a pop-up window shows the level",
+    "ultimate": "Arise Legion: a game-like blue system window, the word 'ARISE', shadow soldiers climb out of the floor in silhouette",
+    "source": "E-Rank (black hair, plain clothes, two daggers). GIMMICK Level Up: each round won adds +10% to all stats for the rest of the match; a pop-up window shows the level. ULT Arise Legion: a game-like blue system window, the word 'ARISE', shadow soldiers climb out of the floor in silhouette.",
+    "series": "Solo Leveling",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 311,
+    "character": "SUNG JINWOO",
+    "description": "Shadow Monarch (black armour, purple eyes and flames, cape)",
+    "gimmick": "Shadow Exchange: swaps places with one of his 3 shadow soldiers to dodge anything",
+    "ultimate": "Monarch's Shadow Army: an army of a thousand shadows with glowing eyes fills the screen, the enemy is swallowed by a black tide, 'ARISE' flashes in the corner",
+    "source": "Shadow Monarch (black armour, purple eyes and flames, cape). GIMMICK Shadow Exchange: swaps places with one of his 3 shadow soldiers to dodge anything. ULT Monarch's Shadow Army: an army of a thousand shadows with glowing eyes fills the screen, the enemy is swallowed by a black tide, 'ARISE' flashes in the corner.",
+    "series": "Solo Leveling",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 312,
+    "character": "FRIEREN",
+    "description": "Base (long white twin-tails, pointed ears, white mage coat, staff)",
+    "gimmick": "Mana Suppression: her ult bar is hidden from the enemy, and she can fake a low reading; standing still raises damage by 10% per second up to 50%",
+    "ultimate": "Zoltraak Purge: a thin magic circle appears, a clean white beam cuts a perfect line across the stage, the stage splits in a line and the lines of grass part",
+    "source": "Base (long white twin-tails, pointed ears, white mage coat, staff). GIMMICK Mana Suppression: her ult bar is hidden from the enemy, and she can fake a low reading; standing still raises damage by 10% per second up to 50%. ULT Zoltraak Purge: a thin magic circle appears, a clean white beam cuts a perfect line across the stage, the stage splits in a line and the lines of grass part.",
+    "series": "FRIEREN: BEYOND JOURNEY'S END",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 313,
+    "character": "FRIEREN",
+    "description": "Offensive Magic (staff glowing, lines of runes)",
+    "gimmick": "Spell Book: special cycles through 3 spells (a flower field that heals her, a flame arc, a mist that hides her)",
+    "ultimate": "Frieren's Zoltraak: a library of floating spell pages, she flips through them as each page casts, the enemy is hit by a rainbow of seven",
+    "source": "Offensive Magic (staff glowing, lines of runes). GIMMICK Spell Book: special cycles through 3 spells (a flower field that heals her, a flame arc, a mist that hides her). ULT Frieren's Zoltraak: a library of floating spell pages, she flips through them as each page casts, the enemy is hit by a rainbow of seven.",
+    "series": "FRIEREN: BEYOND JOURNEY'S END",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 314,
+    "character": "FERN",
+    "description": "Base (long purple hair, black dress, staff)",
+    "gimmick": "Rapid Cast: blasts have no windup and cost 1 less ki",
+    "ultimate": "Zoltraak Salvo: a machine-gun of small beams, each firing in rhythm like drumming, the enemy is in a lattice of lines",
+    "source": "Base (long purple hair, black dress, staff). GIMMICK Rapid Cast: blasts have no windup and cost 1 less ki. ULT Zoltraak Salvo: a machine-gun of small beams, each firing in rhythm like drumming, the enemy is in a lattice of lines.",
+    "series": "FRIEREN: BEYOND JOURNEY'S END",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 315,
+    "character": "FERN",
+    "description": "Zoltraak (casting stance, magic circle)",
+    "gimmick": "Calm Focus: cannot be flinched while casting; stands rooted",
+    "ultimate": "Fern's Zoltraak Array: a grid of 20 magic circles on the sky, each fires one beam, the beams cross in a net",
+    "source": "Zoltraak (casting stance, magic circle). GIMMICK Calm Focus: cannot be flinched while casting; stands rooted. ULT Fern's Zoltraak Array: a grid of 20 magic circles on the sky, each fires one beam, the beams cross in a net.",
+    "series": "FRIEREN: BEYOND JOURNEY'S END",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 316,
+    "character": "STARK",
+    "description": "Base (red hair, huge axe, brown armour, nervous face)",
+    "gimmick": "Coward's Resolve: starts with half damage and a shaking animation; each health bar he loses gives +15% damage and removes the shake",
+    "ultimate": "Lightning Axe Fault: he trembles, closes his eyes, an enormous axe swing makes the ground lightning-fork",
+    "source": "Base (red hair, huge axe, brown armour, nervous face). GIMMICK Coward's Resolve: starts with half damage and a shaking animation; each health bar he loses gives +15% damage and removes the shake. ULT Lightning Axe Fault: he trembles, closes his eyes, an enormous axe swing makes the ground lightning-fork.",
+    "series": "FRIEREN: BEYOND JOURNEY'S END",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 317,
+    "character": "STARK",
+    "description": "Resolve (steady stance, no shaking)",
+    "gimmick": "Stand Firm: cannot be knocked down, but is slow",
+    "ultimate": "Warrior's Resolve: a single step forward, the axe lifted with both hands, and the whole stage seems to wait for the strike",
+    "source": "Resolve (steady stance, no shaking). GIMMICK Stand Firm: cannot be knocked down, but is slow. ULT Warrior's Resolve: a single step forward, the axe lifted with both hands, and the whole stage seems to wait for the strike.",
+    "series": "FRIEREN: BEYOND JOURNEY'S END",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
