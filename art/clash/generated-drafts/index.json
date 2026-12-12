@@ -3951,5 +3951,57 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 304,
+    "character": "AINZ OOAL GOWN",
+    "description": "World Item Armor (gold-black armour, many ornaments)",
+    "gimmick": "World Item: gains a different relic each round (a shield, a staff, a ring)",
+    "ultimate": "Goal of All Life: a death god's scythe, an ominous choir",
+    "source": "World Item Armor (gold-black armour, many ornaments). GIMMICK World Item: gains a different relic each round (a shield, a staff, a ring). ULT Goal of All Life: a death god's scythe, an ominous choir.",
+    "series": "Overlord",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 305,
+    "character": "ALUCARD",
+    "description": "Base (black hair, red coat, red eyes, hat, huge pistol)",
+    "gimmick": "Regenerate: heals 3 HP a second when not hit",
+    "ultimate": "Crimson Hound Tide: his shadow becomes a thousand red hounds with eyes",
+    "source": "Base (black hair, red coat, red eyes, hat, huge pistol). GIMMICK Regenerate: heals 3 HP a second when not hit. ULT Crimson Hound Tide: his shadow becomes a thousand red hounds with eyes.",
+    "series": "Hellsing",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 306,
+    "character": "ALUCARD",
+    "description": "Level 0 Release (black tendrils, many eyes)",
+    "gimmick": "Release: lowers max HP to gain absorption",
+    "ultimate": "Level Zero Release: a sea of eyes and shadows, the screen reads 'RELEASED'",
+    "source": "Level 0 Release (black tendrils, many eyes). GIMMICK Release: lowers max HP to gain absorption. ULT Level Zero Release: a sea of eyes and shadows, the screen reads 'RELEASED'.",
+    "series": "Hellsing",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 307,
+    "character": "KANEKI",
+    "description": "Base (black hair, one red-black eye, white mask pieces)",
+    "gimmick": "Rinkaku Reach: red tentacle hits from behind his back: every punch also fires a delayed tentacle 0.3s later",
+    "ultimate": "Scarlet Rinkaku: a dark room, one eye glowing red, four red tentacles lash out in the shape of a spider, the final frame is a white mask half-covered in blood",
+    "source": "Base (black hair, one red-black eye, white mask pieces). GIMMICK Rinkaku Reach: red tentacle hits from behind his back: every punch also fires a delayed tentacle 0.3s later. ULT Scarlet Rinkaku: a dark room, one eye glowing red, four red tentacles lash out in the shape of a spider, the final frame is a white mask half-covered in blood.",
+    "series": "Tokyo Ghoul",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
