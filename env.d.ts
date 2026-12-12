@@ -135,4 +135,5 @@ interface CloudflareEnv {
   EXA_API_KEY?: string;
   /** The global chat room Durable Object (live WebSocket fan-out) */
   CHAT: DurableObjectNamespace;
+  CLASH_ROOM: DurableObjectNamespace;
 }

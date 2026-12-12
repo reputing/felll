@@ -35,10 +35,11 @@
   "triggers": { "crons": ["*/20 * * * *"] },
   // The global chat room (live WebSocket fan-out). See chat-room.ts + worker.ts.
   "durable_objects": {
-    "bindings": [{ "name": "CHAT", "class_name": "ChatRoom" }]
+    "bindings": [{ "name": "CHAT", "class_name": "ChatRoom" }, { "name": "CLASH_ROOM", "class_name": "ClashRoom" }]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["ChatRoom"] }
+    { "tag": "v1", "new_sqlite_classes": ["ChatRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["ClashRoom"] }
   ],
   // Public values only. Secrets and API keys (KURO_SERVICE_KEY,
   // STREAM_SIGNING_KEY_*, TMDB_API_KEY, STREAM8_API_URL) are set with

@@ -9,7 +9,7 @@ import type { Input } from "./input";
 import type { Audio8 } from "./audio";
 
 export type Screen = "title" | "menu" | "how" | "settings" | "rebind" | "setup" | "select" | "stage" | "result";
-export interface Ctx { /** the next match is a practice room */ setTraining?(on: boolean): void; /** the next three-fighter match is two humans against a boss */ setCoop?(on: boolean): void; /** download the last match as a video */ saveReplay?(): boolean; input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]): void; fullscreen(): void }
+export interface Ctx { /** the next match is a practice room */ setTraining?(on: boolean): void; /** the next three-fighter match is two humans against a boss */ setCoop?(on: boolean): void; /** download the last match as a video */ saveReplay?(): boolean; /** open the online lobby */ online?(): void; input: Input; audio: Audio8; settings: Settings; save(): void; start(chars: Char[], cpu: boolean[], stage: number, teams?: Char[][]): void; fullscreen(): void }
 export interface MatchResult { winner: number; chars: Char[]; cpu: boolean[]; stage: number; rounds: number[]; teams?: Char[][]; star?: Char }
 
 const PINK = "#ff6fae", MINT = "#7fe8c8", GOLD = "#ffd86b", SKY = "#6fd6ff", INK = "#120a22", PLUM = "#2a1b4a", LILAC = "#c9b8ff";
@@ -149,7 +149,7 @@ export class Screens {
     switch (this.scr) {
       case "title": if (nav.any || nav.ok) { this.sfx("fight"); this.go("menu"); } break;
       case "menu": {
-        const items = 11;
+        const items = 12;
         if (nav.up) { this.menuSel = (this.menuSel + items - 1) % items; this.sfx("select"); }
         if (nav.down) { this.menuSel = (this.menuSel + 1) % items; this.sfx("select"); }
         if (nav.back) { this.sfx("back"); this.go("title"); }
@@ -164,7 +164,8 @@ export class Screens {
           else if (this.menuSel === 6) this.startSelect(true);
           else if (this.menuSel === 7) { this.survMode = true; this.surv = null; this.startSelect(true); }
           else if (this.menuSel === 8) { this.coop = true; this.startSelect(false, false, true); }
-          else if (this.menuSel === 9) { this.setSel = 0; this.go("settings"); }
+          else if (this.menuSel === 9) { this.c.online?.(); }
+          else if (this.menuSel === 10) { this.setSel = 0; this.go("settings"); }
           else { this.howPage = 0; this.go("how"); }
         }
         break;
@@ -456,7 +457,7 @@ export class Screens {
       }
       case "menu": {
         this.backdrop(g, .5); this.logo(g, 10, false);
-        this.menuList(g, ["VERSUS  2P", "VS CPU  1P", "TEAM BATTLE  2P", "TEAM VS CPU  1P", "1V1V1  3P", "1V1V1 VS 2 CPU", "TRAINING  1P", "SURVIVAL  1P", "CO-OP BOSS  2P", "SETTINGS", "HOW TO PLAY"], this.menuSel, 36, 12);
+        this.menuList(g, ["VERSUS  2P", "VS CPU  1P", "TEAM BATTLE  2P", "TEAM VS CPU  1P", "1V1V1  3P", "1V1V1 VS 2 CPU", "TRAINING  1P", "SURVIVAL  1P", "CO-OP BOSS  2P", "ONLINE  2P", "SETTINGS", "HOW TO PLAY"], this.menuSel, 30, 11);
         textC(g, "$ MADE BY JAH $", 160, 168, GOLD, 1, INK);
         break;
       }

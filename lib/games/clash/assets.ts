@@ -37,8 +37,8 @@ export const draftMode: "off" | "approved" | "all" = (() => {
 export function loadDrafts() {
   if (draftMode === "off" || typeof fetch === "undefined") return;
   fetch("/clash/drafts/manifest.json").then((r) => (r.ok ? r.json() : null)).then((d: { drafts: Record<string, DraftInfo> } | null) => {
-    if (d?.drafts) drafts = new Map(Object.entries(d.drafts));
-  }).catch(() => { /* no drafts: the original art plays */ });
+    if (d?.drafts) drafts = new Map(Object.entries(d.drafts)); else draftsFailed = true;
+  }).catch(() => { draftsFailed = true; /* no drafts: the original art plays */ });
 }
 const draftOk = (st: DraftStatus | "none" | undefined) => st === "approved" || (draftMode === "all" && st !== undefined && st !== "none");
 /** Whether this fighter plays a draft sheet right now. False while the manifest is still loading, and again if the draft image failed. */
@@ -205,4 +205,18 @@ export function cellFor(state: string, t: number, p: number, vy: number, grounde
     case "win": return Math.floor(t * 4) % 2 ? CELL.winB : CELL.winA;
     default: return CELL.idle + (Math.floor(t * 5) % 4);
   }
+}
+
+/** True once the draft manifest has answered (or drafts are off), so every client agrees on which sheets a fighter plays. */
+export const draftsSettled = () => draftMode === "off" || drafts !== null || draftsFailed;
+let draftsFailed = false;
+/** Online play needs both screens to see the same art state (a sheet that is loaded or has failed, never half way), because what a fighter can do depends on its cells. */
+export function settled(slug: string | undefined): boolean {
+  if (!slug) return true;
+  preload(slug);
+  const d = drafts?.get(slug);
+  const paths = [`f/${slug}/sheet.png`, `f/${slug}/atk.png`];
+  if (d && draftOk(d.status)) paths.push(`drafts/${slug}/sheet.png`);
+  if (d?.ult && draftOk(d.ultStatus)) paths.push(`drafts/${slug}/ult.png`);
+  return paths.every((p) => { const e = imgs.get(p); return e === null || (e !== undefined && e.complete); });
 }

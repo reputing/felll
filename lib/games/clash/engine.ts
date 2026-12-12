@@ -10,6 +10,7 @@ import { textC, text, textW } from "./font";
 import { loadPack, type Char } from "./roster";
 import { loadIcons, loadDrafts, img, lateLoads } from "./assets";
 import { Perf } from "./perf";
+import { Online } from "./online";
 
 const DT = 1 / 60;
 export interface ClashHandle { destroy(): void; /** the live game object, for tests */ inspect(): unknown }
@@ -29,7 +30,7 @@ class Clash {
     this.audio.setVolumes(this.settings.master, this.settings.music, this.settings.sfx);
     // the roster (and every fighter's art) comes from /clash/roster.json; the screens are built once it is in
     loadIcons(); loadDrafts(); img("fx.png"); img("portraits.png");
-    void loadPack().then(() => { if (!this.dead) this.screens = new Screens({ setTraining: (on: boolean) => { this.training = on; }, setCoop: (on: boolean) => { this.coop = on; }, saveReplay: () => this.saveReplay(), input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s, t) => this.startMatch(c, cpu, s, t), fullscreen: onFullscreen }); });
+    void loadPack().then(() => { if (!this.dead) this.screens = new Screens({ setTraining: (on: boolean) => { this.training = on; }, setCoop: (on: boolean) => { this.coop = on; }, saveReplay: () => this.saveReplay(), online: () => this.openOnline(), input: this.input, audio: this.audio, settings: this.settings, save: () => saveSettings(this.settings), start: (c, cpu, s, t) => this.startMatch(c, cpu, s, t), fullscreen: onFullscreen }); const j = /[?&]join=([A-Za-z0-9]{4,8})/.exec(location.search)?.[1]; if (j && !this.dead) { this.screens?.go("menu"); this.openOnline(j); } });
     window.addEventListener("keydown", this.kd); window.addEventListener("keyup", this.ku); window.addEventListener("blur", this.blur);
     document.addEventListener("visibilitychange", this.vis); canvas.addEventListener("pointerdown", this.pd);
     this.prev = performance.now(); this.raf = requestAnimationFrame(this.frame);
@@ -120,10 +121,16 @@ class Clash {
     if (!v.ended && performance.now() - this.filmAt < (c.dur + 4) * 1000) c.t = Math.min(c.t, v.currentTime / ULT_SPEED);
   }
 
+  online: Online | null = null;
+  private openOnline(join?: string) {
+    this.online = new Online({ input: this.input, audio: this.audio, settings: this.settings, exit: () => { this.online = null; this.input.flush(); this.screens?.go("menu"); } }, join);
+    this.input.flush();
+  }
   private tick() {
     this.input.tick(DT);
     const nav = this.input.nav;
-    if (this.match) {
+    if (this.online) this.online.update();
+    else if (this.match) {
       if (nav.pause && this.match.phase !== "done") { this.paused = !this.paused; this.pauseSel = 0; this.audio.sfx(this.paused ? "back" : "select"); this.input.flush(); }
       else if (this.paused) this.tickPause();
       else this.match.update(DT);
@@ -155,7 +162,8 @@ class Clash {
     // The game steps at a fixed 60 Hz and draws no in-between frames, so on a 120/144 Hz screen every refresh that ran no step would repaint the exact same picture. Skip those (the loading text is the only thing that animates by wall clock).
     if (n === 0 && (this.match || this.screens)) return;
     const d0 = this.perf.on ? performance.now() : 0; this.perf.late = lateLoads.n; this.perf.latePaths = lateLoads.paths;
-    if (this.match) {
+    if (this.online) this.online.draw(g);
+    else if (this.match) {
       this.match.draw(g); if (this.paused) this.drawPause(g);
     } else if (this.screens) this.screens.draw(g);
     else { g.fillStyle = "#120a22"; g.fillRect(0, 0, SW, SH); textC(g, "LOADING FIGHTERS" + ".".repeat(Math.floor(now / 300) % 4), 160, 86, "#ffc2dd", 1, "#120a22"); }

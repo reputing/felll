@@ -3,6 +3,7 @@
 // then it is live for a few seconds. They hit both fighters by the same rule, nothing does more than 14 damage, and a jump or a
 // step away avoids all of them. The match asks the director for the few numbers that change fighting (speed, friction, conveyor) and
 // lets it draw its warnings and art in front of and behind the fighters.
+import { rand } from "./rng";
 import { img } from "./assets";
 
 export interface StageEv {
@@ -33,7 +34,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 export class StageDirector {
   private evs: Rt[]; private clock = 0; bigHit = false; private cool = 0;
-  constructor(private def: StageDef, private rnd: () => number = Math.random) {
+  constructor(private def: StageDef, private rnd: () => number = rand) {
     this.evs = (def.events ?? []).filter((e) => e.every || e.trigger).map((d) => ({ d, st: "wait", t: 0, next: (d.every ?? 14) * (.5 + this.rnd() * .4) + 3, x: 0, fired: false, hit: new Set() }));
     // start fetching every strip now so the first event is not a pop-in
     for (const a of def.anim ?? []) img(`stages/${def.id}/${a.file}`);

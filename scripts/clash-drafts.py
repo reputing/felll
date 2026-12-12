@@ -26,8 +26,13 @@ review = json.load(open(review_path)) if os.path.exists(review_path) else {"appr
 # known-issues.txt: lines that start with a draft number. Everything it names that says "redraw", "needs", "omits" etc is a hard reject
 issues = {}
 for ln in open(os.path.join(src, "known-issues.txt")):
-    m = re.match(r"^(\d{3}) (.*)", ln.strip())
-    if m: issues[m.group(1)] = m.group(2)
+    # a line can name several drafts before its colon or sentence: "238 Yuno and 239-240 Rei Ayanami: ...", "193 Joseph: ..."
+    head = ln.split(":")[0] if ":" in ln else ln
+    if not re.match(r"^\d{3}\b", ln.strip()): continue
+    nums = set()
+    for a, b in re.findall(r"\b(\d{3})(?:-(\d{3}))?\b", head):
+        nums.update(range(int(a), int(b or a) + 1))
+    for n in nums: issues["%03d" % n] = ln.strip()[4:] if ln.strip()[:3].isdigit() else ln.strip()
 
 def key_background(a):
     """A baked light background at partial alpha (white or grey with a soft shadow) is flooded from the cell border through light,

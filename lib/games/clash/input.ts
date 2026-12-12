@@ -18,13 +18,15 @@ export class Input {
   capture: ((code: string) => boolean) | null = null;
   /** In a one-player match the first player may use either set of keys. */
   soloMode = false;
+  /** Letters, digits and Backspace (\b), Enter (\n) and Escape (\e) pressed since the last tick, for typing a match code. */
+  typed: string[] = [];
   private padPrev: boolean[] = [false, false, false];
   constructor(private settings: () => Settings) {}
 
   keydown(e: KeyboardEvent): boolean {
     if (e.ctrlKey || e.metaKey || e.altKey) return false;
     if (this.capture) { if (e.repeat || this.capture(e.code)) return true; }
-    if (!e.repeat) this.down.add(e.code);
+    if (!e.repeat) { this.down.add(e.code); const k = /^Key([A-Z])$|^Digit(\d)$/.exec(e.code); if (k) this.typed.push(k[1] ?? k[2]); else if (e.code === "Backspace") this.typed.push("\b"); else if (e.code === "Enter" || e.code === "NumpadEnter") this.typed.push("\n"); else if (e.code === "Escape") this.typed.push("\e"); }
     this.keys.add(e.code);
     return true; // the page should not scroll or navigate on game keys
   }
@@ -74,7 +76,7 @@ export class Input {
     n.any = d.size > 0 || ACTIONS.some((x) => a.some((p) => p.edge[x]));
   }
   /** Call once after the tick has run, so edges last exactly one tick. */
-  endTick() { this.down.clear(); }
+  endTick() { this.down.clear(); this.typed.length = 0; }
   /** Forget everything pressed so far (used when a screen changes so one key press does not fall through two screens). */
   flush() { this.down.clear(); for (const p of this.inp) for (const a of ACTIONS) { p.edge[a] = false; p.buf[a] = 0; } const n = this.nav; n.up = n.down = n.left = n.right = n.ok = n.back = n.pause = n.any = false; }
 }
