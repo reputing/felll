@@ -3171,5 +3171,135 @@
       "battle.png",
       "attack.gif"
     ]
+  },
+  {
+    "index": 244,
+    "character": "SHINJI",
+    "description": "Unit 01 Berserk (purple mech, glowing eyes, jaw open)",
+    "gimmick": "Berserk: below 30% HP, loses control: attacks auto-fire in a combo but he cannot be guarded",
+    "ultimate": "Unit One Breakout: the mech tears off its restraints, the screen shows blood-red noise and a roar, then a cut to a silent white",
+    "source": "Unit 01 Berserk (purple mech, glowing eyes, jaw open). GIMMICK Berserk: below 30% HP, loses control: attacks auto-fire in a combo but he cannot be guarded. ULT Unit One Breakout: the mech tears off its restraints, the screen shows blood-red noise and a roar, then a cut to a silent white.",
+    "series": "NEON GENESIS EVANGELION",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 245,
+    "character": "SPIKE SPIEGEL",
+    "description": "Base (green suit, blue shirt, messy hair, pistol)",
+    "gimmick": "Jeet Kune Do: a perfect parry reverses into a free combo, and his punches are all quick jabs",
+    "ultimate": "Last Hallway: slow-motion shot in a hallway, his silhouette in the doorway, a gunshot, he falls back in a fade, the colour palette stays jazz-blue",
+    "source": "Base (green suit, blue shirt, messy hair, pistol). GIMMICK Jeet Kune Do: a perfect parry reverses into a free combo, and his punches are all quick jabs. ULT Last Hallway: slow-motion shot in a hallway, his silhouette in the doorway, a gunshot, he falls back in a fade, the colour palette stays jazz-blue.",
+    "series": "COWBOY BEBOP",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 246,
+    "character": "FAYE VALENTINE",
+    "description": "Base (short dark hair, yellow vest, pistol)",
+    "gimmick": "Gambler's Luck: each attack has a 25% chance of a crit and a 10% chance of a miss",
+    "ultimate": "Red Tail Crossfire: cards and bullets scattered in a spin, a poker hand appears over the enemy and it is a royal flush",
+    "source": "Base (short dark hair, yellow vest, pistol). GIMMICK Gambler's Luck: each attack has a 25% chance of a crit and a 10% chance of a miss. ULT Red Tail Crossfire: cards and bullets scattered in a spin, a poker hand appears over the enemy and it is a royal flush.",
+    "series": "COWBOY BEBOP",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 247,
+    "character": "LIGHT YAGAMI",
+    "description": "Student (brown hair, school uniform)",
+    "gimmick": "Plan Gauge: standing in neutral fills a plan gauge; when full, the next enemy attack is predicted and countered",
+    "ultimate": "Kira's Judgment: a notebook flips to a page, the enemy's name is written, a heart-attack clutch with sound off",
+    "source": "Student (brown hair, school uniform). GIMMICK Plan Gauge: standing in neutral fills a plan gauge; when full, the next enemy attack is predicted and countered. ULT Kira's Judgment: a notebook flips to a page, the enemy's name is written, a heart-attack clutch with sound off.",
+    "series": "DEATH NOTE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 248,
+    "character": "LIGHT YAGAMI",
+    "description": "Kira (black coat, red-eyed grin)",
+    "gimmick": "Death Note Page: special writes the enemy's name; if he then avoids being hit for 8s, they lose a full health bar (a countdown shows over them)",
+    "ultimate": "Names in the Dark: a pitch-black screen, only a pen scratching, names scroll up in white like end credits, one name turns red, and the enemy's health bar drops in the silence",
+    "source": "Kira (black coat, red-eyed grin). GIMMICK Death Note Page: special writes the enemy's name; if he then avoids being hit for 8s, they lose a full health bar (a countdown shows over them). ULT Names in the Dark: a pitch-black screen, only a pen scratching, names scroll up in white like end credits, one name turns red, and the enemy's health bar drops in the silence.",
+    "series": "DEATH NOTE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 249,
+    "character": "L",
+    "description": "Base (messy black hair, white shirt, crouching)",
+    "gimmick": "Detective Deduction: studying the enemy for 3s reveals their ult bar and slows the gain",
+    "ultimate": "Detective Trap: a string of evidence photos and red lines, a final photo of the enemy, a sugar cube",
+    "source": "Base (messy black hair, white shirt, crouching). GIMMICK Detective Deduction: studying the enemy for 3s reveals their ult bar and slows the gain. ULT Detective Trap: a string of evidence photos and red lines, a final photo of the enemy, a sugar cube.",
+    "series": "DEATH NOTE",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 250,
+    "character": "MOB",
+    "description": "Base (bowl cut, school uniform, blank)",
+    "gimmick": "Emotion Meter: a hidden % rises when he is hit; at 100% the form changes",
+    "ultimate": "Psychic Pressure: a psychic blob of pink-blue light, the enemy squashed against the wall, pastel style",
+    "source": "Base (bowl cut, school uniform, blank). GIMMICK Emotion Meter: a hidden % rises when he is hit; at 100% the form changes. ULT Psychic Pressure: a psychic blob of pink-blue light, the enemy squashed against the wall, pastel style.",
+    "series": "MOB PSYCHO 100",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 251,
+    "character": "MOB",
+    "description": "100% Rage (white-blue aura, glowing)",
+    "gimmick": "Rage Unleashed: a 100% counter that fills as he is hit; at full, all attacks have super armour for 6s and the screen edge pulses pink",
+    "ultimate": "One Hundred Pressure: the frame warps like a TV losing signal, the aura expands from a tiny dot to a sphere of pink-blue light with his silhouette in it, and the picture goes back to normal with the enemy gone",
+    "source": "100% Rage (white-blue aura, glowing). GIMMICK Rage Unleashed: a 100% counter that fills as he is hit; at full, all attacks have super armour for 6s and the screen edge pulses pink. ULT One Hundred Pressure: the frame warps like a TV losing signal, the aura expands from a tiny dot to a sphere of pink-blue light with his silhouette in it, and the picture goes back to normal with the enemy gone.",
+    "series": "MOB PSYCHO 100",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 252,
+    "character": "MOB",
+    "description": "??? Awakened (black hair, red-eyed dark aura)",
+    "gimmick": "Hidden Power: each hit rolls a random effect (stun, push, freeze, ki drain) and the chance of a miss is 0",
+    "ultimate": "Psychic Blackout: the stage lights switch off one by one until only his eyes glow, a black wave from his body erases the stage in a circle, drawn as a bold black ring",
+    "source": "??? Awakened (black hair, red-eyed dark aura). GIMMICK Hidden Power: each hit rolls a random effect (stun, push, freeze, ki drain) and the chance of a miss is 0. ULT Psychic Blackout: the stage lights switch off one by one until only his eyes glow, a black wave from his body erases the stage in a circle, drawn as a bold black ring.",
+    "series": "MOB PSYCHO 100",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
+  },
+  {
+    "index": 253,
+    "character": "REIGEN",
+    "description": "Base (black suit, red tie, slick hair)",
+    "gimmick": "Bluff: special fakes a move; if the enemy blocks, they are stunned",
+    "ultimate": "Special Technique: a salt shaker toss, the enemy flinches at nothing and is hit by a dramatic effect, his ad banner flashes",
+    "source": "Base (black suit, red tie, slick hair). GIMMICK Bluff: special fakes a move; if the enemy blocks, they are stunned. ULT Special Technique: a salt shaker toss, the enemy flinches at nothing and is hit by a dramatic effect, his ad banner flashes.",
+    "series": "MOB PSYCHO 100",
+    "files": [
+      "battle.png",
+      "attack.gif"
+    ]
   }
 ]
