@@ -83,7 +83,7 @@ const LORE: Record<string, string> = {
   Shigaraki: "decay",  // Decay: everything he touches loses its guard
 };
 /** A character's own E move (the form key when the form gauge is not full): a name, what it does (fight.ts kitE), its number, reach and cooldown. */
-export interface Kit { name: string; eff: "heal" | "shield" | "blast" | "stun" | "pull" | "ki" | "guard"; n: number; r: number; cd: number }
+export interface Kit { name: string; eff: "heal" | "shield" | "blast" | "stun" | "pull" | "ki" | "guard" | "warp" | "drain" | "buff"; n: number; r: number; cd: number }
 const KITS: Record<string, Kit> = {
   Luffy: { name: "GOMU PISTOL", eff: "pull", n: 0, r: 70, cd: 9 },
   Zoro: { name: "ONIGIRI", eff: "blast", n: 9, r: 44, cd: 8 },
@@ -239,8 +239,30 @@ const KITS: Record<string, Kit> = {
   "Shigaraki": { name: "DECAY TOUCH", eff: "stun", n: 1.0, r: 44, cd: 9 },
   "Erza": { name: "ADAMANTINE", eff: "guard", n: 3, r: 0, cd: 11 },
   "Light Yagami": { name: "DEATH NOTE", eff: "stun", n: 1.0, r: 60, cd: 14 },
+  "Kafka Hibino": { name: "KAIJU ARMOUR", eff: "guard", n: 3, r: 0, cd: 10 },
+  "Yoruichi Shihouin": { name: "SHUNPO", eff: "warp", n: 0, r: 0, cd: 9 },
+  "Mugen": { name: "BREAKDANCE", eff: "blast", n: 10, r: 50, cd: 9 },
+  "Vash the Stampede": { name: "COIN TOSS", eff: "shield", n: 1.2, r: 0, cd: 10 },
+  "Nanami Kento": { name: "RATIO", eff: "blast", n: 12, r: 44, cd: 9 },
+  "Ryuko Matoi": { name: "SENKETSU BLOODLUST", eff: "drain", n: 0, r: 0, cd: 12 },
+  "Anya Forger": { name: "MIND READ", eff: "shield", n: 1.0, r: 0, cd: 9 },
+  "Kamina": { name: "DRILL SPIRIT", eff: "buff", n: 0, r: 0, cd: 10 },
+  "Guts": { name: "DRAGON SLAYER", eff: "blast", n: 12, r: 44, cd: 10 },
+  "Shinichi Izumi": { name: "BLADE ARM", eff: "blast", n: 9, r: 70, cd: 8 },
+  "Tohru": { name: "DRAGON BREATH", eff: "stun", n: 1.0, r: 60, cd: 10 },
+  "Tsunade": { name: "HEALING PALM", eff: "heal", n: 0.2, r: 0, cd: 13 },
+  "Senku Ishigami": { name: "FLASH BOMB", eff: "stun", n: 0.9, r: 80, cd: 10 },
+  "Mahito": { name: "SOUL DISTORTION", eff: "pull", n: 0, r: 100, cd: 9 },
+  "Shiro": { name: "GAMBLE", eff: "ki", n: 40, r: 0, cd: 10 },
+  "Wolfwood": { name: "CROSS CANNON", eff: "blast", n: 9, r: 70, cd: 10 },
+  "Hijikata Toshizo": { name: "SMOKE SCREEN", eff: "stun", n: 1.0, r: 40, cd: 9 },
+  "Ryuk": { name: "APPLE GIFT", eff: "ki", n: 35, r: 0, cd: 9 },
+  "Raphtalia": { name: "TANUKI DASH", eff: "pull", n: 0, r: 110, cd: 8 },
+  "Mikoto Misaka": { name: "RAILGUN", eff: "blast", n: 13, r: 90, cd: 13 },
 };
-export interface Traits { gim: string | null; /** the character's own E move (kitE), or null */ kit: Kit | null; /** a lore mechanic of the character's own */ lore: string | null; /** a passive of the fighter's own (fight.ts pasTick / strikeIn) */ pas: string | null; quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
+/** Characters whose ultimate is a fast punch flurry (no keyframe sheet needed). */
+const FLURRY = new Set(["kafka-hibino","yoruichi-shihouin","mugen","vash-the-stampede","nanami-kento","ryuko-matoi","anya-forger","kamina","guts","shinichi-izumi","tohru","tsunade","senku","mahito","shiro","wolfwood","hijikata-toshizo","ryuk","raphtalia","mikoto-misaka"]);
+export interface Traits { gim: string | null; /** the fast punch ultimate (fight.ts drawFlurry) */ flurry: boolean; /** the character's own E move (kitE), or null */ kit: Kit | null; /** a lore mechanic of the character's own */ lore: string | null; /** a passive of the fighter's own (fight.ts pasTick / strikeIn) */ pas: string | null; quick: number; dmg: number; hpMul: number; bars: number; deathForm: Char | null; revive: [number, number, string] | null; gun: Gun | null; snipe: Snipe | null }
 
 export function traits(ch: Char): Traits {
   const q = QUICK[ch.slug ?? ""] ?? 1, w = WEAK[ch.name] ?? [1, 1];
@@ -250,7 +272,7 @@ export function traits(ch: Char): Traits {
   // more bars for tougher fighters: 4 to 6. Speedsters are glass, so 4.
   const bars = q > 1 ? 4 : ch.hp >= 107 ? 6 : ch.hp >= 100 ? 5 : 4;
   const lore = LORE[ch.name] ?? null;
-  return { gim: GIM[ch.name] ?? null, kit: GIM[ch.name] ? null : (KITS[ch.name] ?? null), lore, pas: GIM[ch.name] || lore ? null : (PAS[ch.name] ?? ARCH_PAS[ch.arch] ?? null), quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null, snipe: SNIPES[ch.name] ?? null };
+  return { flurry: FLURRY.has(ch.slug ?? ""), gim: GIM[ch.name] ?? null, kit: GIM[ch.name] ? null : (KITS[ch.name] ?? null), lore, pas: GIM[ch.name] || lore ? null : (PAS[ch.name] ?? ARCH_PAS[ch.arch] ?? null), quick: q, dmg: w[0] / Math.sqrt(q) * (q > 1 ? .85 : 1), hpMul: w[1], bars, deathForm: ahead, revive: REVIVE[ch.name] ?? null, gun: GUNS[ch.name] ?? null, snipe: SNIPES[ch.name] ?? null };
 }
 
 /** Layer colours from the last bar up: red last, then orange, yellow, green, blue, violet. */

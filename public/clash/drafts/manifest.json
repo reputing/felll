@@ -6536,6 +6536,419 @@
     "16 cells touch their cell edge"
    ],
    "review": ""
+  },
+  "kafka-hibino": {
+   "n": "360",
+   "ultStatus": "none",
+   "character": "KAFKA HIBINO",
+   "form": "Kafka, kaiju armour form",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "15 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "32 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "yoruichi-shihouin": {
+   "n": "361",
+   "ultStatus": "none",
+   "character": "YORUICHI SHIHOUIN",
+   "form": "Yoruichi, Shunpo",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "29 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "idle cells 0-3 do not match each other (overlap 0.54); cell order suspect",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "mugen": {
+   "n": "362",
+   "ultStatus": "none",
+   "character": "MUGEN",
+   "form": "Mugen, Breakdance Counter",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1365,
+    1152
+   ],
+   "notes": [
+    "14 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [16, 17, 18, 19, 20, 23, 24, 25]",
+    "idle cells 0-3 do not match each other (overlap 0.47); cell order suspect",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1365x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "34 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "vash-the-stampede": {
+   "n": "363",
+   "ultStatus": "none",
+   "character": "VASH THE STAMPEDE",
+   "form": "Vash, Coin Toss",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1151
+   ],
+   "notes": [
+    "8 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [32, 33, 34, 35, 36, 37, 38, 39]",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1151, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "21 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "nanami-kento": {
+   "n": "364",
+   "ultStatus": "none",
+   "character": "NANAMI KENTO",
+   "form": "Nanami, Ratio",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1365,
+    1152
+   ],
+   "notes": [
+    "37 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 16]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1365x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "47 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "ryuko-matoi": {
+   "n": "365",
+   "ultStatus": "none",
+   "character": "RYUKO MATOI",
+   "form": "Ryuko, Senketsu Bloodlust",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "29 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "idle cells 0-3 do not match each other (overlap 0.37); cell order suspect",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "anya-forger": {
+   "n": "366",
+   "ultStatus": "none",
+   "character": "ANYA FORGER",
+   "form": "Anya, Mind Read",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "37 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 12, 13, 14, 15, 16]",
+    "idle cells 0-3 do not match each other (overlap 0.60); cell order suspect",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "47 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "kamina": {
+   "n": "367",
+   "ultStatus": "none",
+   "character": "KAMINA",
+   "form": "Kamina, Drill Spirit",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "30 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 15, 16, 17]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "47 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "guts": {
+   "n": "368",
+   "ultStatus": "none",
+   "character": "GUTS",
+   "form": "Guts, Dragon Slayer",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "9 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [18, 32, 33, 34, 35, 36, 37, 38]",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "22 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "shinichi-izumi": {
+   "n": "369",
+   "ultStatus": "none",
+   "character": "SHINICHI IZUMI",
+   "form": "Shinichi, Blade Arm",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "24 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 12, 13, 14, 15, 16]",
+    "idle cells 0-3 do not match each other (overlap 0.38); cell order suspect",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "47 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "tohru": {
+   "n": "370",
+   "ultStatus": "none",
+   "character": "TOHRU",
+   "form": "Tohru, Dragon Breath",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1365,
+    1152
+   ],
+   "notes": [
+    "30 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1365x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "tsunade": {
+   "n": "371",
+   "ultStatus": "none",
+   "character": "TSUNADE",
+   "form": "Tsunade, Healing Palm",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "36 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "senku": {
+   "n": "372",
+   "ultStatus": "none",
+   "character": "SENKU ISHIGAMI",
+   "form": "Senku, Flash Bomb",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "37 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "idle cells 0-3 do not match each other (overlap 0.56); cell order suspect",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "mahito": {
+   "n": "373",
+   "ultStatus": "none",
+   "character": "MAHITO",
+   "form": "Mahito, Soul Distortion",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "36 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "idle cells 0-3 do not match each other (overlap 0.55); cell order suspect",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "shiro": {
+   "n": "374",
+   "ultStatus": "none",
+   "character": "SHIRO",
+   "form": "Shiro, Gamble",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1365,
+    1152
+   ],
+   "notes": [
+    "27 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [16, 17, 18, 22, 23, 24, 25, 26]",
+    "idle cells 0-3 do not match each other (overlap 0.48); cell order suspect",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1365x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "41 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "wolfwood": {
+   "n": "375",
+   "ultStatus": "none",
+   "character": "WOLFWOOD",
+   "form": "Wolfwood, Cross Cannon",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "37 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "47 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "hijikata-toshizo": {
+   "n": "376",
+   "ultStatus": "none",
+   "character": "HIJIKATA TOSHIZO",
+   "form": "Hijikata, Smoke Screen",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "31 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "idle cells 0-3 do not match each other (overlap 0.54); cell order suspect",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "weapon user: known-issues.txt says the generator repeatedly draws a weapon twice (drawn and still sheathed); weapon count not checked in every cell yet",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "ryuk": {
+   "n": "377",
+   "ultStatus": "none",
+   "character": "RYUK",
+   "form": "Ryuk, Apple Gift",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "35 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "idle cells 0-3 do not match each other (overlap 0.59); cell order suspect",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "46 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "raphtalia": {
+   "n": "378",
+   "ultStatus": "none",
+   "character": "RAPHTALIA",
+   "form": "Raphtalia, Tanuki Dash",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1366,
+    1152
+   ],
+   "notes": [
+    "35 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1366x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
+  },
+  "mikoto-misaka": {
+   "n": "379",
+   "ultStatus": "none",
+   "character": "MIKOTO MISAKA",
+   "form": "Mikoto, Railgun",
+   "status": "rejected",
+   "ult": false,
+   "size": [
+    1365,
+    1152
+   ],
+   "notes": [
+    "23 cells carry a stray fragment of the neighbouring row on their top or bottom edge (grid misaligned): [8, 9, 10, 11, 12, 13, 14, 15]",
+    "idle cells 0-3 do not match each other (overlap 0.45); cell order suspect",
+    "cell 42 (KO lying) is not lying down; cell order suspect",
+    "source is 1365x1152, not 1536x1296; converted by 8x6 cell grid with aspect kept",
+    "baked background in 48 cells, keyed out",
+    "48 cells touch their cell edge"
+   ],
+   "review": ""
   }
  }
 }

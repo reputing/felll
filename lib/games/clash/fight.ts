@@ -82,7 +82,7 @@ class Fighter {
   /** gimmick state (gimTick / gimE / gimFire): a deleted move, scrambled inputs, held bullets, a save point, anxiety, the box, invisibility,
    *  harmless hits left, the first-attacker mark, the pod timer, E locked, the mech */
   lockName: string | null = null; lockT = 0; lastMove = ""; scr: { t: number; map: string[] } | null = null; holdT = 0; saved: { x: number; hp: number } | null = null; rewound = false; eCd = 0;
-  pasCd = 0; pasT = 0; pasHp = 0; loreN = 0; loreT = 0; kitCd = 0; cloneUsed = false; blitzCd = 0; luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
+  pasCd = 0; pasT = 0; pasHp = 0; loreN = 0; loreT = 0; kitCd = 0; drainT = 0; buffNext = 0; cloneUsed = false; blitzCd = 0; luck = 0; ultN = 1; ultVar = 1; anx = 0; boxT = 0; invisT = 0; invisCd = 6; dud = 0; loveT = 0; podAcc = 0; noE = 0; mechT = 0;
   guardM = 0; techT = 0; exT = 0; linkT = 0; rcT = 0; guardAt = -9; lastEnd = -9; wakeD = 0;
   /** the form gauge: fills with time and with damage dealt and taken; full, the form key goes to the next form (each one fills slower) */
   formG = 0; formTier = 0; nx: Char | null = null;
@@ -146,7 +146,7 @@ export class Match {
   dir: StageDirector | null = null;
   rule: "" | "float" | "heavy" | "mirror" | "timer" = ""; ruleT = 0; dark = 0; hush = false;
   dummy: "stand" | "block" | "crouch" | "jump" | "replay" | "cpu" = "stand"; /** C records what P1 does (up to ten seconds, relative to facing) and the dummy then plays it on a loop */ rec: Record<string, boolean>[] = []; recOn = false; recI = 0; trBest = 0; boxes = true; trainIdle = 0; trLast = { hits: 0, dmg: 0 }; trAdv: number | null = null; trMove = "";
-  cine: { f: Fighter; t: number; dur: number; /** plays the form's keyframe sheet (assets.draftUlt) instead of the pack animation */ draft?: boolean; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; fx?: number; vx?: number; fz?: number; last?: number; taps?: number; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
+  cine: { f: Fighter; t: number; dur: number; /** plays the form's keyframe sheet (assets.draftUlt) instead of the pack animation */ draft?: boolean; kind?: "cut" | "anim" | "form"; v?: Fighter; dmg?: number; imp?: number[]; next?: number; fx?: number; vx?: number; fz?: number; last?: number; taps?: number; /** the punch flurry (drawFlurry) */ flurry?: boolean; /** a full-resolution knockout film the page plays over the canvas instead of the pixel ultimate */ film?: string } | null = null;
   props: Prop[] = []; edgeL = EDGE_L; edgeR = EDGE_R; entrLen = 0; domain: { owner: Fighter; t: number } | null = null; crack: { x: number; y: number; t: number } | null = null;
   /** a side, -1 none yet, -2 a draw */
   roundWinner = -1; banner = ""; bannerT = 0; stage: Stage; matchWinner = -1; ended = false; sfxFlag = 0;
@@ -204,7 +204,7 @@ export class Match {
       f.armor = f.armorT = f.counterT = f.buffT = f.buffSpd = f.buffDef = f.floatT = f.stopT = 0; f.counterEv = null; f.debuffNext = null; f.dot = null; f.chase = false;
       // every round starts from the base fighter: forms (Gear 5), death forms, revives (return by death) and the form gauge do not carry over
       if (f.ch !== f.base) f.setChar(f.base); f.formTier = 0; f.formG = 0; f.deathUsed = false; f.revives = f.tr.revive?.[0] ?? 0; f.layer = f.tr.bars;
-      f.pasCd = 4; f.pasT = 0; f.pasHp = f.hp; f.loreN = 0; f.loreT = 0; f.kitCd = 0; f.cloneUsed = false; f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
+      f.pasCd = 4; f.pasT = 0; f.pasHp = f.hp; f.loreN = 0; f.loreT = 0; f.kitCd = 0; f.drainT = 0; f.buffNext = 0; f.cloneUsed = false; f.blitzCd = 0; f.lockT = 0; f.scr = null; f.holdT = 0; f.saved = null; f.rewound = false; f.eCd = 0; f.anx = 0; f.boxT = 0; f.invisT = 0; f.invisCd = 6; f.dud = 0; f.loveT = 0; f.noE = 0; f.mechT = 0; f.guardM = 0;
     }
     this.rule = ""; this.ruleT = 0; this.dark = 0;
     // the arena is rebuilt every round; the first round opens with both fighters' entrances
@@ -329,7 +329,7 @@ export class Match {
     if (f.ai && ctrl) this.think(f, o, dt);
     if (ctrl && this.phase === "fight") this.formGain(f, 2.6 * dt);
     if (f.scr) this.scramble(f, dt);
-    f.kitCd = Math.max(0, f.kitCd - dt);
+    f.kitCd = Math.max(0, f.kitCd - dt); f.drainT = Math.max(0, f.drainT - dt);
     this.gimDecay(f, dt); if (f.tr.gim) this.gimTick(f, o, dt); else if (f.tr.pas) this.pasTick(f, o, dt);
     if (f.tr.lore) this.loreTick(f, dt);
     // in the box: untouchable and still, until she acts or it runs out
@@ -726,6 +726,7 @@ export class Match {
     if (v.tr.lore === "rubber" && d.kb) d = { ...d, kb: d.kb * .4 };
     if (a.tr.lore === "pride" && a.hp / a.maxHp > .75) d = { ...d, dmg: d.dmg * 1.25 };
     if (a.tr.lore === "serious" && this.clock > 20) d = { ...d, dmg: d.dmg * (1 + Math.min(.6, (this.clock - 20) / 50)) };
+    if (a.buffNext > 0 && !d.throw) { d = { ...d, dmg: d.dmg * (a.buffNext === 2 ? 1.8 : 2), kb: d.kb * 1.5, heavy: true }; a.buffNext = 0; }
     if (a.tr.lore === "diable" && a.state === "kick") d = { ...d, dmg: d.dmg * 1.3 };
     if (a.tr.lore === "anger" && a.hp / a.maxHp < .4) d = { ...d, dmg: d.dmg * 1.3 };
     if (v.tr.lore === "requip" && v.loreT > 0) d = { ...d, dmg: d.dmg * .75 };
@@ -798,6 +799,9 @@ export class Match {
     switch (k.eff) {
       case "heal": f.hp = Math.min(f.maxHp, f.hp + f.maxHp * k.n); f.ghost = Math.max(f.ghost, f.hp); this.burst(f.x, f.y - 26, 14, "#9fffb0", 120); break;
       case "shield": f.inv = Math.max(f.inv, k.n); break;
+      case "warp": { const x = clamp(o.x - o.face * 24, this.minX(), this.maxX()); f.x = x; f.face = o.x >= x ? 1 : -1; f.buffNext = 2; this.ghost(f); break; }
+      case "drain": f.drainT = 3; break;
+      case "buff": f.buffNext = 1; break;
       case "guard": f.mechT = k.n; break;
       case "ki": f.ki = 100; f.meter = Math.min(100, f.meter + k.n); break;
       case "blast": if (near) this.strike(f, o, { dmg: k.n, kb: 260, stun: .5, heavy: true, hs: 6 }); break;
@@ -991,6 +995,12 @@ export class Match {
       this.sfx("boom"); return;
     }
     // a form with an approved keyframe sheet gets its own cinematic: sixteen keyframes, the blows landing on the strike beats (9 to 12)
+    if (f.tr.flurry) {
+      // the fast punch flurry: sixteen quick blows, the same damage split across them
+      const fimp = Array.from({ length: 16 }, (_, i) => .35 + i * .115);
+      this.cine = { f, v: o, t: 0, dur: 2.5, kind: "anim", dmg, imp: fimp, next: 0, fx: f.x, vx: o.x, flurry: true };
+      this.ultFx(f, o); return;
+    }
     if (draftUlt(f.ch.slug)) {
       this.cine = { f, v: o, t: 0, dur: DRAFT_KEYS * DRAFT_STEP + .25, kind: "anim", dmg, imp: [8, 9, 10, 11].map((k) => k * DRAFT_STEP), next: 0, fx: f.x, vx: o.x, draft: true };
       this.ultFx(f, o); return;
@@ -1036,7 +1046,7 @@ export class Match {
     v.hp = last ? Math.max(0, v.hp - share) : Math.max(1, v.hp - share); f.comboDmg += share; v.gotHit++; f.combo = v.gotHit; f.comboT = 2.2; f.comboPop = .12;
     v.meter = Math.min(100, v.meter + share * .5);
     this.flashA = Math.max(this.flashA, .55); this.flashC = "255,255,255"; this.shake = Math.max(this.shake, 4); this.sfx("heavy"); if (last) this.sfx("boom");
-    if (!c.film) { c.fz = last ? .16 : Math.min(.07, .8 / c.imp!.length); c.last = c.t; }
+    if (!c.film) { c.fz = c.flurry ? (last ? .08 : .015) : last ? .16 : Math.min(.07, .8 / c.imp!.length); c.last = c.t; }
   }
   private endUlt(c: NonNullable<Match["cine"]>) {
     this.cine = null;
@@ -1270,7 +1280,7 @@ export class Match {
   private strike(a: Fighter, v: Fighter, d: Hit): "hit" | "block" | "parry" | false {
     // Komi's hits make no sound and no text
     if (a.tr.gim === "komi") { this.hush = true; try { return this.strikeIn(a, v, d); } finally { this.hush = false; } }
-    if (a.tr.pas === "vamp") { const hp0 = v.hp, r = this.strikeIn(a, v, d); if (r === "hit" && v.hp < hp0 && a.state !== "ko") a.hp = Math.min(a.maxHp, a.hp + (hp0 - v.hp) * .2); return r; }
+    if (a.tr.pas === "vamp" || a.drainT > 0) { const hp0 = v.hp, r = this.strikeIn(a, v, d); if (r === "hit" && v.hp < hp0 && a.state !== "ko") a.hp = Math.min(a.maxHp, a.hp + (hp0 - v.hp) * (a.drainT > 0 ? .4 : .2)); return r; }
     return this.strikeIn(a, v, d);
   }
   private strikeIn(a: Fighter, v: Fighter, d: Hit): "hit" | "block" | "parry" | false {
@@ -2021,6 +2031,7 @@ export class Match {
     const sh = this.st.shake && this.shake > 0 ? this.shake : 0, ox = Math.round((rnd(2) - 1) * sh), oy = Math.round((rnd(2) - 1) * sh);
     // the film itself is a video element the page lays over the canvas; under it the canvas just holds black
     if (this.cine?.film) { g.fillStyle = "#000"; g.fillRect(0, 0, SW, SH); return; }
+    if (this.cine?.flurry) { this.drawFlurry(g, this.cine); return; }
     if (this.cine?.kind === "anim") { if (!this.cine.draft && hasCell(this.cine.f.ch.slug!, CELL.ultGo)) this.drawUltLive(g, ox, oy); else this.drawUltAnim(g, ox, oy); return; }
     g.save(); g.translate(ox, oy);
     if (this.rule === "mirror") { g.translate(SW, 0); g.scale(-1, 1); }
@@ -2156,6 +2167,26 @@ export class Match {
     if (n > 0 && dealt > 0) { const s2 = `${dealt} DMG`; text(g, s2, f.pl === 0 ? SW - 8 - textW(s2) : 8, SH - bar - 14, "#fff", 1, "#120a22"); }
   }
   /** The animated ultimate, full screen at 2x over the frozen arena. The art faces right, so a fighter facing left gets it mirrored. */
+  /** The fast punch flurry: the attacker throws punch cells back to back over a dark screen, the target is a dark silhouette, every impact flashes. */
+  private drawFlurry(g: CanvasRenderingContext2D, c: NonNullable<Match["cine"]>) {
+    const f = c.f, o = c.v!, t = c.t;
+    g.fillStyle = "rgba(8,4,20,.78)"; g.fillRect(0, 0, SW, SH);
+    // speed lines behind the attacker
+    g.fillStyle = "rgba(255,255,255,.12)"; for (let i = 0; i < 9; i++) g.fillRect(0, 10 + i * 18, SW, 1);
+    const fr = (slug: string | undefined, cell: number) => sheetFrame(slug, cell);
+    // the target: its own idle frame, blacked out
+    const oi = fr(o.ch.slug, CELL.idle), ox = SW * .66;
+    if (oi) { g.save(); g.filter = "brightness(0)"; g.drawImage(oi, 0, 0, oi.width, oi.height, ox - oi.width * 1.1, GROUND - oi.height * 1.1 + 16, oi.width * 2.2, oi.height * 2.2); g.restore(); }
+    // the attacker: punch cells 16 to 18, cycling fast
+    const cell = CELL.punch + (Math.floor(t * 22) % 3), af = fr(f.ch.slug, cell), ax = SW * .3;
+    if (af) { g.save(); if (f.face < 0) { g.translate(ax, 0); g.scale(-1, 1); g.drawImage(af, 0, 0, af.width, af.height, -af.width * 1.1, GROUND - af.height * 1.1 + 16, af.width * 2.2, af.height * 2.2); } else g.drawImage(af, 0, 0, af.width, af.height, ax - af.width * 1.1, GROUND - af.height * 1.1 + 16, af.width * 2.2, af.height * 2.2); g.restore(); }
+    // impacts: a white flash and sparks on the target, a little push-in
+    for (const it of c.imp ?? []) if (t >= it && t < it + .07) {
+      g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(0, 0, SW, SH);
+      g.fillStyle = "#fff3a0"; for (let k = 0; k < 4; k++) g.fillRect(ox + ((k * 37 + it * 90) % 40) - 20, 50 + ((k * 23) % 60), 3, 3);
+    }
+    if (c.dmg !== undefined) { const n = Math.min(c.next ?? 0, c.imp?.length ?? 0); textC(g, `${f.ch.name.toUpperCase().slice(0, 16)}`, 160, 8, "#fff", 1, "#120a22"); textC(g, `x${n}`, 160, 18, "#ffd86b", 1, "#120a22"); }
+  }
   private drawUltAnim(g: CanvasRenderingContext2D, ox: number, oy: number) {
     const c = this.cine!, f = c.f, pk = f.ch.pack!;
     g.save(); g.translate(ox, oy);
