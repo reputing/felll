@@ -1,0 +1,5 @@
+# Clash: 40 character sprite drafts
+
+These are first-pass AI-generated sprite-sheet drafts, numbered to match the fighter IDs in the accompanying asset tracker. They are not game-ready: check grid boundaries, animation slots, figure alignment, weapon handling, character likeness and E effects before importing. In particular, Yuta's Rika crosses cells, Killer B's swords are missing, and Kisame has a duplicate sheathed weapon in places. Other issues may remain. Ultimate sheets, standalone effects and gameplay implementations are not included.
+
+Generation: built-in image generation. Shared prompt: create a pixel-art anime fighting-game sprite sheet for the named character and the exact E ability in the accompanying workbook; use 8 columns by 6 rows of distinct full-body poses, a plain light background and the action indices in Shared systems. Keep figures and effects within their cells, and avoid duplicate weapons. Character names and exact E descriptions are in the Fighter abilities tab. Output did not consistently satisfy every requested constraint.
