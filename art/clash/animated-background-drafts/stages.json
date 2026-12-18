@@ -1,0 +1,109 @@
+{
+  "stages": [
+    {
+      "slug": "moonlit-shrine",
+      "name": "Moonlit Shrine",
+      "logical": [
+        320,
+        180
+      ],
+      "floorLine": 150,
+      "stage": "moonlit-shrine/stage.png",
+      "animation": {
+        "name": "petals",
+        "file": "moonlit-shrine/anim-moonlit-shrine.png",
+        "frames": 8,
+        "fps": 8,
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 180
+      },
+      "preview": "moonlit-shrine/preview.gif"
+    },
+    {
+      "slug": "neon-rooftop",
+      "name": "Neon Rooftop",
+      "logical": [
+        320,
+        180
+      ],
+      "floorLine": 150,
+      "stage": "neon-rooftop/stage.png",
+      "animation": {
+        "name": "rain",
+        "file": "neon-rooftop/anim-neon-rooftop.png",
+        "frames": 8,
+        "fps": 8,
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 180
+      },
+      "preview": "neon-rooftop/preview.gif"
+    },
+    {
+      "slug": "volcanic-ruins",
+      "name": "Volcanic Ruins",
+      "logical": [
+        320,
+        180
+      ],
+      "floorLine": 150,
+      "stage": "volcanic-ruins/stage.png",
+      "animation": {
+        "name": "embers",
+        "file": "volcanic-ruins/anim-volcanic-ruins.png",
+        "frames": 8,
+        "fps": 8,
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 180
+      },
+      "preview": "volcanic-ruins/preview.gif"
+    },
+    {
+      "slug": "sky-temple",
+      "name": "Sky Temple",
+      "logical": [
+        320,
+        180
+      ],
+      "floorLine": 150,
+      "stage": "sky-temple/stage.png",
+      "animation": {
+        "name": "cloud motes",
+        "file": "sky-temple/anim-sky-temple.png",
+        "frames": 8,
+        "fps": 8,
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 180
+      },
+      "preview": "sky-temple/preview.gif"
+    },
+    {
+      "slug": "enchanted-forest",
+      "name": "Enchanted Forest",
+      "logical": [
+        320,
+        180
+      ],
+      "floorLine": 150,
+      "stage": "enchanted-forest/stage.png",
+      "animation": {
+        "name": "fireflies",
+        "file": "enchanted-forest/anim-enchanted-forest.png",
+        "frames": 8,
+        "fps": 8,
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 180
+      },
+      "preview": "enchanted-forest/preview.gif"
+    }
+  ]
+}
