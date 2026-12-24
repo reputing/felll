@@ -27,11 +27,17 @@ export async function GET(req: Request, { params }: { params: Promise<{ path: st
   } catch {
     return Response.json({ error: "mangadex unreachable" }, { status: 502 });
   }
-  const body = await upstream.text();
-  if (upstream.ok && TITLE.test(p)) {
-    let manga;
-    try { manga = (JSON.parse(body) as { data?: Parameters<typeof isBlocked>[0] }).data; } catch { return Response.json({ error: "mangadex unreachable" }, { status: 502 }); }
-    if (isBlocked(manga)) return gone();
+  let body = await upstream.text();
+  if (upstream.ok && (LIST.test(p) || TITLE.test(p))) {
+    try {
+      const json = JSON.parse(body);
+      if (TITLE.test(p) && isBlocked(json.data)) return gone();
+      // The list query leaves these out, but a member's own query options can loosen that (excludedTagsMode),
+      // so they are dropped from the answer too.
+      if (LIST.test(p)) body = JSON.stringify({ ...json, data: json.data.filter((m: Parameters<typeof isBlocked>[0]) => !isBlocked(m)) });
+    } catch {
+      return Response.json({ error: "mangadex unreachable" }, { status: 502 });
+    }
   }
   // at-home URLs carry short-lived tokens; never cache those. Lists/details are fine briefly.
   const cache = atHome ? "no-store" : "public, max-age=120";
