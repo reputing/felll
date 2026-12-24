@@ -1,5 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { currentUser } from "@/lib/auth";
+import { isSourceId } from "@/lib/manga-sources";
 
 // Same-origin proxy for the extra own-catalogue manga source containers.
 // Members only. Each source maps to its own *_API_URL var; unset = 503 so the
@@ -31,7 +32,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ src: str
   const user = await currentUser();
   if (!user) return new Response("sign in first", { status: 401 });
   const { src, path } = await params;
-  if (!ENV_VAR[src]) return new Response("unknown source", { status: 404 });
+  if (!ENV_VAR[src] || !isSourceId(src)) return new Response("unknown source", { status: 404 });
 
   // Adult sources require admin-granted 18+ access.
   if (ADULT.has(src) && user.adult_ok !== 1) {

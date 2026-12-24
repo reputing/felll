@@ -27,11 +27,14 @@ export interface SourceMeta {
   feedKey?: string;     // default browse query when nothing is searched (doujin has no plain listing)
   sorts?: SourceSort[]; // sort tabs — e.g. doujin: popular / trending / new
   tags?: string[];      // quick tag chips the viewer can tap to search
+  off?: boolean;        // switched off: no page, no link, and the proxy refuses it
 }
 
 export const SOURCES: Record<SourceId, SourceMeta> = {
   vortexscans: { id: "vortexscans", name: "VortexScans", blurb: "Action & fantasy manhwa, in English.", kind: "Manhwa", adult: false, site: "https://vortexscans.org" },
+  // Off: its galleries can't be reliably screened for sexual content involving children. Don't turn it back on.
   doujin: {
+    off: true,
     id: "doujin", name: "Doujin", blurb: "Doujinshi. 18+ only.", kind: "Doujin", adult: true, site: "https://nhentai.net",
     // nhentai has no plain listing, so the landing is a broad feed (English) that
     // the sort tabs reorder; tapping a tag chip searches that tag.
@@ -45,7 +48,7 @@ export const SOURCES: Record<SourceId, SourceMeta> = {
   },
 };
 
-export const isSourceId = (s: string): s is SourceId => s === "vortexscans" || s === "doujin";
+export const isSourceId = (s: string): s is SourceId => (s === "vortexscans" || s === "doujin") && !SOURCES[s].off;
 
 export interface SrcCard { slug: string; title: string; cover: string | null }
 export interface SrcChapter { slug: string; number: string; title: string }

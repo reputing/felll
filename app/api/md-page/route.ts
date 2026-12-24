@@ -1,6 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { currentUser } from "@/lib/auth";
 import { fetchMdPage, reportFailure } from "@/lib/md-page";
+import { blockedChapter } from "@/lib/manga-blocklist";
 
 // Reliable MangaDex page proxy (see lib/md-page.ts for why the CDN needs this).
 // Takes chapter id + page index — not a baked CDN URL — retries with backoff,
@@ -14,6 +15,12 @@ export async function GET(req: Request) {
   const p = Number(sp.get("p"));
   const saver = sp.get("saver") === "1";
   if (!ch || !/^[0-9a-f-]{36}$/i.test(ch) || !Number.isInteger(p) || p < 0) return new Response("bad request", { status: 400 });
+
+  try {
+    if (await blockedChapter(ch)) return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
+  } catch {
+    return new Response(null, { status: 502, headers: { "cache-control": "no-store" } });
+  }
 
   // Edge cache (Workers Cache API). Absent in plain `next dev`, so guard it.
   const edge: Cache | null = (globalThis as { caches?: { default?: Cache } }).caches?.default ?? null;

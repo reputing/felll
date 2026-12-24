@@ -3,13 +3,14 @@ import { all } from "@/lib/db";
 import { formatLabel, searchAnime } from "@/lib/jikan";
 import { groupSeasons } from "@/lib/seasons";
 import { cinemaCatalog } from "@/lib/cinema";
+import { EXCLUDE_BLOCKED } from "@/lib/manga-blocklist";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // A few SFW manga from MangaDex for the palette. Kept non-pornographic — ⌘K is a
 // global search, so the 18+ catalogue stays in its own gated section.
 async function searchMangaForPalette(q: string): Promise<{ id: string; title: string; image: string | null; sub: string }[]> {
   const rating = "contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica";
-  const url = `https://api.mangadex.org/manga?title=${encodeURIComponent(q)}&limit=5&includes[]=cover_art&${rating}&order[relevance]=desc&hasAvailableChapters=true`;
+  const url = `https://api.mangadex.org/manga?title=${encodeURIComponent(q)}&limit=5&includes[]=cover_art&${rating}&order[relevance]=desc&hasAvailableChapters=true&${EXCLUDE_BLOCKED}`;
   const res = await fetch(url, { headers: { accept: "application/json", "user-agent": "cupcake.gg/1.0 (+https://cupcake.gg)" } });
   if (!res.ok) return [];
   const d = (await res.json()) as any;

@@ -65,11 +65,9 @@
     // weebcentral via the comick-source-api container (licensed manhwa WITH pages).
     "WEEB_API_URL": "https://comick-api.matthewsjakael.workers.dev",
     // Per-source browse sections at /read/<source> (each its own catalogue).
-    // Adult 18+ manga also lives in the main MangaDex reader (gated on adult_ok);
-    // `doujin` (jandapress → nhentai) is the adult own-catalogue source, 18+ gated
-    // in the UI + proxy. Deploy jandapress-server/ and smoke-test before relying.
+    // Adult 18+ manga lives in the main MangaDex reader (gated on adult_ok). The `doujin` source is off
+    // (see lib/manga-sources.ts): leave DOUJIN_API_URL unset and take the deployed doujin-api worker down.
     "VORTEXSCANS_API_URL": "https://vortexscans-api.matthewsjakael.workers.dev",
-    "DOUJIN_API_URL": "https://doujin-api.matthewsjakael.workers.dev",
     // Embed host for the movie players (overridable since it moves).
     "VIDCORE_EMBED_BASE": "https://vidcore.org",
     // Ad-free native movie/TV sources (Lamda + AdRock) resolved in a container.
