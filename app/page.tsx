@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, Heart, MessagesSquare, Radio, Sparkles, Star, Tv } from "lucide-react";
+import { ArrowRight, Radio } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -9,8 +9,10 @@ import { kuroConfig } from "@/lib/kuro";
 import { compact } from "@/lib/utils";
 import { LoginForm } from "@/components/portal/login-form";
 import { SecretGate } from "@/components/portal/secret-gate";
-import { PosterWall } from "@/components/portal/poster-wall";
+import { DisplayCase } from "@/components/portal/poster-wall";
 import { Avatar } from "@/components/avatar";
+import { FrostStage } from "@/components/bake/frosting/stage";
+import { Cherry } from "@/components/bake/art";
 
 // Looks like an outage until the secret key is pressed (components/portal/secret-gate.tsx), so it is not for search engines either.
 // The sign-in can pose as an outage page ("503 Service Unavailable") that a secret key opens (components/portal/secret-gate.tsx). It is
@@ -39,14 +41,15 @@ const ERRORS: Record<string, string> = {
   sso_off: "One-click sign-in isn’t set up yet. Use your handle and password below.",
 };
 
-const FEATURES = [
-  { Icon: Tv, label: "Watch together-ish", note: "see who’s on the same episode" },
-  { Icon: Star, label: "Rate everything", note: "1–10, with the crowd’s take" },
-  { Icon: MessagesSquare, label: "Episode threads", note: "spoiler tags included" },
-  { Icon: CalendarClock, label: "Drop timers", note: "every airing show, live" },
-  { Icon: Heart, label: "Your box", note: "lists, favourites, history" },
-  { Icon: Sparkles, label: "Your page", note: "banner, showcase, skins" },
-];
+// what's inside, written up on the menu board
+const MENU = [
+  ["watch together-ish", "see who’s on the same episode"],
+  ["rate everything", "1 to 10, with the crowd’s take"],
+  ["episode threads", "spoiler tags included"],
+  ["drop timers", "every airing show, live"],
+  ["your box", "lists, favourites, history"],
+  ["your page", "banner, showcase, skins"],
+] as const;
 
 type Props = { searchParams: Promise<{ next?: string; error?: string; sso?: string; bye?: string; out?: string }> };
 
@@ -80,91 +83,92 @@ export default async function Portal({ searchParams }: Props) {
   const dev = process.env.NODE_ENV !== "production";
 
   const page = (
-    <main className="relative grid min-h-svh place-items-center overflow-hidden px-4 py-10">
-      <PosterWall items={posters} />
-      <div aria-hidden className="aurora"><i /><i /><i /></div>
-
-      <div className="relative z-10 grid w-full max-w-[980px] items-stretch gap-4 animate-rise lg:grid-cols-[1.05fr_1fr]">
-        <section className="flex flex-col justify-between gap-8 beam rounded-shell border border-white/15 bg-black/55 p-6 text-night-text shadow-[inset_0_1px_0_rgb(255_255_255/.14),0_40px_80px_-40px_rgba(0,0,0,.9)] backdrop-blur-2xl sm:p-8">
-          <div>
-            <div className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/cupcake.png" alt="" width={56} height={56} className="size-14 animate-float drop-shadow-[0_6px_14px_rgb(var(--glow)/.4)]" />
-              <span className="text-[30px] font-extrabold leading-none tracking-[-1.2px] text-frost">
-                cupcake<span className="text-2xl font-semibold tracking-[-.5px] text-night-muted/70">.gg</span>
-              </span>
+    <main className="min-h-svh">
+      {/* the whole front of the shop is one slab of frosting: drag a finger through it */}
+      <FrostStage text="cupcake" box={[0.06, 0.08, 0.46, 0.22]} align="left" seed={12} className="min-h-svh">
+        <div className="relative mx-auto grid w-full max-w-[1180px] gap-x-14 gap-y-8 px-4 pb-6 pt-10 sm:px-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:pt-12">
+          <div className="min-w-0 lg:col-start-1">
+            <div data-frost-box className="flex h-[108px] items-center sm:h-[170px] lg:h-[200px]">
+              <p className="piped-fallback font-display text-[clamp(64px,10vw,140px)] leading-none text-[var(--fr-icing)]">cupcake</p>
             </div>
-            <p className="mt-8 text-[11px] font-bold uppercase tracking-[.18em] text-frost">the portal · kuro members only</p>
-            <h1 className="mt-3 text-balance text-[clamp(34px,4.4vw,52px)] font-extrabold leading-[0.98] tracking-[-2px]">
-              Every anime on your list, in one little box.
+            <h1 data-frost-clear className="max-w-[18ch] font-display text-[clamp(28px,3.6vw,46px)] leading-[1.06] text-[var(--fr-icing)] drop-shadow-[0_3px_0_rgb(0_0_0/.18)]">
+              every anime on your list, in one little box.
             </h1>
-            <p className="mt-4 max-w-[46ch] text-pretty text-[15px] leading-relaxed text-night-muted">
+            <p data-frost-clear className="mt-3 max-w-[46ch] text-pretty text-[15.5px] font-bold leading-relaxed text-[var(--fr-icing)]">
               Pick up where you left off, keep up with what&apos;s airing, and watch it together with the rest of kuro. Sign in with your kuro account to come in.
             </p>
           </div>
-          <ul className="grid grid-cols-2 gap-2">
-            {FEATURES.map(({ Icon, label, note }) => (
-              <li key={label} className="rounded-2xl border border-white/10 bg-white/[.06] p-3 backdrop-blur">
-                <Icon className="size-4 text-frost" />
-                <div className="mt-2 text-[13px] font-extrabold">{label}</div>
-                <div className="text-[11.5px] text-night-muted/80">{note}</div>
-              </li>
-            ))}
-          </ul>
-        </section>
 
-        <section className="flex flex-col gap-5 glass-strong rounded-shell p-6 sm:p-7">
-          <div className="flex items-center justify-between">
-            <span className="flex items-center gap-2 rounded-full border-1.5 border-line bg-paper px-3 py-1.5 text-[12px] font-bold text-plum-body">
-              <span className="size-2 rounded-full bg-sprinkle-mint animate-pulse-dot" /> {compact(s.online)} online now
-            </span>
-            {faces.length > 0 && (
-              <span className="flex -space-x-2">
-                {faces.map((f) => <Avatar key={f.handle} src={f.avatar_url} name={f.handle} size={28} className="ring-2 ring-cream-card" />)}
-              </span>
-            )}
+          {/* the order slip */}
+          <div data-nosmear className="relative mx-auto w-full max-w-[440px] select-text self-start drop-shadow-[0_28px_30px_rgb(30_0_14/.45)] lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <span aria-hidden className="tape -top-3 left-1/2 -translate-x-1/2 rotate-2" />
+            <section className="paper paper-torn flex rotate-[.6deg] flex-col gap-4 rounded-t-[14px] px-5 pb-8 pt-7 sm:px-7">
+              <div className="flex items-center justify-between gap-3 font-hand text-[20px] leading-none text-[var(--ink-2)]">
+                <span>{compact(s.online)} in the shop right now</span>
+                {faces.length > 0 && (
+                  <span className="flex -space-x-2">
+                    {faces.map((f) => <Avatar key={f.handle} src={f.avatar_url} name={f.handle} size={28} className="ring-2 ring-[#fff6ea]" />)}
+                  </span>
+                )}
+              </div>
+              <hr className="perforation" />
+              <div>
+                <h2 className="flex items-center gap-2 font-display text-[34px] leading-none text-[#a81f53]">step inside <Cherry className="size-7" /></h2>
+                <p className="mt-1.5 text-[14px] font-bold text-[var(--ink-2)]">Sign in with the account you use on {cfg.url.replace(/^https?:\/\//, "")}.</p>
+              </div>
+
+              {error && <p role="alert" className="rounded-xl border-2 border-dashed border-[#c4173f] px-4 py-3 text-[13.5px] font-extrabold text-[#8f0f2d]">{error}</p>}
+              {sp.bye && !error && <p className="rounded-xl bg-[rgb(58_27_39/.07)] px-4 py-3 text-[13.5px] font-extrabold">Signed out. See you soon.</p>}
+
+              <Link
+                href={`/api/auth/kuro?next=${encodeURIComponent(next)}`}
+                prefetch={false}
+                data-sprinkle
+                className="group flex h-14 items-center justify-center gap-3 rounded-full bg-[#c4173f] text-[16px] font-extrabold text-white shadow-[0_5px_0_#850b29] transition hover:-translate-y-0.5 hover:shadow-[0_7px_0_#850b29] active:translate-y-1 active:shadow-none"
+              >
+                <span aria-hidden className="grid size-7 place-items-center rounded-full bg-white font-display text-[16px] text-[#c4173f]">k</span>
+                Continue with kuro
+                <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+              </Link>
+
+              <div className="flex items-center gap-3 font-hand text-[19px] leading-none text-[var(--ink-2)]">
+                <span className="perforation flex-1" /> or with your handle <span className="perforation flex-1" />
+              </div>
+
+              <LoginForm next={next} />
+
+              {dev && (
+                <form action="/api/auth/dev" method="post" className="flex gap-2 rounded-2xl border-2 border-dashed border-[rgb(58_27_39/.25)] p-2">
+                  <input name="handle" placeholder="dev handle" className="h-9 min-w-0 flex-1 rounded-xl bg-white/70 px-3 text-[13px] font-semibold outline-none" />
+                  <button className="h-9 rounded-xl bg-[var(--ink)] px-3 text-[12.5px] font-extrabold text-[#fff6ea]">Dev sign-in</button>
+                </form>
+              )}
+
+              <a href={`${cfg.url}/?signup=1`} className="flex min-h-11 items-center justify-center gap-1.5 text-[14px] font-extrabold text-[#a81f53] underline decoration-wavy decoration-[1.5px] underline-offset-4 hover:text-[#8f0f2d]">
+                <Radio className="size-4" /> Not on kuro yet? Join
+              </a>
+            </section>
           </div>
 
-          <div>
-            <h2 className="text-[26px] font-extrabold tracking-[-.8px] text-frost-deep">Step inside.</h2>
-            <p className="mt-1 text-[13.5px] font-medium text-plum-muted">Sign in with the account you use on {cfg.url.replace(/^https?:\/\//, "")}.</p>
-          </div>
-
-          {error && <p role="alert" className="rounded-2xl border-1.5 border-line-hot bg-cream-blush px-4 py-3 text-[13px] font-bold text-frost-deep">{error}</p>}
-          {sp.bye && !error && <p className="rounded-2xl bg-cream-tint px-4 py-3 text-[13px] font-bold text-plum-body">Signed out. See you soon.</p>}
-
-          <Link
-            href={`/api/auth/kuro?next=${encodeURIComponent(next)}`}
-            prefetch={false}
-            className="group relative flex h-14 items-center justify-center gap-3 overflow-hidden rounded-2xl bg-night text-[15px] font-extrabold text-night-text shadow-[inset_0_-3px_0_rgba(0,0,0,.35)] transition hover:brightness-110"
-          >
-            <span aria-hidden className="absolute inset-0 bg-[linear-gradient(110deg,transparent_30%,rgba(255,255,255,.12)_50%,transparent_70%)] bg-[length:200%_100%] animate-shimmer" />
-            <span className="grid size-7 place-items-center rounded-lg bg-frost text-[13px] font-black text-frost-ink">k</span>
-            Continue with kuro
-            <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-          </Link>
-
-          <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[.14em] text-plum-faint">
-            <span className="h-px flex-1 bg-line" /> or with your handle <span className="h-px flex-1 bg-line" />
-          </div>
-
-          <LoginForm next={next} />
-
-          {dev && (
-            <form action="/api/auth/dev" method="post" className="flex gap-2 rounded-2xl border-1.5 border-dashed border-line p-2">
-              <input name="handle" placeholder="dev handle" className="h-9 min-w-0 flex-1 rounded-xl bg-paper px-3 text-[13px] font-semibold outline-none" />
-              <button className="h-9 rounded-xl bg-cream-blush px-3 text-[12.5px] font-extrabold text-frost-deep">Dev sign-in</button>
-            </form>
-          )}
-
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t-1.5 border-line-soft pt-4 text-[12.5px] font-semibold text-plum-muted">
-            <span><b className="text-plum">{compact(s.members)}</b> members · <b className="text-plum">{compact(s.ratings)}</b> ratings</span>
-            <a href={`${cfg.url}/?signup=1`} className="flex items-center gap-1 font-bold text-frost-text hover:text-frost-deep">
-              <Radio className="size-3.5" /> Not on kuro yet? Join
-            </a>
-          </div>
-        </section>
-      </div>
+          {/* the menu board */}
+          <section aria-label="what’s inside" data-nosmear className="w-full max-w-[540px] -rotate-[.8deg] self-end rounded-[20px] border-[9px] border-crust bg-[#22131a] px-5 py-4 text-[#fff1f5] shadow-[0_24px_36px_-20px_rgb(30_0_14/.8),inset_0_0_30px_rgb(0_0_0/.5)] lg:col-start-1">
+            <h2 className="text-center font-hand text-[30px] leading-none text-[#ffd3e3]">on the menu</h2>
+            <ul className="mt-2.5 flex flex-col gap-1">
+              {MENU.map(([name, note]) => (
+                <li key={name} className="flex flex-wrap items-baseline gap-x-2 font-hand leading-tight">
+                  <span className="text-[21px]">{name}</span>
+                  <span aria-hidden className="min-w-4 flex-1 -translate-y-1 border-b-2 border-dotted border-white/20" />
+                  <span className="text-[17px] text-[#d9b8c6]">{note}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 border-t border-dashed border-white/20 pt-2 text-center font-hand text-[18px] text-[#d9b8c6]">
+              {compact(s.members)} {s.members === 1 ? "member" : "members"} · {compact(s.ratings)} {s.ratings === 1 ? "rating" : "ratings"} so far
+            </p>
+          </section>
+        </div>
+        <DisplayCase items={posters} />
+      </FrostStage>
     </main>
   );
   return (await disguised())

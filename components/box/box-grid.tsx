@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { Heart, Plus, Star } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Poster } from "@/components/poster";
+import { Bake } from "@/components/bake/card";
+import { Cupcake } from "@/components/bake/art";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { saveEntry, useBox } from "@/lib/store";
 import { cn, STATUS_LABEL, STATUSES, type ListStatus } from "@/lib/utils";
@@ -31,13 +32,13 @@ export function BoxGrid({ rows, readOnly, initialTab = "watching" }: { rows: Box
     .sort((a, b) => sort === "score" ? (b.score ?? 0) - (a.score ?? 0) : sort === "title" ? a.title.localeCompare(b.title) : b.updated_at - a.updated_at);
 
   return (
-    <div className="flex flex-col gap-4">
+    <section aria-label="what's in the box" className="bakery-box flex flex-col gap-5 rounded-[30px] px-3 pb-6 pt-4 sm:px-6">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="scrollbar-none flex gap-1.5 overflow-x-auto">
+        <div className="scrollbar-none flex max-w-full gap-1.5 overflow-x-auto py-1">
           {TABS.map((t) => (
             <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}
-              className={cn("flex h-10 flex-none items-center gap-2 rounded-full border-1.5 border-line bg-cream-card px-4 text-[13px] font-bold hover:border-frost-hot", tab === t && "border-frost-hot bg-frost text-frost-ink")}>
-              {tabLabel(t)}<span className="font-mono text-[11.5px] opacity-70">{count(t)}</span>
+              className={cn("flex h-11 flex-none items-center gap-2 rounded-full border-1.5 border-line bg-cream-card px-4 text-[13.5px] font-extrabold hover:border-frost-hot", tab === t && "border-frost-hot bg-frost text-frost-ink shadow-press")}>
+              {tabLabel(t)}<span className="font-mono text-[12px] opacity-70">{count(t)}</span>
             </button>
           ))}
         </div>
@@ -52,35 +53,32 @@ export function BoxGrid({ rows, readOnly, initialTab = "watching" }: { rows: Box
         </Select>
       </div>
       {shown.length === 0 ? (
-        <div className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center">
-          <p className="text-lg font-extrabold">Nothing {tab === "all" ? "here" : `in ${tabLabel(tab).toLowerCase()}`} yet.</p>
-          {!readOnly && <Link href="/seasonal" className="mt-2 inline-block font-bold text-frost-text">Find something this season →</Link>}
+        <div className="flex flex-col items-center gap-2 py-10 text-center">
+          <Cupcake size={70} frost="var(--line-hot)" cherry={false} sprinkles={false} />
+          <p className="font-display text-[24px] leading-none">nothing {tab === "all" ? "in here" : `in ${tabLabel(tab).toLowerCase()}`} yet</p>
+          {!readOnly && <Link href="/seasonal" className="mt-1 font-hand text-[21px] text-frost-text underline decoration-wavy underline-offset-4">find something this season</Link>}
         </div>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3.5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-3.5 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(164px,1fr))]">
           {shown.map((r) => {
-            // A finished show is a full bar, whatever the stored count says: rows completed
-            // before the episode total was known (or on the way in from elsewhere) kept
-            // progress 0 and showed "0/291" under a COMPLETED badge.
+            // A finished show counts in full, whatever the stored number says: rows completed before the episode total was
+            // known (or on the way in from elsewhere) kept progress 0.
             const done = r.status === "completed";
-            const shownProgress = done && r.episodes ? Math.max(r.progress, r.episodes) : r.progress;
-            const pct = done ? 100 : r.episodes ? (r.progress / r.episodes) * 100 : 0;
+            const film = r.kind === "Movie";
+            const progress = done && r.episodes ? Math.max(r.progress, r.episodes) : r.progress;
+            const bite = done ? 1 : !film && r.episodes ? Math.min(1, progress / r.episodes) : 0;
+            const status = r.status ? (r.rewatching ? "Rewatching" : STATUS_LABEL[r.status]) : r.favorite ? "Favourite" : "Rated";
             return (
-              <div key={r.mal_id} className="spotlight group flex flex-col gap-2 rounded-3xl border-1.5 border-line bg-cream-card p-2 transition hover:border-line-hot">
-                <Link href={`/anime/${r.mal_id}`} className="relative">
-                  <Poster src={r.image} className="aspect-[2/3] rounded-[18px] transition duration-300 group-hover:scale-[1.02]" />
-                  {r.favorite ? <Heart className="absolute right-2 top-2 size-6 rounded-full bg-frost-hot p-1 text-white" fill="currentColor" /> : null}
-                  {r.score ? <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-night/85 px-2 py-0.5 text-[11.5px] font-extrabold text-night-text backdrop-blur"><Star className="size-3 fill-sprinkle-star text-sprinkle-star" />{r.score}</span> : null}
-                  {r.status && <span className="absolute bottom-2 left-2 rounded-full bg-cream-card/90 px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[.06em] text-plum backdrop-blur">{r.rewatching ? "Rewatching" : STATUS_LABEL[r.status]}</span>}
-                </Link>
-                <Link href={`/anime/${r.mal_id}`} className="line-clamp-2 px-1 text-[13.5px] font-extrabold leading-tight hover:text-frost-text">{r.title}</Link>
-                {r.kind !== "Movie" && (
-                  <div className="mt-auto flex items-center gap-2 px-1">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-cream-tint"><div className="h-full rounded-full bg-frost-hot" style={{ width: `${Math.max(pct, shownProgress ? 4 : 0)}%` }} /></div>
-                    <span className="font-mono text-[11px] text-plum-muted">{done && !r.episodes ? "done" : `${shownProgress}/${r.episodes ?? "?"}`}</span>
+              <div key={r.mal_id} className="flex flex-col gap-2">
+                <Bake href={`/anime/${r.mal_id}`} title={r.title} image={r.image} seed={r.mal_id} bite={bite} cherry={!!r.favorite}
+                  meta={status} tag={r.score ? <>★ {r.score}</> : null} />
+                {!film && (
+                  <div className="mt-auto flex min-h-11 items-center gap-2 px-1">
+                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-cream-tint"><span className="block h-full rounded-full bg-frost-hot" style={{ width: `${Math.max((r.episodes ? progress / r.episodes : done ? 1 : 0) * 100, progress ? 5 : 0)}%` }} /></span>
+                    <span className="font-mono text-[12px] text-plum-muted">{done && !r.episodes ? "done" : `${progress}/${r.episodes ?? "?"}`}</span>
                     {!readOnly && r.status === "watching" && (
-                      <button type="button" aria-label="Watched one more" onClick={() => saveEntry({ id: r.mal_id, title: r.title, poster: r.image, episodes: r.episodes, format: r.kind ?? "TV" }, { progress: r.progress + 1, ...(r.episodes && r.progress + 1 >= r.episodes ? { status: "completed" as const } : {}) })}
-                        className="grid size-7 place-items-center rounded-full border-1.5 border-line hover:border-frost-hot hover:text-frost-text"><Plus className="size-3.5" strokeWidth={2.8} /></button>
+                      <button type="button" aria-label={`Watched one more of ${r.title}`} onClick={() => saveEntry({ id: r.mal_id, title: r.title, poster: r.image, episodes: r.episodes, format: r.kind ?? "TV" }, { progress: r.progress + 1, ...(r.episodes && r.progress + 1 >= r.episodes ? { status: "completed" as const } : {}) })}
+                        className="grid size-11 flex-none place-items-center rounded-full border-2 border-dashed border-line-hot text-frost-text hover:border-frost-hot hover:bg-cream-blush"><Plus className="size-4" strokeWidth={2.8} /></button>
                     )}
                   </div>
                 )}
@@ -89,6 +87,6 @@ export function BoxGrid({ rows, readOnly, initialTab = "watching" }: { rows: Box
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 }

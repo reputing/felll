@@ -39,7 +39,7 @@ export async function PATCH(req: Request) {
     stmts.push(
       d.prepare(
         `insert into notifications (user_id, actor_id, kind, mal_id, text)
-         select v.user_id, ?, 'request_filled', v.mal_id, 'added ' || r.title || ' to the vault, go watch!' from request_votes v join requests r on r.mal_id = v.mal_id where v.mal_id = ?`,
+         select v.user_id, ?, 'request_filled', v.mal_id, r.title || ' just arrived, go watch!' from request_votes v join requests r on r.mal_id = v.mal_id where v.mal_id = ?`,
       ).bind(me.id, b.malId),
     );
   }

@@ -1,21 +1,25 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOpen, CalendarDays, Crown, Flame, Lock, MessageSquare, Pencil, Radio, Sparkles } from "lucide-react";
+import { BookOpen, CalendarDays, Crown, Flame, Pencil, Sparkles } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { all, db, first } from "@/lib/db";
 import { getCachedAnime } from "@/lib/jikan";
 import { memberStats } from "@/lib/stats";
 import { ProfileCollections } from "@/components/collections/profile-collections";
 import { computeBadges } from "@/lib/badges";
-import { BadgeIcon } from "@/components/badge-icon";
-import { ago, cn } from "@/lib/utils";
+import { ago } from "@/lib/utils";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { Poster } from "@/components/poster";
 import { BoxGrid, type BoxRow } from "@/components/box/box-grid";
 import { FollowButton } from "@/components/profile/follow-button";
 import { describe } from "@/components/home/friends-now";
+import { LiveDrip } from "@/components/bake/live-drip";
+import { PanelHead } from "@/components/bake/head";
+import { Receipt } from "@/components/bake/receipt";
+import { StampCard } from "@/components/profile/stamp-card";
 import type { User } from "@/lib/auth";
+import { EmptyPlate } from "@/components/bake/empty";
 
 type Props = { params: Promise<{ handle: string }> };
 
@@ -82,15 +86,9 @@ export default async function Profile({ params }: Props) {
   const accent = u.accent;
   // earned first, so the page opens on what they have rather than a wall of locks
   const badges = [...computeBadges(stats)].sort((a, b) => Number(b.earned) - Number(a.earned));
-  const earnedBadges = badges.filter((b) => b.earned).length;
-  const tiles = [
-    { k: "Completed", v: stats.completed },
-    { k: "Episodes", v: stats.episodes },
-    { k: "Hours", v: stats.hours },
-    { k: "Mean score", v: stats.mean ?? "–" },
-    { k: "Ratings", v: stats.rated },
-    { k: "Comments", v: stats.comments },
-    { k: "Manga read", v: stats.mangaRead },
+  const lines: [string, React.ReactNode][] = [
+    ["finished", stats.completed], ["episodes", stats.episodes], ["hours (about)", stats.hours], ["mean score", stats.mean ?? "–"],
+    ["ratings", stats.rated], ["comments", stats.comments], ["manga read", stats.mangaRead],
   ];
 
   return (
@@ -102,11 +100,12 @@ export default async function Profile({ params }: Props) {
             <img src={u.banner_url} alt="" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />
           )}
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-transparent" />
+          <LiveDrip seed={(u.handle.length % 7) + 3} color={accent} base={14} min={8} max={44} every={52} className="absolute inset-x-0 top-0" />
         </div>
-        <div className="relative -mt-20 flex flex-wrap items-end gap-5 px-5 pb-6 sm:px-8">
+        <div className="relative -mt-20 flex flex-wrap items-end gap-x-3 gap-y-4 px-5 pb-6 sm:gap-5 sm:px-8">
           <Avatar src={u.avatar_url} name={u.handle} size={132} ring={accent} className="border-4 border-night" />
-          <div className="min-w-0 flex-1 pb-1">
-            <h1 className="flex items-center gap-2 text-[clamp(28px,3.4vw,40px)] font-extrabold leading-tight tracking-[-1.2px]">
+          <div className="order-3 min-w-0 basis-full pb-1 sm:order-2 sm:flex-1 sm:basis-0">
+            <h1 className="flex items-center gap-2 font-display text-[clamp(32px,4vw,48px)] leading-none">
               {u.display_name}{u.is_plus ? <Crown className="size-6 text-sprinkle-star" /> : null}
             </h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] font-semibold text-night-muted">
@@ -118,7 +117,7 @@ export default async function Profile({ params }: Props) {
               {stats.readStreak > 1 && <span className="flex items-center gap-1 text-frost"><BookOpen className="size-3.5" />{stats.readStreak}-day reading</span>}
             </div>
           </div>
-          <div className="flex gap-2 pb-1">
+          <div className="order-2 ml-auto flex gap-2 pb-1 sm:order-3 sm:ml-0">
             {self ? (
               <Button variant="night" size="lg" asChild><Link href="/settings"><Pencil className="size-4" />Customize</Link></Button>
             ) : (
@@ -146,41 +145,10 @@ export default async function Profile({ params }: Props) {
         )}
       </section>
 
-      {/* flex-wrap with growing tiles: however the row breaks, the last row stretches to fill it (a grid left "Manga read" alone) */}
-      <dl className="flex flex-wrap gap-2.5">
-        {tiles.map((t) => (
-          <div key={t.k} className="min-w-[120px] flex-1 basis-[130px] rounded-3xl border-1.5 border-line bg-cream-card px-4 py-3.5">
-            <dt className="text-[10px] font-bold uppercase tracking-[.12em] text-plum-muted">{t.k}</dt>
-            <dd className="mt-1 font-mono text-[24px] leading-none" style={{ color: accent }}>{t.v}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <section className="rounded-box border-1.5 border-line bg-cream-card p-5">
-        <div className="flex items-end justify-between">
-          <div><div className="eyebrow">Achievements</div><h2 className="mt-1 text-xl font-extrabold tracking-[-.6px]">Badges</h2></div>
-          <div className="flex items-center gap-3">
-            {self && <Link href="/wrapped" className="flex items-center gap-1.5 rounded-full border-1.5 border-line bg-paper px-3 py-1.5 text-[12.5px] font-bold text-frost-text hover:border-frost-hot"><Sparkles className="size-3.5" />Your Wrapped</Link>}
-            <span className="font-mono text-[13px] text-plum-muted">{earnedBadges}/{badges.length}</span>
-          </div>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-          {badges.map((b) => (
-            <div key={b.key} title={b.earned ? b.desc : `Locked · ${b.desc}`} className={cn("flex items-center gap-3 rounded-2xl border-1.5 p-2.5 transition", b.earned ? "border-line bg-paper" : "border-dashed border-line-soft opacity-45")}>
-              <span
-                className={cn("grid size-10 flex-none place-items-center rounded-full border-1.5", !b.earned && "border-line-soft text-plum-faint")}
-                style={b.earned ? { background: `color-mix(in srgb, ${accent} 88%, white)`, borderColor: accent, color: "#17101e" } : undefined}
-              >
-                <BadgeIcon badge={b.key} className="size-[19px]" />
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-[13px] font-extrabold">{b.label}</span>
-                <span className="block truncate text-[11px] font-semibold text-plum-muted">{b.desc}</span>
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <div className="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <Receipt label="Stats" title="cupcake.gg" note={<>@{u.handle}&apos;s order so far</>} lines={lines} />
+        <StampCard badges={badges} self={self} />
+      </div>
 
       <ProfileCollections handle={u.handle} self={self} />
 
@@ -188,24 +156,23 @@ export default async function Profile({ params }: Props) {
         <div className="flex min-w-0 flex-col gap-6">
           {showcase.length > 0 && (
             <section className="rounded-box border-1.5 border-line bg-cream-card p-5">
-              <div className="eyebrow">Showcase</div>
-              <h2 className="mb-4 mt-1 text-xl font-extrabold tracking-[-.6px]">The ones that matter</h2>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <PanelHead title="the ones that matter" note={self ? "your showcase" : "their showcase"} />
+              <div className="grid grid-cols-2 gap-4 pt-3 sm:grid-cols-4">
                 {showcase.map((r, i) => (
-                  <Link key={r.mal_id} href={`/anime/${r.mal_id}`} className="group relative">
-                    <Poster src={r.image} className="aspect-[2/3] rounded-[20px] border-1.5 border-line shadow-poster transition duration-300 group-hover:-translate-y-1 group-hover:rotate-[-1deg]" />
-                    <span className="absolute left-2 top-2 grid size-8 place-items-center rounded-xl font-mono text-[14px] text-white" style={{ background: accent }}>{i + 1}</span>
-                    <div className="mt-2 line-clamp-2 text-[13px] font-extrabold leading-tight">{r.title}</div>
-                    {r.score ? <div className="text-[12px] font-bold text-plum-muted">★ {r.score}/10</div> : null}
+                  <Link key={r.mal_id} href={`/anime/${r.mal_id}`} className="paper group relative block rounded-md p-2 pb-3 shadow-lift transition duration-300 hover:-translate-y-1 hover:!rotate-0" style={{ rotate: `${[-2.2, 1.4, -.9, 1.9][i % 4]}deg` }}>
+                    <span aria-hidden className="tape -top-3 left-1/2 w-[62px] -translate-x-1/2 -rotate-3" />
+                    <Poster src={r.image} className="aspect-[2/3] rounded-sm" />
+                    <span className="mt-2 line-clamp-2 block text-[13px] font-extrabold leading-tight">{r.title}</span>
+                    <span className="mt-0.5 block font-hand text-[18px] leading-none text-[var(--ink-2)]">{r.score ? `${r.score}/10` : `no. ${i + 1}`}</span>
                   </Link>
                 ))}
               </div>
             </section>
           )}
           <section className="flex flex-col gap-3">
-            <h2 className="px-1 text-xl font-extrabold tracking-[-.6px]">{self ? "Your box" : `${u.display_name}’s box`}</h2>
+            <h2 className="px-1 font-display text-[28px] leading-none">{self ? "your box" : `${u.display_name}’s box`}</h2>
             {hidden ? (
-              <p className="flex items-center justify-center gap-2 rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 font-semibold text-plum-muted"><Lock className="size-4" />Their lists are private.</p>
+              <EmptyPlate title="their lists are private">That’s their business. Say hi instead.</EmptyPlate>
             ) : (
               <BoxGrid rows={rows} readOnly={!self} initialTab={rows.some((r) => r.status === "watching") ? "watching" : "all"} />
             )}
@@ -214,7 +181,7 @@ export default async function Profile({ params }: Props) {
           {mangaShelf.length > 0 && (
             <section className="rounded-box border-1.5 border-line bg-cream-card p-5">
               <div className="flex items-end justify-between">
-                <div><div className="eyebrow">On the shelf</div><h2 className="mt-1 text-xl font-extrabold tracking-[-.6px]">{self ? "Your manga" : `${u.display_name}’s manga`}</h2></div>
+                <PanelHead title={self ? "your manga" : `${u.display_name}’s manga`} note="on the shelf" className="mb-0" />
                 <span className="font-mono text-[13px] text-plum-muted">{mangaShelf.length}</span>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
@@ -233,7 +200,7 @@ export default async function Profile({ params }: Props) {
         <aside className="flex flex-col gap-4">
           {genres.length > 0 && (
             <section className="rounded-box border-1.5 border-line bg-cream-card p-5">
-              <div className="eyebrow mb-3">Genre mix</div>
+              <PanelHead title="genre mix" />
               <ul className="flex flex-col gap-2">
                 {genres.map(([g, n]) => (
                   <li key={g} className="grid grid-cols-[96px_1fr_24px] items-center gap-2 text-[12.5px] font-bold">
@@ -247,7 +214,7 @@ export default async function Profile({ params }: Props) {
           )}
           {watchingNow.length > 0 && (
             <section className="rounded-box border-1.5 border-line bg-cream-card p-5">
-              <div className="eyebrow mb-3">Watching now · {watchingNow.length}</div>
+              <PanelHead title="watching now" note={`${watchingNow.length} on the go`} />
               <div className="grid grid-cols-4 gap-2">
                 {watchingNow.slice(0, 8).map((m) => (
                   <Link key={m.imdb_id} href={`/movies/${m.media}-${m.imdb_id}`} title={m.title} className="relative block">
@@ -260,7 +227,7 @@ export default async function Profile({ params }: Props) {
           )}
           {movieRows.length > 0 && (
             <section className="rounded-box border-1.5 border-line bg-cream-card p-5">
-              <div className="eyebrow mb-3">Films &amp; series · {movieRows.length}{movieRows.some((m) => m.favorite) ? " · favourites first" : ""}</div>
+              <PanelHead title="films &amp; series" note={`${movieRows.length}${movieRows.some((m) => m.favorite) ? ", favourites first" : ""}`} />
               <div className="grid grid-cols-4 gap-2">
                 {movieRows.slice(0, 12).map((m) => <Link key={m.imdb_id} href={`/movies/${m.media}-${m.imdb_id}`} title={m.title}><Poster src={m.poster ?? `https://images.metahub.space/poster/small/${m.imdb_id}/img`} className="aspect-[2/3] rounded-xl transition hover:-translate-y-0.5" /></Link>)}
               </div>
@@ -268,14 +235,14 @@ export default async function Profile({ params }: Props) {
           )}
           {favs.length > 0 && !hidden && (
             <section className="rounded-box border-1.5 border-line bg-cream-card p-5">
-              <div className="eyebrow mb-3">Favourites · {favs.length}</div>
+              <PanelHead title="favourites" note={`${favs.length} of them`} />
               <div className="grid grid-cols-4 gap-2">
                 {favs.slice(0, 12).map((r) => <Link key={r.mal_id} href={`/anime/${r.mal_id}`} title={r.title}><Poster src={r.image} className="aspect-[2/3] rounded-xl transition hover:-translate-y-0.5" /></Link>)}
               </div>
             </section>
           )}
           <section className="rounded-box border-1.5 border-line bg-cream-card p-5">
-            <div className="eyebrow mb-3 flex items-center gap-1.5"><Radio className="size-3" />Activity</div>
+            <PanelHead title="lately" />
             {activity.length === 0 && <p className="text-[13px] text-plum-muted">Quiet so far.</p>}
             <ol className="scrollbar-none flex max-h-[460px] flex-col gap-3 overflow-y-auto pr-1">
               {activity.map((a, i) => (
@@ -288,7 +255,7 @@ export default async function Profile({ params }: Props) {
           </section>
           {latestComments.length > 0 && (
             <section className="rounded-box border-1.5 border-line bg-cream-card p-5">
-              <div className="eyebrow mb-3 flex items-center gap-1.5"><MessageSquare className="size-3" />Latest comments</div>
+              <PanelHead title="latest comments" />
               <ul className="flex flex-col gap-2.5">
                 {latestComments.map((cm) => (
                   <li key={cm.key}>

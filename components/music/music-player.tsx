@@ -173,18 +173,18 @@ export function MusicPlayer() {
   // collapsed: a small pill. Nothing queued: just the note.
   if (!open) {
     return (
-      <div className="fixed bottom-[calc(var(--dock-h)+env(safe-area-inset-bottom)+14px)] left-4 z-40 sm:bottom-[calc(var(--dock-h)+env(safe-area-inset-bottom)+24px)] sm:left-6">
+      <div className="fixed bottom-[calc(var(--dock-h)+env(safe-area-inset-bottom)+14px)] left-1.5 z-40 sm:bottom-[calc(var(--dock-h)+env(safe-area-inset-bottom)+24px)] sm:left-6">
         {hint && !track && (
           <button type="button" onClick={() => { dismissHint(); setOpen(true); }} className="mb-2 block max-w-[220px] rounded-2xl border-1.5 border-frost-hot bg-cream-card px-3.5 py-2 text-left text-[12.5px] font-bold shadow-halo animate-in fade-in slide-in-from-bottom-2">
             ♪ Listen to music while you watch. <span className="text-frost-text">Open the player</span>
           </button>
         )}
-        <div className={cn("flex items-center gap-1 rounded-full border-1.5 bg-cream-card p-1 shadow-halo", playing ? "border-frost-hot" : "border-line")}>
-          <button type="button" onClick={() => { dismissHint(); setOpen(true); }} aria-label="Open music player" className="flex h-10 min-w-10 items-center gap-2 rounded-full pl-1 pr-3 text-left hover:bg-cream-tint">
+        <div className={cn("flex w-fit items-center gap-1 rounded-full border-1.5 bg-cream-card p-0.5 shadow-halo sm:p-1", playing ? "border-frost-hot" : "border-line")}>
+          <button type="button" onClick={() => { dismissHint(); setOpen(true); }} aria-label="Open music player" className={cn("flex h-10 min-w-10 items-center gap-2 rounded-full pl-1 text-left hover:bg-cream-tint", track ? "pr-3" : "pr-1 sm:pr-3")}>
             {track ? cover(track, "size-8") : <span className="grid size-8 place-items-center text-frost-text"><Music2 className="size-[18px]" /></span>}
             {playing && <span aria-hidden className="flex h-4 items-end gap-[2px]">{[0, 1, 2].map((i) => <span key={i} className="w-[3px] rounded-full bg-frost-hot animate-pulse" style={{ height: `${40 + ((i * 37) % 60)}%`, animationDelay: `${i * 160}ms` }} />)}</span>}
             {track && <span className="hidden max-w-[150px] min-w-0 sm:block"><span className="block truncate text-[12.5px] font-extrabold leading-tight">{track.title}</span><span className="block truncate text-[11px] font-semibold text-plum-muted">{track.artist}</span></span>}
-            {!track && <span className="text-[12.5px] font-extrabold text-frost-text">Music</span>}
+            {!track && <span className="hidden text-[12.5px] font-extrabold text-frost-text sm:inline">Music</span>}
           </button>
           {track && (
             <button type="button" onClick={toggle} aria-label={playing ? "Pause music" : "Play music"} className="grid size-10 place-items-center rounded-full bg-frost text-frost-ink">
@@ -197,7 +197,7 @@ export function MusicPlayer() {
   }
 
   return (
-    <div role="dialog" aria-label="Music player" className="fixed bottom-[calc(var(--dock-h)+env(safe-area-inset-bottom)+14px)] left-4 z-40 flex max-h-[min(640px,calc(100svh-var(--dock-h)-2rem))] w-[min(360px,calc(100vw-2rem))] flex-col glass-strong overflow-hidden rounded-box shadow-halo animate-in fade-in slide-in-from-bottom-3 sm:bottom-6 sm:left-6">
+    <div role="dialog" aria-label="Music player" className="fixed bottom-[calc(var(--dock-h)+env(safe-area-inset-bottom)+14px)] left-4 z-40 flex max-h-[min(640px,calc(100svh-var(--dock-h)-2rem))] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-box border-2 border-line-hot bg-cream-card shadow-[0_6px_0_rgb(0_0_0/.28),0_24px_48px_-18px_rgb(0_0_0/.7)] animate-in fade-in slide-in-from-bottom-3 sm:bottom-6 sm:left-6">
       <div className="flex items-center gap-2 border-b-1.5 border-line-soft px-4 py-3">
         <Music2 className="size-4 text-frost-hot" /><span className="flex-1 text-[14px] font-extrabold">Music</span>
         <button type="button" onClick={() => setOpen(false)} aria-label="Minimise" className="grid size-8 place-items-center rounded-full hover:bg-cream-tint"><ChevronDown className="size-4" /></button>

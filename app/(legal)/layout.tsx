@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/shell/site-footer";
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="sticky top-0 z-40 border-b-1.5 border-line bg-cream-card/70 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b-1.5 border-line bg-cream-card">
         <div className="mx-auto flex max-w-[820px] items-center justify-between px-6 py-3">
           <Link href="/home" aria-label="cupcake.gg home" className="flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}

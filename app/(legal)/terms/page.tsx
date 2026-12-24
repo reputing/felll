@@ -5,8 +5,7 @@ const UPDATED = "October 22, 2026";
 export default function TermsPage() {
   return (
     <article className="mx-auto max-w-[820px] px-6 py-12">
-      <div className="eyebrow">Legal</div>
-      <h1 className="mt-1 text-[34px] font-extrabold tracking-[-1px] text-frost-deep">Terms of Service</h1>
+      <h1 className="font-display text-[38px] leading-tight text-frost-deep">Terms of Service</h1>
       <p className="mt-2 text-[13.5px] font-semibold text-plum-muted">Last updated {UPDATED}</p>
 
       <div className="mt-8 flex flex-col gap-7 text-[15px] leading-relaxed text-plum-body">

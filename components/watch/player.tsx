@@ -12,6 +12,7 @@ import { introIsSane, outroIsSane, useSkipPrefs } from "@/lib/use-skip-prefs";
 import { REACTIONS } from "@/lib/reactions";
 import { fetchAniSkip } from "@/lib/aniskip";
 import { clock, cn } from "@/lib/utils";
+import { Cherry } from "@/components/bake/art";
 import { WatchParty } from "./watch-party";
 import { SettingsPanel } from "./settings-panel";
 import { useSubs } from "./use-subs";
@@ -488,13 +489,13 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
     const ms = typeof navigator !== "undefined" ? navigator.mediaSession : undefined;
     if (!ms) return;
     const set = (a: MediaSessionAction, h: MediaSessionActionHandler | null) => { try { ms.setActionHandler(a, h); } catch { /* unsupported action */ } };
-    try { ms.metadata = new MediaMetadata({ title: `${meta.title} · Episode ${meta.ep}`, artist: "cupcake.gg", artwork: meta.image ? [{ src: meta.image }] : [] }); } catch { /* */ }
+    try { ms.metadata = new MediaMetadata({ title: meta.format === "Movie" ? meta.title : `${meta.title} · Episode ${meta.ep}`, artist: "cupcake.gg", artwork: meta.image ? [{ src: meta.image }] : [] }); } catch { /* */ }
     set("seekbackward", () => seekBy(-10));
     set("seekforward", () => seekBy(10));
     set("previoustrack", prevHref ? () => router.push(prevHref) : null);
     set("nexttrack", nextHref ? () => router.push(nextHref) : null);
     return () => { set("seekbackward", null); set("seekforward", null); set("previoustrack", null); set("nexttrack", null); };
-  }, [seekBy, prevHref, nextHref, router, meta.title, meta.ep, meta.image]);
+  }, [seekBy, prevHref, nextHref, router, meta.title, meta.ep, meta.image, meta.format]);
   const fullscreen = useCallback(() => {
     const el = box.current as (HTMLDivElement & { webkitRequestFullscreen?: () => void }) | null;
     const v = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void; webkitExitFullscreen?: () => void; webkitDisplayingFullscreen?: boolean }) | null;
@@ -623,7 +624,7 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
   const pct = dur ? (t / dur) * 100 : 0;
   const hidden = playing && idle && !hover && !menuOpen;
 
-  const bar = "grid size-10 place-items-center rounded-full text-white/90 transition hover:bg-white/15 hover:text-white";
+  const bar = "grid h-10 w-7 shrink-0 place-items-center rounded-full min-[390px]:w-8 sm:w-10 text-white/90 transition hover:bg-white/15 hover:text-white";
 
   // Everything drawn over the picture. While the player floats in its own window this is rendered
   // into that window through a portal (so React's events work there) and the <video> element alone is
@@ -716,6 +717,7 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
 
       {/* controls */}
       <div className={cn("absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-2 pb-1.5 pt-14 transition-opacity duration-300 sm:px-4 sm:pb-3", (hidden || nextIn !== null) && "pointer-events-none opacity-0")}>
+        <span className="pointer-events-none mb-0.5 block whitespace-nowrap text-right font-mono text-[11.5px] tabular-nums text-white/85 sm:hidden">{clock(t)} <span className="text-white/45">/ {clock(dur)}</span></span>
         <div
           className="group/seek relative mb-2 h-5 cursor-pointer"
           onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); setHover({ x: x * 100, t: x * dur }); }}
@@ -723,18 +725,18 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
           onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); if (video.current && dur) video.current.currentTime = ((e.clientX - r.left) / r.width) * dur; }}
           role="slider" aria-label="Seek" aria-valuemin={0} aria-valuemax={Math.round(dur)} aria-valuenow={Math.round(t)} tabIndex={-1}
         >
-          <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-white/20 transition-all group-hover/seek:h-1.5">
+          <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-white/20 transition-all group-hover/seek:h-2.5">
             <div className="absolute inset-y-0 left-0 bg-white/30" style={{ width: `${dur ? (buffered / dur) * 100 : 0}%` }} />
             {introStart != null && introEnd != null && dur > 0 && <div className="absolute inset-y-0 bg-sprinkle-butter/70" style={{ left: `${(introStart / dur) * 100}%`, width: `${((introEnd - introStart) / dur) * 100}%` }} />}
-            <div className="absolute inset-y-0 left-0 bg-frost" style={{ width: `${pct}%` }} />
+            <div className="seek-played absolute inset-y-0 left-0" style={{ width: `${pct}%` }} />
           </div>
-          <div className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-frost shadow-[0_0_0_4px_rgb(var(--glow)/.35)] opacity-0 transition group-hover/seek:opacity-100" style={{ left: `${pct}%` }} />
+          <Cherry className="pointer-events-none absolute top-1/2 size-5 -translate-x-1/2 -translate-y-[62%] drop-shadow-[0_2px_3px_rgb(0_0_0/.6)] transition group-hover/seek:scale-125" style={{ left: `${pct}%` }} />
           {dur > 0 && moments.map((m, i) => (
             <span key={i} className="pointer-events-none absolute top-0 -translate-x-1/2 text-[10px] leading-none opacity-80" style={{ left: `${Math.min(100, (m.at / dur) * 100)}%` }}>{m.emoji}</span>
           ))}
           {hover && dur > 0 && <div className="pointer-events-none absolute -top-8 -translate-x-1/2 rounded-lg bg-black/80 px-2 py-1 font-mono text-[11.5px] text-white" style={{ left: `${hover.x}%` }}>{clock(hover.t)}</div>}
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center sm:gap-1">
           <button type="button" className={bar} onClick={toggle} aria-label={playing ? "Pause" : "Play"}>{playing ? <Pause className="size-5" fill="currentColor" /> : <Play className="size-5" fill="currentColor" />}</button>
           <button type="button" className={cn(bar, "relative")} onClick={() => seekBy(-10)} aria-label="Back 10 seconds" title="Back 10s (J)"><RotateCcw className="size-[19px]" /><span className="pointer-events-none absolute text-[7.5px] font-black leading-none">10</span></button>
           <button type="button" className={cn(bar, "relative")} onClick={() => seekBy(10)} aria-label="Forward 10 seconds" title="Forward 10s (L)"><RotateCw className="size-[19px]" /><span className="pointer-events-none absolute text-[7.5px] font-black leading-none">10</span></button>
@@ -746,7 +748,7 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
               onChange={(e) => { const v = video.current!; v.volume = Number(e.target.value); v.muted = v.volume === 0; }}
               className="w-0 accent-[var(--frost)] opacity-0 transition-all group-hover/vol:w-20 group-hover/vol:opacity-100 focus:w-20 focus:opacity-100" />
           </div>
-          <span className="ml-2 font-mono text-[12.5px] text-white/85 tabular-nums">{clock(t)} <span className="text-white/45">/ {clock(dur)}</span></span>
+          <span className="ml-2 hidden whitespace-nowrap font-mono text-[12.5px] text-white/85 tabular-nums sm:inline">{clock(t)} <span className="text-white/45">/ {clock(dur)}</span></span>
           <span className="flex-1" />
           <div className="relative">
             <button type="button" className={cn(bar, reactOpen && "text-frost")} onClick={() => setReactOpen((o) => !o)} aria-label="React" aria-expanded={reactOpen}><Smile className="size-5" /></button>

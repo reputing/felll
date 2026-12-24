@@ -5,6 +5,7 @@ import { Heart, Star } from "lucide-react";
 import { Poster } from "@/components/poster";
 import { cn, STATUS_LABEL } from "@/lib/utils";
 import type { ListItem } from "@/lib/movie-user";
+import { EmptyPlate } from "@/components/bake/empty";
 
 // "My list" for films and series: the same tabs a member's anime box has (watching, plan to watch, completed, on hold,
 // dropped) plus favourites, and a switch between films and series.
@@ -31,9 +32,9 @@ export function MovieList({ rows, initialTab }: { rows: ListItem[]; initialTab: 
         ))}
       </div>
       {shown.length === 0 ? (
-        <p className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center font-semibold text-plum-muted">
-          {rows.length === 0 ? "Nothing here yet. Open a film or series and press “Add to my list”." : "Nothing in this tab."}
-        </p>
+        <EmptyPlate title={rows.length === 0 ? "your list is empty" : "nothing in this tab"}>
+          {rows.length === 0 ? "Open a film or series and press “Add to my list”." : "Try another tab."}
+        </EmptyPlate>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3.5">
           {shown.map((r) => (

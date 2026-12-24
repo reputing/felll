@@ -15,7 +15,7 @@ export function Poster({
   src, alt = "", color, className, eager, sizes, fallbackSrc, label,
 }: { src: string | null | undefined; alt?: string; color?: string; className?: string; eager?: boolean; sizes?: string; fallbackSrc?: string | null; label?: string }) {
   // `fallbackSrc` is tried when `src` fails (an episode still that does not exist yet falls back to the show's picture); `label` is
-  // written on the tile when neither loads, so a missing poster still says what it was
+  // written on the tile when neither loads or there's none, so a missing poster still says what it was
   const [failed, setFailed] = useState(false);
   const [useFallback, setUseFallback] = useState(false);
   useEffect(() => { setFailed(false); setUseFallback(false); }, [src, fallbackSrc]);
@@ -35,10 +35,8 @@ export function Poster({
           onError={() => (!useFallback && fallbackSrc ? setUseFallback(true) : setFailed(true))}
           className="absolute inset-0 size-full object-cover"
         />
-      ) : failed ? (
-        label ? <span className="absolute inset-0 grid place-items-center p-2 text-center text-[11.5px] font-extrabold leading-tight text-plum-muted">{label}</span>
-          : <span aria-hidden className="absolute inset-0 grid place-items-center text-[clamp(14px,30%,28px)] text-plum-faint/70">✿</span>
-      ) : null}
+      ) : label ? <span className="absolute inset-0 grid place-items-center p-2 text-center text-[11.5px] font-extrabold leading-tight text-plum-muted">{label}</span>
+        : <span aria-hidden className="absolute inset-0 grid place-items-center text-[clamp(14px,30%,28px)] text-plum-faint/70">✿</span>}
     </span>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronDown, Eye, Heart, Star, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, Eye, Heart, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SaveIcon } from "@/components/icons";
 import { AddToCollection } from "@/components/collections/add-button";
 import { POPUP, POPUP_ITEM, POPUP_SEPARATOR } from "@/components/ui/popup";
 import { toast } from "@/lib/store";
+import { CherryRating } from "@/components/bake/cherry-rating";
 import { cn, STATUS_LABEL, STATUSES, type ListStatus } from "@/lib/utils";
 
 // The same controls an anime page has (a status, a favourite, a ten-point rating), for a film or a series. It loads the
@@ -14,12 +15,10 @@ export interface TitleRef { imdb: string; media: "movie" | "tv"; title: string; 
 interface Entry { status: ListStatus | null; score: number | null; favorite: boolean; progress: number }
 
 const DOT: Record<string, string> = { watching: "#4fbf9c", planning: "#4aa6dd", completed: "#9479e8", paused: "#e0a93a", dropped: "#ef8a5c" };
-const WORDS = ["", "Appalling", "Horrible", "Very bad", "Bad", "Average", "Fine", "Good", "Very good", "Great", "Masterpiece"];
 const EMPTY: Entry = { status: null, score: null, favorite: false, progress: 0 };
 
 export function TitleActions({ t, cupcake }: { t: TitleRef; cupcake?: { avg: number | null; n: number } }) {
   const [e, setE] = useState<Entry | null>(null);
-  const [hover, setHover] = useState<number | null>(null);
 
   useEffect(() => {
     let on = true;
@@ -40,7 +39,6 @@ export function TitleActions({ t, cupcake }: { t: TitleRef; cupcake?: { avg: num
     } catch { setE(before); toast("Couldn’t save that, try again"); }
   };
   const noun = t.media === "tv" ? "series" : "film";
-  const shown = hover ?? cur.score ?? 0;
 
   return (
     <div className="flex flex-col gap-3">
@@ -91,28 +89,8 @@ export function TitleActions({ t, cupcake }: { t: TitleRef; cupcake?: { avg: num
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-3">
-          <span className="eyebrow">Your rating</span>
-          <span className="text-[12px] font-bold text-frost-text">
-            {shown ? `${shown}/10 · ${WORDS[shown]}` : `Rate this ${noun}`}
-            {cupcake?.avg != null && <span className="ml-2 text-plum-muted">cupcake {cupcake.avg.toFixed(1)} · {cupcake.n} {cupcake.n === 1 ? "rating" : "ratings"}</span>}
-          </span>
-        </div>
-        <div className="flex items-center gap-0.5" onMouseLeave={() => setHover(null)} role="radiogroup" aria-label="Rate out of 10">
-          {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={cur.score === n} aria-label={`${n} out of 10`}
-              onMouseEnter={() => setHover(n)} onFocus={() => setHover(n)} onBlur={() => setHover(null)}
-              onClick={() => save({ score: n }, `Rated ${n}/10`)}
-              className="grid h-9 flex-1 place-items-center rounded-lg transition hover:scale-110">
-              <Star className={cn("size-[22px] transition-colors", n <= shown ? "fill-sprinkle-star text-sprinkle-star" : "text-line-hot")} strokeWidth={2} />
-            </button>
-          ))}
-          {cur.score != null && (
-            <button type="button" aria-label="Clear rating" onClick={() => save({ score: null }, "Rating cleared")} className="ml-1 grid size-8 place-items-center rounded-full text-plum-muted hover:bg-cream-tint hover:text-frost-text"><X className="size-3.5" strokeWidth={2.8} /></button>
-          )}
-        </div>
-      </div>
+      <CherryRating score={cur.score} onRate={(n) => save({ score: n }, `Rated ${n}/10`)} onClear={() => save({ score: null }, "Rating cleared")} empty={`rate this ${noun}`}
+        extra={cupcake?.avg != null ? `cupcake ${cupcake.avg.toFixed(1)} · ${cupcake.n} ${cupcake.n === 1 ? "rating" : "ratings"}` : null} />
     </div>
   );
 }

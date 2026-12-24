@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, Clapperboard, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { getAnime, getEpisodeList, getRecommendations, getSimilar, nextAiring, episodeAt } from "@/lib/jikan";
+import { getAnime, getEpisodeList, getRecommendations, getSimilar, nextAiring, episodeAt, premiereAt } from "@/lib/jikan";
 import { anivexaEnabled, fetchAnivexaCatalog, malToAnilist } from "@/lib/anivexa";
 import { fetchAnizipEpisodes } from "@/lib/anizip";
 import { getFillers } from "@/lib/fillers";
@@ -12,23 +12,23 @@ import { cn } from "@/lib/utils";
 import { Shelf } from "@/components/shelf";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
-import { Countdown } from "@/components/countdown";
-import { Poster } from "@/components/poster";
 import { ShareButton } from "@/components/share";
-import { TrailerButton } from "@/components/trailer";
 import { Comments } from "@/components/comments/comments";
 import { LibraryControls } from "@/components/anime/library-controls";
 import { Player, type Source, type Track } from "@/components/watch/player";
 import { EpisodeRail, type EpisodeEntry } from "@/components/watch/episode-rail";
 import { FlixServers } from "@/components/watch/flix-servers";
-import { Reactions, RequestButton, WatchBeacon } from "@/components/watch/bits";
+import { Reactions, WatchBeacon } from "@/components/watch/bits";
+import { NoVideo } from "@/components/watch/no-video";
+import { FilmCard } from "@/components/watch/film-card";
+import { PipedFrame } from "@/components/bake/piped-frame";
 
 type Props = { params: Promise<{ id: string; ep: string }>; searchParams: Promise<{ t?: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { id, ep } = await params;
   const a = await getAnime(Number(id)).catch(() => null);
-  return { title: a ? `${a.title} · EP ${ep}` : "Watch" };
+  return { title: a ? (a.group === "film" ? a.title : `${a.title} · EP ${ep}`) : "Watch" };
 }
 
 type EpRow = { id: number; number: number; title: string | null; intro_start: number | null; intro_end: number | null; outro_start: number | null };
@@ -91,6 +91,15 @@ export default async function WatchPage({ params, searchParams }: Props) {
       if (prov.dub.includes(ep)) anivexaSources.push({ id: `anivexa:${prov.slug}:${anilistId}:dub:${ep}`, label: prov.name, audio: "dub" });
     }
   }
+  // Before a premiere there is nothing to stream: outside listings sometimes invent an "episode 1" for one, which put a
+  // dead player where the countdown belongs. Only our own uploads count until it's out.
+  const now = Math.floor(Date.now() / 1000);
+  const premiere = a.status === "Not yet aired" ? premiereAt(a) : null;
+  const unreleased = a.status === "Not yet aired" && (premiere == null || premiere > now);
+  if (unreleased) {
+    anivexaEps = new Set();
+    anivexaSources.length = 0;
+  }
   const allSources: Source[] = [...sources, ...anivexaSources];
 
   // Episode count spans the self-hosted vault and Anivexa, so ongoing shows
@@ -109,8 +118,10 @@ export default async function WatchPage({ params, searchParams }: Props) {
   const startAt = Number(sp.t) || (saved && !(saved.duration && saved.position / saved.duration > 0.9) ? saved.position : 0);
   const info = list.items.find((e) => e.number === ep);
   const az = anizip[ep];
-  const epTitle = here?.title || az?.title || info?.title || (a.group === "film" ? a.title : `Episode ${ep}`);
-  const epOverview = a.group === "film" ? null : az?.overview ?? null;
+  const film = a.group === "film";
+  // a film is one sitting: it's never "episode 1"
+  const epTitle = film ? a.title : here?.title || az?.title || info?.title || `Episode ${ep}`;
+  const epOverview = film ? null : az?.overview ?? null;
   const nextHref = ep < total ? `/watch/${id}/${ep + 1}` : null;
   const prevHref = ep > 1 ? `/watch/${id}/${ep - 1}` : null;
   const others = watchers.results as { handle: string; avatar_url: string | null; accent: string }[];
@@ -135,88 +146,80 @@ export default async function WatchPage({ params, searchParams }: Props) {
       fillerKind: fillers ? fillers[n] ?? null : null,
     };
   });
-  const next = nextAiring(a);
-  const nextEp = next ? episodeAt(a, next) : null;
-  // trust Jikan's own air dates over the weekly-slot estimate
+  // Not out yet: a show that hasn't premiered counts down to its premiere; an airing one to the weekly slot (Jikan's own
+  // air dates win over the estimate). Without either we can't tell, so nothing is locked.
+  const next = unreleased ? premiere : nextAiring(a);
+  const nextEp = unreleased ? 1 : next ? episodeAt(a, next) : null;
   const airedAlready = !!info?.aired && Date.parse(info.aired) < Date.now();
-  const notYet = !here && !airedAlready && nextEp != null && ep >= nextEp;
-  // For a currently-airing show, episodes at/after the next broadcast slot aren't
-  // out yet — the rail locks them and badges the next one with its countdown.
-  // With no schedule we can't tell, so nothing is locked.
-  const airedThrough = a.airing && nextEp != null ? nextEp - 1 : total;
+  const lastAired = list.items.filter((e) => e.aired && Date.parse(e.aired) < Date.now()).reduce((m, e) => Math.max(m, e.number), 0);
+  const unaired = !allSources.length && !here && !airedAlready && (unreleased || (nextEp != null && ep >= nextEp) || (a.airing && !next && lastAired > 0 && ep > lastAired));
+  const dropsAt = unaired && next && nextEp != null && ep >= nextEp ? next + (ep - nextEp) * 7 * 86400 : null;
+  const expected = a.season && a.year ? `${a.season} ${a.year}` : a.year ? String(a.year) : null;
+  const airedThrough = unreleased ? 0 : a.airing && nextEp != null ? nextEp - 1 : total;
+  // follow state for "tell me when it drops" (own query so a lagging migration can't break the page)
+  let following = false;
+  if (unaired && !film) try { following = !!(await d.prepare("select 1 from show_follows where user_id = ? and mal_id = ?").bind(me.id, id).first()); } catch { /* table not ready */ }
 
   return (
     <div className="mx-auto flex max-w-[1560px] flex-col gap-5 px-3 pb-12 pt-4 sm:px-5">
       <WatchBeacon malId={id} episode={ep} title={a.title} />
-      <nav aria-label="breadcrumb" className="flex items-center gap-1.5 px-1 text-[12.5px] font-bold text-plum-muted">
-        <Link href={`/anime/${id}`} className="truncate hover:text-frost-text">{a.title}</Link>
-        <ChevronRight className="size-3.5 flex-none" />
-        <span className="flex-none text-frost-text">Episode {ep}</span>
+      <nav aria-label="breadcrumb" className="flex min-w-0 items-center gap-2 px-1">
+        <Link href={`/anime/${id}`} className="flex min-h-9 min-w-0 items-center gap-1.5 rounded-full text-[13.5px] font-extrabold text-plum-muted hover:text-frost-text">
+          <ChevronLeft className="size-4 flex-none" /><span className="truncate">{a.title}</span>
+        </Link>
+        <span className="flex-none font-hand text-[20px] leading-none text-frost-text">{film ? "the film" : `episode ${ep}`}</span>
       </nav>
 
       <div className="watch-grid grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
-          {allSources.length ? (
-            <Player
-              key={here?.id ?? `ext-${ep}`}
-              sources={allSources}
-              subtitles={subtitles}
-              intro={{ start: here?.intro_start ?? null, end: here?.intro_end ?? null }}
-              outroStart={here?.outro_start ?? null}
-              nextHref={nextHref && (vaultSet.has(ep + 1) || anivexaEps.has(ep + 1)) ? nextHref : null}
-              prevHref={prevHref}
-              startAt={startAt}
-              poster={a.banner}
-              meta={{ malId: id, ep, title: a.title, image: a.posterSm, episodes: a.episodes, format: a.format }}
-            />
-          ) : (
-            <div className="relative grid aspect-video place-items-center overflow-hidden rounded-[26px] border-1.5 border-night-line bg-night p-6 text-center text-night-text">
-              <div aria-hidden className="absolute inset-0 opacity-30"><Poster src={a.poster} className="size-full blur-2xl saturate-150" /></div>
-              <div className="relative flex max-w-[460px] flex-col items-center gap-4">
-                <span className="grid size-16 place-items-center rounded-3xl bg-night-line"><Clapperboard className="size-7 text-frost" /></span>
-                {notYet && next ? (
-                  <>
-                    <h1 className="text-[24px] font-extrabold tracking-tight">Episode {ep} hasn’t aired yet</h1>
-                    <Countdown at={next + (ep - nextEp!) * 7 * 86400} className="text-[30px] text-frost" />
-                    <p className="text-[13.5px] text-night-muted">It drops {a.broadcast.day} at {a.broadcast.time} JST. Check back then.</p>
-                  </>
-                ) : (
-                  <>
-                    <h1 className="text-[24px] font-extrabold tracking-tight">Not in the vault yet</h1>
-                    <p className="text-[14px] leading-relaxed text-night-muted">Nobody’s uploaded episode {ep} of {a.title} to cupcake yet. Request it, and you’ll get a ping when it lands.</p>
-                    <div className="flex flex-wrap justify-center gap-2">
-                      <RequestButton malId={id} title={a.title} image={a.posterSm} votes={request?.votes ?? 0} voted={!!request?.voted} />
-                      {a.trailer && <TrailerButton id={a.trailer} title={a.title}><Button size="lg" variant="night"><Play className="size-4" />Trailer</Button></TrailerButton>}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          )}
+          <div className="player-plate">
+            <PipedFrame inset={4} radius={29} dot={6} gap={12} />
+            {allSources.length ? (
+              <Player
+                key={here?.id ?? `ext-${ep}`}
+                sources={allSources}
+                subtitles={subtitles}
+                intro={{ start: here?.intro_start ?? null, end: here?.intro_end ?? null }}
+                outroStart={here?.outro_start ?? null}
+                nextHref={nextHref && (vaultSet.has(ep + 1) || anivexaEps.has(ep + 1)) ? nextHref : null}
+                prevHref={prevHref}
+                startAt={startAt}
+                // the episode's own still when there is one (a show's banner is its trailer's title card)
+                poster={az?.image ?? (film ? a.poster : a.banner)}
+                meta={{ malId: id, ep, title: a.title, image: a.posterSm, episodes: a.episodes, format: a.format }}
+              />
+            ) : (
+              <NoVideo malId={id} title={a.title} image={a.posterSm} ep={ep} film={film} trailer={a.trailer}
+                unaired={unaired} dropsAt={dropsAt} expected={expected} follow={film ? null : following}
+                request={{ votes: request?.votes ?? 0, voted: !!request?.voted }} streaming={a.streaming} />
+            )}
+          </div>
 
           {/* optional extra servers from another site's player: collapsed, labelled, sandboxed (components/watch/flix-servers.tsx) */}
-          {a.format !== "Movie" && <FlixServers anilistId={anilistId} episode={ep} />}
+          {a.format !== "Movie" && !unaired && <FlixServers anilistId={anilistId} episode={ep} />}
 
           <div className="flex flex-wrap items-start justify-between gap-4 rounded-box border-1.5 border-line bg-cream-card p-5">
             <div className="min-w-0">
-              <div className="eyebrow">Episode {ep}{info?.aired ? ` · aired ${new Date(info.aired).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })}` : ""}{info?.filler ? " · filler" : ""}</div>
-              <h2 className="mt-1 text-balance text-[22px] font-extrabold leading-tight tracking-[-.6px]">{epTitle}</h2>
-              <Link href={`/anime/${id}`} className="text-[13.5px] font-bold text-frost-text hover:text-frost-deep">{a.title}</Link>
-              {epOverview && <p className="mt-2 max-w-prose text-[13.5px] leading-relaxed text-plum-muted">{epOverview}</p>}
+              <p className="font-hand text-[19px] leading-none text-plum-muted">
+                {[film ? "film" : epTitle === `Episode ${ep}` ? null : `episode ${ep}`, info?.aired ? `aired ${new Date(info.aired).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })}` : null, film ? null : info?.filler ? "filler" : null].filter(Boolean).join(" · ")}
+              </p>
+              <h2 className="mt-1.5 text-balance font-display text-[26px] leading-[1.1]">{epTitle}</h2>
+              {!film && <Link href={`/anime/${id}`} className="mt-1 inline-block text-[14px] font-extrabold text-frost-text hover:text-frost-deep">{a.title}</Link>}
+              {epOverview && <p className="mt-2 max-w-prose text-[14px] leading-relaxed text-plum-muted">{epOverview}</p>}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {prevHref && <Button variant="outline" asChild><Link href={prevHref}><ChevronLeft className="size-4" />Prev</Link></Button>}
               {nextHref && <Button asChild><Link href={nextHref}>Next<ChevronRight className="size-4" /></Link></Button>}
-              <ShareButton path={`/watch/${id}/${ep}`} title={`${a.title} · EP ${ep}`} variant="outline" />
+              <ShareButton path={`/watch/${id}/${ep}`} title={film ? a.title : `${a.title} · EP ${ep}`} variant="outline" />
             </div>
-            <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t-1.5 border-line-soft pt-4">
+            <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-line-soft pt-4">
               <Reactions malId={id} ep={ep} />
               <LibraryControls anime={refOf(a)} compact />
             </div>
             {others.length > 0 && (
               <div className="flex w-full items-center gap-2.5 rounded-2xl bg-cream-tint px-3.5 py-2.5 text-[13px] font-bold">
                 <span className="flex -space-x-2">{others.slice(0, 6).map((o) => <Link key={o.handle} href={`/u/${o.handle}`}><Avatar src={o.avatar_url} name={o.handle} size={28} className="ring-2 ring-cream-tint" /></Link>)}</span>
-                <span><span className="text-frost-text">{others.length}</span> {others.length === 1 ? "member is" : "members are"} on this episode with you</span>
+                <span><span className="text-frost-text">{others.length}</span> {others.length === 1 ? "member is" : "members are"} {film ? "watching this" : "on this episode"} with you</span>
                 <span className="ml-auto size-2 rounded-full bg-sprinkle-mint animate-pulse-dot" />
               </div>
             )}
@@ -226,11 +229,13 @@ export default async function WatchPage({ params, searchParams }: Props) {
             <Shelf eyebrow="If you’re enjoying this" title="You might also like" items={suggestions} />
           )}
 
-          <Comments malId={id} episode={ep} title={a.title} image={a.posterSm} heading={`Episode ${ep} talk`} />
+          <Comments malId={id} episode={ep} film={film} title={a.title} image={a.posterSm} heading={film ? "film talk" : `episode ${ep} talk`} />
         </div>
 
-        <EpisodeRail id={id} current={ep} total={total} streamableCount={streamableSet.size} episodes={episodeEntries}
-          airing={a.airing} airedThrough={airedThrough} nextEp={nextEp} nextAt={next} broadcast={a.broadcast} />
+        {film ? <FilmCard a={a} /> : (
+          <EpisodeRail id={id} current={ep} total={total} streamableCount={streamableSet.size} episodes={episodeEntries}
+            airing={a.airing || unreleased} airedThrough={airedThrough} nextEp={nextEp} nextAt={next} broadcast={a.broadcast} />
+        )}
       </div>
     </div>
   );

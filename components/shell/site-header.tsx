@@ -6,14 +6,16 @@ import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { SaveIcon } from "@/components/icons";
 import { POPUP, POPUP_ITEM } from "@/components/ui/popup";
+import { LiveDrip } from "@/components/bake/live-drip";
+import { Cherry } from "@/components/bake/art";
 import { set, useBox } from "@/lib/store";
 import { cn, pad2 } from "@/lib/utils";
 import { OnlinePill } from "./online-pill";
 import { NotificationsBell } from "./notifications";
 import { UserMenu, type MenuUser } from "./user-menu";
 
-// A few primary links up top; the rest tuck into a "More" menu so the bar
-// stays uncluttered as new sections (manga, movies) arrive.
+// The top of the cake: a band of glaze with its drips hanging over the page. The page you are on is a dollop of cream with a
+// cherry on it.
 const PRIMARY = [
   { href: "/home", label: "Explore" },
   { href: "/browse", label: "Anime" },
@@ -31,12 +33,15 @@ const MORE = [
   { href: "/shh", label: "Proxy" },
 ];
 
+const navItem = "relative flex h-11 items-center gap-1 rounded-full px-3.5 text-[14.5px] font-extrabold whitespace-nowrap transition";
+
 // The private AI corner (/shh) is intentionally NOT in the nav — it's secret,
 // reached only by typing the URL. hideSlogan hides the cupcake.gg wordmark.
 export function SiteHeader({ user, unread, hideSlogan }: { user: MenuUser; unread: number; hideSlogan?: boolean }) {
   const path = usePathname();
   const savedN = useBox((s) => Object.values(s.lib).filter((e) => e.status).length);
   const [scrolled, setScrolled] = useState(false);
+  const on = (href: string) => path === href || path.startsWith(href + "/");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -54,63 +59,67 @@ export function SiteHeader({ user, unread, hideSlogan }: { user: MenuUser; unrea
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-2.5 sm:px-5">
-      <div className={cn(
-        "glass-strong mx-auto flex max-w-[1560px] items-center gap-2 rounded-shell transition-all duration-300 sm:gap-4",
-        scrolled ? "min-h-[54px] py-1.5 pl-3 pr-2 sm:min-h-[56px] sm:pl-6 sm:pr-2.5" : "min-h-[60px] py-2 pl-3 pr-2 sm:min-h-[72px] sm:py-2.5 sm:pl-7 sm:pr-2.5",
-      )}>
-        <Link href="/home" aria-label="cupcake.gg home" className="flex flex-none items-center gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/cupcake.png" alt="" width={40} height={40} className="size-9 flex-none drop-shadow-[0_3px_8px_rgb(var(--glow)/.4)] transition-transform duration-300 hover:-rotate-6 hover:scale-105 sm:size-10" />
-          {!hideSlogan && (
-            <span className="hidden text-[23px] font-extrabold leading-none tracking-[-.6px] text-frost-brand sm:inline sm:text-[25px]">
-              cupcake<span className="font-bold text-plum-faint">.gg</span>
+    <header className="sticky top-0 z-40">
+      <div className="relative bg-ganache text-ganache-ink">
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/25 to-transparent" />
+        <div className={cn("relative mx-auto flex max-w-[1560px] items-center gap-2 px-3 transition-[height] duration-300 sm:gap-3 sm:px-5", scrolled ? "h-[60px]" : "h-[64px] sm:h-[72px]")}>
+          <Link href="/home" aria-label="cupcake.gg home" className="group flex flex-none items-center gap-2">
+            <span className={cn("relative grid size-12 place-items-center rounded-full bg-cream-card shadow-[0_6px_14px_-6px_rgb(0_0_0/.5),inset_0_-3px_0_rgb(0_0_0/.08)] transition-all duration-300", !scrolled && "sm:size-[60px] sm:translate-y-1.5")}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/cupcake.png" alt="" width={46} height={46} className={cn("size-9 group-hover:animate-jelly", !scrolled && "sm:size-11")} />
             </span>
-          )}
-        </Link>
-        <nav aria-label="main" className="ml-1 hidden items-center gap-0 lg:flex">
-          {PRIMARY.map((n) => {
-            const on = path === n.href || path.startsWith(n.href + "/");
-            return (
-              <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined}
-                className={cn("relative flex h-11 items-center px-2.5 text-[14px] font-bold whitespace-nowrap text-plum-body transition-colors hover:text-plum", on && "text-frost-text after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-[3px] after:rounded-full after:bg-frost-hot")}>
+            {!hideSlogan && (
+              <span className="hidden font-display text-[26px] leading-none xl:inline">
+                cupcake<span className="text-[18px] opacity-70">.gg</span>
+              </span>
+            )}
+          </Link>
+          <nav aria-label="main" className="ml-1 hidden items-center gap-1 lg:flex">
+            {PRIMARY.map((n) => (
+              <Link key={n.href} href={n.href} aria-current={on(n.href) ? "page" : undefined}
+                className={cn(navItem, on(n.href) ? "bg-filling text-frost-ink shadow-press" : "hover:bg-white/18 hover:-rotate-2")}>
                 {n.label}
+                {on(n.href) && <Cherry className="absolute -top-2.5 right-0.5 size-[22px] rotate-12" />}
               </Link>
-            );
-          })}
-          <Menu.Root modal={false}>
-            <Menu.Trigger className={cn("group flex h-11 items-center gap-1 px-2.5 text-[14px] font-bold text-plum-body outline-none transition-colors hover:text-plum", MORE.some((n) => path === n.href || path.startsWith(n.href + "/")) && "text-frost-text")}>
-              More <ChevronDown className="size-4 transition group-data-[state=open]:rotate-180" />
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Content align="start" sideOffset={8} className={cn(POPUP, "w-[180px]")}>
-                {MORE.map((n) => {
-                  const on = path === n.href || path.startsWith(n.href + "/");
-                  return (
+            ))}
+            <Menu.Root modal={false}>
+              <Menu.Trigger className={cn("group", navItem, MORE.some((n) => on(n.href)) ? "bg-filling text-frost-ink shadow-press" : "hover:bg-white/18")}>
+                More <ChevronDown className="size-4 transition group-data-[state=open]:rotate-180" />
+                {MORE.some((n) => on(n.href)) && <Cherry className="absolute -top-2.5 right-0.5 size-[22px] rotate-12" />}
+              </Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Content align="start" sideOffset={12} className={cn(POPUP, "w-[190px]")}>
+                  {MORE.map((n) => (
                     <Menu.Item key={n.href} asChild className={POPUP_ITEM}>
-                      <Link href={n.href}><span className="flex-1">{n.label}</span>{on && <Check className="size-4" strokeWidth={3} />}</Link>
+                      <Link href={n.href}><span className="flex-1">{n.label}</span>{on(n.href) && <Check className="size-4" strokeWidth={3} />}</Link>
                     </Menu.Item>
-                  );
-                })}
-              </Menu.Content>
-            </Menu.Portal>
-          </Menu.Root>
-        </nav>
-        <div className="hidden flex-1 md:block" />
-        <button type="button" onClick={() => set({ palette: true })} className="group relative flex h-11 min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap rounded-full border border-[var(--glass-line)] bg-black/[.06] pl-[40px] pr-3 text-left text-sm font-medium text-plum-muted transition hover:border-frost-hot md:min-w-[150px] md:flex-[0_1_300px] md:pr-[60px] dark:bg-white/[.04]">
-          <Search aria-hidden className="absolute left-4 size-[17px] text-plum-muted" strokeWidth={2.2} />
-          <span className="truncate">Find your next watch…</span>
-          <kbd className="absolute right-2.5 hidden h-6 items-center md:flex rounded-[7px] border border-line bg-cream-tint px-[7px] font-mono text-[11.5px] text-plum-muted">⌘K</kbd>
-        </button>
-        {/* The online count + who's-watching list is cramped and intrusive on
-            phones, so show it from sm up only. */}
-        <div className="hidden sm:block"><OnlinePill /></div>
-        <Link href="/box" className="hidden h-11 items-center gap-2 px-1.5 font-bold hover:text-frost-text sm:flex">
-          <SaveIcon on={savedN > 0} className="size-[17px]" /> <span className="hidden 2xl:inline">Saved</span> <span className="font-mono text-[12.5px] text-frost-text">{pad2(savedN)}</span>
-        </Link>
-        <span aria-hidden className="hidden h-7 w-[1.5px] bg-line sm:block" />
-        <NotificationsBell unread={unread} />
-        <UserMenu user={user} />
+                  ))}
+                </Menu.Content>
+              </Menu.Portal>
+            </Menu.Root>
+          </nav>
+          <div className="hidden flex-1 md:block" />
+          {/* the search box is an order ticket: notched at both ends */}
+          <button type="button" onClick={() => set({ palette: true })}
+            className="relative flex h-11 min-w-0 flex-1 items-center gap-2.5 overflow-hidden whitespace-nowrap bg-cream-card pl-5 pr-4 text-left text-[14px] font-bold text-plum-muted transition hover:text-plum md:flex-[0_1_300px]"
+            style={{ borderRadius: 14, WebkitMaskImage: "radial-gradient(circle at 0 50%, #0000 8px, #000 8.5px), radial-gradient(circle at 100% 50%, #0000 8px, #000 8.5px)", WebkitMaskComposite: "source-in", maskImage: "radial-gradient(circle at 0 50%, #0000 8px, #000 8.5px), radial-gradient(circle at 100% 50%, #0000 8px, #000 8.5px)", maskComposite: "intersect" }}>
+            <Search aria-hidden className="size-[18px] flex-none" strokeWidth={2.4} />
+            <span className="truncate">What are we watching?</span>
+            <kbd className="ml-auto hidden h-6 flex-none items-center rounded-lg border border-dashed border-line-hot px-[7px] font-mono text-[11.5px] md:flex">⌘K</kbd>
+          </button>
+          <div className="flex flex-none items-center gap-0.5 rounded-full bg-cream-card p-1 text-plum shadow-[inset_0_-3px_0_rgb(0_0_0/.08)] sm:gap-1">
+            {/* The online count + who's-watching list is cramped on phones, so show it from sm up only. */}
+            <div className="hidden md:block"><OnlinePill /></div>
+            <Link href="/box" aria-label={`Your box, ${savedN} saved`} className="hidden h-10 items-center gap-1.5 rounded-full px-2.5 font-extrabold hover:bg-cream-tint hover:text-frost-text sm:flex">
+              <SaveIcon on={savedN > 0} className="size-[18px]" /> <span className="font-mono text-[12.5px] text-frost-text">{pad2(savedN)}</span>
+            </Link>
+            <NotificationsBell unread={unread} />
+            <UserMenu user={user} />
+          </div>
+        </div>
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 top-full -mt-px">
+        <LiveDrip seed={7} base={3} min={3} max={path.startsWith("/watch") ? 9 : 22} every={64} />
       </div>
     </header>
   );

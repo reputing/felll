@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Flame, Sparkles, Star } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { all } from "@/lib/db";
 import { getCachedAnime } from "@/lib/jikan";
@@ -22,7 +22,6 @@ function vibe(genre: string | null, hours: number): string {
 
 export default async function Wrapped() {
   const me = await requireMember("/wrapped");
-  const accent = me.accent;
   const [stats, rows] = await Promise.all([
     memberStats(me.id),
     all<{ mal_id: number; title: string; image: string | null; status: string | null; score: number | null; favorite: number; progress: number }>(
@@ -42,75 +41,69 @@ export default async function Wrapped() {
   const earnedBadges = computeBadges(stats).filter((b) => b.earned);
   const title = vibe(topGenres[0] ?? null, stats.hours);
 
-  const big = [
-    { k: "Hours watched", v: stats.hours.toLocaleString() },
-    { k: "Episodes", v: stats.episodes.toLocaleString() },
-    { k: "Completed", v: stats.completed.toLocaleString() },
-    { k: "Mean score", v: stats.mean ?? "–" },
+  const lines: [string, React.ReactNode][] = [
+    ["hours watched", stats.hours.toLocaleString()], ["episodes", stats.episodes.toLocaleString()], ["finished", stats.completed.toLocaleString()],
+    ["mean score", stats.mean ?? "–"], ["favourites", stats.favs], ["badges", earnedBadges.length],
+    ...(stats.streak > 1 ? [["day streak", stats.streak] as [string, React.ReactNode]] : []),
   ];
-
   return (
-    <div className="mx-auto flex max-w-[840px] flex-col gap-5 px-3 pb-16 pt-4 sm:px-5" style={{ ["--accent" as string]: accent }}>
-      <div className="flex items-center justify-between px-1">
-        <Link href="/home" className="flex items-center gap-1.5 text-[13.5px] font-bold text-plum-muted hover:text-frost-text"><ArrowLeft className="size-4" />Home</Link>
+    <div className="mx-auto flex max-w-[560px] flex-col gap-5 px-3 pb-16 pt-4 sm:px-5">
+      <div className="flex items-center justify-between gap-3 px-1">
+        <Link href="/home" className="flex min-h-11 items-center gap-1.5 font-hand text-[20px] leading-none text-frost-text hover:underline"><ArrowLeft className="size-4" />home</Link>
         <ShareButton path="/wrapped" title={`My cupcake Wrapped: ${title}`} variant="outline" />
       </div>
 
-      {/* the shareable card */}
-      <section className="relative overflow-hidden rounded-[32px] border-1.5 border-night-line bg-night p-7 text-night-text shadow-[0_40px_80px_-40px_rgba(0,0,0,.8)] sm:p-10">
-        <div aria-hidden className="absolute -right-24 -top-24 size-72 rounded-full blur-3xl" style={{ background: `color-mix(in srgb, ${accent} 55%, transparent)` }} />
-        <div aria-hidden className="absolute -bottom-28 -left-24 size-72 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--frost-hot) 40%, transparent)" }} />
+      {/* the shareable receipt */}
+      <section aria-label="Your Wrapped" className="paper paper-torn rounded-t-2xl px-5 pb-12 pt-6 shadow-shell sm:px-9">
+        <p className="text-center font-display text-[30px] leading-none">cupcake.gg</p>
+        <p className="mt-1 text-center font-hand text-[20px] leading-none text-[var(--ink-2)]">your wrapped receipt</p>
+        <span className="perforation my-4 block" />
 
-        <div className="relative flex flex-col gap-7">
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[.2em] text-night-muted"><Sparkles className="size-4" style={{ color: accent }} />cupcake wrapped</span>
-            <span className="text-base font-extrabold tracking-[-.5px] text-frost-brand">cupcake<span className="text-night-muted">.gg</span></span>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <Avatar src={me.avatar_url} name={me.handle} size={64} ring={accent} />
-            <div className="min-w-0">
-              <div className="text-[13px] font-bold text-night-muted">@{me.handle}</div>
-              <h1 className="text-balance text-[clamp(30px,6vw,52px)] font-extrabold leading-[0.98] tracking-[-1.5px]" style={{ color: accent }}>{title}</h1>
-            </div>
-          </div>
-
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {big.map((s) => (
-              <div key={s.k} className="rounded-2xl border border-night-edge bg-white/[.03] px-4 py-3.5">
-                <dt className="text-[10px] font-bold uppercase tracking-[.12em] text-night-muted">{s.k}</dt>
-                <dd className="mt-1 font-mono text-[26px] leading-none">{s.v}</dd>
-              </div>
-            ))}
-          </dl>
-
-          {topShows.length > 0 && (
-            <div>
-              <div className="mb-2.5 text-[11px] font-bold uppercase tracking-[.14em] text-night-muted">The ones that defined it</div>
-              <div className="grid grid-cols-5 gap-2.5">
-                {topShows.map((r) => (
-                  <Link key={r.mal_id} href={`/anime/${r.mal_id}`} title={r.title} className="group">
-                    <Poster src={r.image} className="aspect-[2/3] rounded-xl border border-night-edge transition group-hover:-translate-y-1" />
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2">
-            {topGenres.map((g) => (
-              <span key={g} className="rounded-full border border-night-edge px-3 py-1.5 text-[12.5px] font-bold" style={{ color: accent }}>{g}</span>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-night-line pt-5 text-[13px] font-bold">
-            {stats.streak > 1 ? <span className="flex items-center gap-1.5 text-sprinkle-peach"><Flame className="size-4" />{stats.streak}-day streak</span> : <span className="text-night-muted">just getting started</span>}
-            <span className="flex items-center gap-1.5 text-night-muted"><Star className="size-4" style={{ color: accent }} />{earnedBadges.length} badges · {stats.favs} favourites</span>
+        <div className="flex items-center gap-4">
+          <span className="flex-none -rotate-3 rounded-full bg-white p-1 shadow-[0_6px_10px_-6px_rgb(30_0_14/.7)]"><Avatar src={me.avatar_url} name={me.handle} size={60} ring={me.accent} /></span>
+          <div className="min-w-0">
+            <p className="text-[13.5px] font-extrabold text-[var(--ink-2)]">@{me.handle} is</p>
+            <h1 className="text-balance font-display text-[clamp(30px,7vw,44px)] leading-[1.02]">
+              <span style={{ background: `linear-gradient(transparent 62%, color-mix(in srgb, ${me.accent} 40%, transparent) 62% 94%, transparent 94%)` }}>{title}</span>
+            </h1>
           </div>
         </div>
-      </section>
 
-      <p className="px-1 text-center text-[13px] font-semibold text-plum-muted">Share your Wrapped and drag your friends onto cupcake. 🧁</p>
+        <span className="perforation my-4 block" />
+        <dl className="flex flex-col gap-2">
+          {lines.map(([k, v]) => (
+            <div key={k} className="flex items-baseline gap-2 font-mono text-[14px]">
+              <dt className="flex-none">{k}</dt>
+              <span aria-hidden className="min-w-3 flex-1 -translate-y-[3px] border-b-2 border-dotted border-current opacity-30" />
+              <dd className="flex-none text-[19px] font-medium">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {topShows.length > 0 && (
+          <>
+            <span className="perforation my-4 block" />
+            <p className="font-hand text-[21px] leading-none">the ones that defined it</p>
+            <div className="mt-3 grid grid-cols-5 gap-2">
+              {topShows.map((r, i) => (
+                <Link key={r.mal_id} href={`/anime/${r.mal_id}`} title={r.title} aria-label={r.title} className="block rounded-md bg-white p-1 shadow-[0_8px_12px_-8px_rgb(30_0_14/.75)] transition hover:-translate-y-1 hover:!rotate-0" style={{ rotate: `${[-3, 2, -1, 3, -2][i]}deg` }}>
+                  <Poster src={r.image} label={r.title} className="aspect-[2/3] rounded-sm" />
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+
+        {topGenres.length > 0 && (
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {topGenres.map((g) => <span key={g} className="rounded-md border-1.5 border-[rgb(75_34_53/.3)] px-2.5 py-1 text-[12.5px] font-extrabold">{g}</span>)}
+          </div>
+        )}
+
+        <span className="perforation my-4 block" />
+        <span aria-hidden className="barcode mx-auto block h-11 w-[200px]" />
+        <p className="mt-2 text-center font-hand text-[20px] leading-tight">share it and drag your friends onto cupcake</p>
+      </section>
     </div>
   );
 }

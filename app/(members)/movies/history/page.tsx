@@ -6,6 +6,7 @@ import { clock } from "@/lib/utils";
 import { PageHead } from "@/components/page-head";
 import { Poster } from "@/components/poster";
 import { ClearMovieHistory } from "@/components/movies/clear-history";
+import { EmptyPlate } from "@/components/bake/empty";
 
 export const metadata = { title: "History · Movies & Series" };
 
@@ -22,8 +23,8 @@ export default async function MovieHistory() {
   }
   return (
     <div className="mx-auto flex max-w-[900px] flex-col gap-6 px-3 pb-12 pt-4 sm:px-5">
-      <PageHead eyebrow="Your films & series, newest first" title="History">{rows.length > 0 && <ClearMovieHistory />}</PageHead>
-      {rows.length === 0 && <p className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center font-semibold text-plum-muted">Nothing watched yet. Press play on something!</p>}
+      <PageHead eyebrow="Your films & series, newest first" title="history">{rows.length > 0 && <ClearMovieHistory />}</PageHead>
+      {rows.length === 0 && <EmptyPlate title="nothing watched yet">Press play on something!</EmptyPlate>}
       {[...groups].map(([day, items]) => (
         <section key={day} className="flex flex-col gap-2">
           <h2 className="eyebrow px-1">{day}</h2>

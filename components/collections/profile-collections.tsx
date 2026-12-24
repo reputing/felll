@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { userCollections, type CollectionCard } from "@/lib/collections";
 import { CollectionCover } from "@/components/collections/manager";
+import { PanelHead } from "@/components/bake/head";
 
 // A member's collections on their profile. The API returns only public ones to
 // other viewers; the owner sees all of theirs (including private).
@@ -14,12 +15,12 @@ export function ProfileCollections({ handle, self }: { handle: string; self: boo
   if (cols.length === 0 && !self) return null;
   return (
     <section className="rounded-box border-1.5 border-line bg-cream-card p-5">
-      <div className="flex items-end justify-between">
-        <div><div className="eyebrow">Lists</div><h2 className="mt-1 text-xl font-extrabold tracking-[-.6px]">Collections</h2></div>
-        {self && <Link href="/collections" className="text-[12.5px] font-bold text-frost-text hover:text-frost-deep">Manage →</Link>}
+      <div className="flex items-end justify-between gap-3">
+        <PanelHead title="collections" note={self ? "your lists" : "their lists"} className="mb-0" />
+        {self && <Link href="/collections" className="flex min-h-10 items-center text-[13px] font-extrabold text-frost-text hover:text-frost-deep">Manage →</Link>}
       </div>
       {cols.length === 0 ? (
-        <Link href="/collections" className="mt-4 block rounded-2xl border-1.5 border-dashed border-line p-6 text-center text-[13px] font-semibold text-plum-muted hover:border-frost-hot">Make your first list →</Link>
+        <Link href="/collections" className="mt-4 block rounded-2xl border-2 border-dashed border-line p-6 text-center font-hand text-[21px] leading-none text-plum-muted hover:border-frost-hot hover:text-frost-text">make your first list →</Link>
       ) : (
         // compact rows (cover beside the name) that share the width, so one list or eight both look settled
         <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">

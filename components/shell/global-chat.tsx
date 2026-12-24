@@ -124,7 +124,7 @@ export function GlobalChat({ me }: { me: string }) {
     <>
       {!open && (
         <button type="button" onClick={() => setOpen(true)} aria-label="Open chat"
-          className="fixed bottom-[calc(var(--dock-h)+env(safe-area-inset-bottom)+14px)] right-4 z-40 flex h-12 items-center gap-2 rounded-full border-1.5 border-line bg-cream-card px-4 font-extrabold text-frost-text shadow-halo transition hover:border-frost-hot sm:bottom-6 sm:right-6">
+          className="fixed bottom-[calc(var(--dock-h)+env(safe-area-inset-bottom)+14px)] right-1.5 z-40 flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border-1.5 border-line bg-cream-card px-2.5 font-extrabold text-frost-text shadow-halo transition hover:border-frost-hot sm:bottom-6 sm:right-6 sm:h-12 sm:px-4">
           <MessageCircle className="size-5" />
           <span className="hidden text-[13px] sm:inline">Chat</span>
           {unseen > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-frost-hot px-1 text-[11px] font-extrabold text-white">{unseen > 99 ? "99+" : unseen}</span>}
@@ -135,8 +135,8 @@ export function GlobalChat({ me }: { me: string }) {
         <div className="fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l-1.5 border-line bg-cream-card shadow-[-20px_0_60px_-30px_rgba(0,0,0,.6)] animate-in slide-in-from-right sm:w-[380px]">
           <div className="flex flex-none items-center justify-between border-b-1.5 border-line px-4 py-3">
             <div>
-              <div className="eyebrow flex items-center gap-1.5"><span className={cn("size-1.5 rounded-full", connected ? "bg-sprinkle-mint animate-pulse-dot" : "bg-plum-faint")} />cupcake / live</div>
-              <h2 className="text-[17px] font-extrabold tracking-[-.4px]">Global chat</h2>
+              <h2 className="font-display text-[22px] leading-none">the counter</h2>
+              <p className="mt-1 flex items-center gap-1.5 font-hand text-[18px] leading-none text-plum-muted"><span className={cn("size-2 rounded-full", connected ? "bg-sprinkle-mint animate-pulse-dot" : "bg-plum-faint")} />global chat</p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close chat" className="grid size-9 place-items-center rounded-full text-plum-muted transition hover:bg-cream-tint hover:text-plum"><X className="size-5" /></button>
           </div>

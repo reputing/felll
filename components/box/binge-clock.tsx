@@ -39,7 +39,7 @@ export function BingeClock({ items, solo }: { items: BingeItem[]; solo?: boolean
 
   return (
     <section className="rounded-box border-1.5 border-line bg-cream-card p-5" aria-label="Binge clock">
-      <div className="flex items-center gap-2"><Hourglass className="size-4 text-frost-hot" /><div className="eyebrow">Binge clock</div></div>
+      <div className="flex items-center gap-2"><Hourglass className="size-5 text-frost-hot" /><h2 className="font-display text-[25px] leading-none">binge clock</h2></div>
       {!solo && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {GROUPS.map((g) => (
@@ -50,7 +50,7 @@ export function BingeClock({ items, solo }: { items: BingeItem[]; solo?: boolean
       )}
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
         {[{ k: "days", v: Math.floor(totalMin / 1440) }, { k: "hours", v: Math.floor((totalMin % 1440) / 60) }, { k: "minutes", v: Math.round(totalMin % 60) }].map((x) => (
-          <div key={x.k} className="rounded-2xl border-1.5 border-line bg-paper py-2.5"><div className="font-mono text-[28px] leading-none text-frost-text">{x.v}</div><div className="mt-1 text-[10.5px] font-bold uppercase tracking-[.1em] text-plum-muted">{x.k}</div></div>
+          <div key={x.k} className="rounded-2xl border-1.5 border-line bg-paper py-2.5"><div className="font-mono text-[28px] leading-none text-frost-text">{x.v}</div><div className="mt-1 font-hand text-[17px] leading-none text-plum-muted">{x.k}</div></div>
         ))}
       </div>
       <p className="mt-2 text-[12px] font-semibold text-plum-muted">

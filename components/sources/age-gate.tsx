@@ -11,7 +11,7 @@ export function AgeGate({ approved, children }: { approved: boolean; children: R
     <div className="mx-auto mt-8 flex max-w-[460px] flex-col items-center gap-4 rounded-shell border-1.5 border-line bg-cream-card p-8 text-center">
       <div className="grid size-14 place-items-center rounded-full bg-cream-blush text-frost-text"><ShieldAlert className="size-7" /></div>
       <h2 className="text-xl font-extrabold tracking-[-.5px]">18+ access required</h2>
-      <p className="text-[14px] font-medium text-plum-muted">This section contains adult manhwa. Access is granted by an admin — ask one to approve your account, then refresh.</p>
+      <p className="text-[14px] font-medium text-plum-muted">This section contains adult manhwa. Access is granted by an admin. Ask one to approve your account, then refresh.</p>
       <Link href="/manga" className="mt-1 grid h-11 w-full place-items-center rounded-full border-1.5 border-line font-bold text-plum-body hover:border-frost-hot">Back to manga</Link>
     </div>
   );

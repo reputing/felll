@@ -8,7 +8,7 @@ export const metadata = { title: "Schedule" };
 export default function Schedule() {
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-3 pb-12 pt-4 sm:px-5">
-      <PageHead eyebrow="Weekly lineup · your time zone" title="Airing schedule" sub="Every episode dropping this week, with a timer on each." />
+      <PageHead eyebrow="the week, in your time zone" title="what&apos;s baking" sub="Every episode dropping this week, with a timer on each." />
       <Suspense fallback={<div className="h-[480px] rounded-box skeleton" />}>
         <Board />
       </Suspense>

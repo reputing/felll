@@ -10,7 +10,7 @@ export default async function AdultAccessPage() {
   if (!(await isAdmin(user))) notFound();
   return (
     <div className="mx-auto flex max-w-[900px] flex-col gap-6 px-3 pb-12 pt-4 sm:px-5">
-      <PageHead eyebrow="Cupcake / admin" title="18+ access" sub="Approve members to open the 18+ sections — the 18+ manga and doujin catalogues." />
+      <PageHead eyebrow="for admins" title="18+ access" sub="Approve members to open the 18+ manga section." />
       <AdultAccessAdmin />
     </div>
   );

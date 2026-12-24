@@ -5,6 +5,7 @@ import { all } from "@/lib/db";
 import { PageHead } from "@/components/page-head";
 import { Poster } from "@/components/poster";
 import { ClearMangaHistory } from "@/components/manga/clear-history";
+import { EmptyPlate } from "@/components/bake/empty";
 
 export const metadata = { title: "Reading history" };
 
@@ -35,8 +36,8 @@ export default async function MangaHistory() {
   }
   return (
     <div className="mx-auto flex max-w-[900px] flex-col gap-6 px-3 pb-12 pt-4 sm:px-5">
-      <PageHead eyebrow={streak > 1 ? `${streak}-day reading streak ♡` : "your reading, newest first"} title="Reading history">{rows.length > 0 && <ClearMangaHistory />}</PageHead>
-      {rows.length === 0 && <p className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center font-semibold text-plum-muted">Nothing read yet. Open a chapter! <Link href="/manga" className="text-frost-text">Find something →</Link></p>}
+      <PageHead eyebrow={streak > 1 ? `${streak}-day reading streak ♡` : "your reading, newest first"} title="reading history">{rows.length > 0 && <ClearMangaHistory />}</PageHead>
+      {rows.length === 0 && <EmptyPlate title="nothing read yet">Open a chapter! <Link href="/manga" className="font-extrabold text-[#a81f53] underline decoration-wavy underline-offset-4">find something</Link></EmptyPlate>}
       {[...groups].map(([day, items]) => (
         <section key={day} className="flex flex-col gap-2">
           <h2 className="eyebrow px-1">{day}</h2>

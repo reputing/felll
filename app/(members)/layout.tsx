@@ -11,6 +11,7 @@ import { StoreSeed } from "@/components/store-seed";
 import { SpotlightTracker } from "@/components/spotlight";
 import { Toaster } from "@/components/toaster";
 import { MobileDock } from "@/components/shell/mobile-dock";
+import { SprinkleBursts } from "@/components/bake/sprinkles";
 
 // Everything in here is for kuro members only. Not signed in → the portal.
 export default async function MembersLayout({ children }: { children: React.ReactNode }) {
@@ -27,7 +28,6 @@ export default async function MembersLayout({ children }: { children: React.Reac
 
   return (
     <div className="flex min-h-svh flex-col">
-      <div aria-hidden className="aurora"><i /><i /><i /></div>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-frost focus:px-4 focus:py-2 focus:text-[13px] focus:font-extrabold focus:text-frost-ink">Skip to content</a>
       <StoreSeed lib={entries} />
       <SiteHeader
@@ -42,6 +42,7 @@ export default async function MembersLayout({ children }: { children: React.Reac
       <GlobalChat me={user.handle} />
       <MusicPlayer />
       <SpotlightTracker />
+      <SprinkleBursts />
       <MobileDock />
       <Toaster />
     </div>

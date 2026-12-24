@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { FolderPlus, Globe, Loader2, Lock, Plus } from "lucide-react";
+import { Globe, Loader2, Lock, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createCollection, myCollections, type CollectionCard } from "@/lib/collections";
 import { toast } from "@/lib/store";
 import { Poster } from "@/components/poster";
+import { EmptyPlate } from "@/components/bake/empty";
 import { cn } from "@/lib/utils";
 
 export function CollectionCover({ covers, className }: { covers: string[]; className?: string }) {
@@ -45,9 +46,7 @@ export function CollectionsManager() {
       {cols === null ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="aspect-[3/2] animate-pulse rounded-2xl bg-cream-card" />)}</div>
       ) : cols.length === 0 ? (
-        <div className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center font-semibold text-plum-muted">
-          <FolderPlus className="mx-auto mb-2 size-6" />Make your first list — mix anime and manga, keep it private or share it.
-        </div>
+        <EmptyPlate title="no lists yet">Name one above. Mix anime and manga, and keep it private or share it.</EmptyPlate>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {cols.map((c) => (

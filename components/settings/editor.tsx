@@ -39,7 +39,7 @@ export function ProfileEditor({ init, library }: { init: Init; library: Pick[] }
   };
 
   const field = "w-full rounded-2xl border-1.5 border-line bg-paper px-4 text-[14px] font-semibold text-plum outline-none transition focus:border-frost-hot focus:shadow-halo";
-  const label = "text-[12px] font-extrabold uppercase tracking-[.1em] text-plum-muted";
+  const label = "text-[13.5px] font-extrabold text-plum-muted";
   const toggleShow = (id: number) => put("showcase", f.showcase.includes(id) ? f.showcase.filter((x) => x !== id) : f.showcase.length >= 4 ? f.showcase : [...f.showcase, id]);
 
   return (
@@ -139,7 +139,7 @@ export function ProfileEditor({ init, library }: { init: Init; library: Pick[] }
 
       {/* live preview */}
       <div className="lg:sticky lg:top-[100px]">
-        <div className="eyebrow mb-2 px-1">Preview</div>
+        <p className="mb-2 px-1 font-hand text-[20px] leading-none text-plum-muted">how it looks</p>
         <div className="overflow-hidden rounded-shell border-1.5 border-night-line bg-night text-night-text">
           <div className="relative h-[130px]" style={{ background: `linear-gradient(135deg, ${f.accent}, var(--night))` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,145 +1,209 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* The cupcake palette, as variables so a skin can repaint the whole site.
-   Skins: cupcake (default), midnight, matcha, lilac. Set on <html data-skin>. */
+/* cupcake is one big bake, and every skin is a flavour of it: the sponge you scroll through, the frosting on top, the glaze of
+   the header, the pleated paper of the liners. Set on <html data-skin>: midnight (cherry cocoa, the default), cupcake (vanilla),
+   matcha, lilac (blueberry). The variable names are older than the look and stay, so every page repaints with its flavour. */
 
 :root {
-  --cream: #fde7f0;
-  --cream-card: #fff4f9;
-  --cream-tint: #fde2ee;
-  --cream-blush: #fcd4e6;
-  --paper: #fffafc;
-  --line: #f6bcd3;
-  --line-soft: #f9d0e0;
-  --line-hot: #f2a5c2;
-  --frost: #f79cc2;
-  --frost-hot: #f17da8;
-  --frost-text: #c84a84;
-  --frost-deep: #a63468;
-  --frost-brand: #ee7cae;
+  /* vanilla */
+  --cream: #fdf0e7;
+  --cream-card: #fffaf5;
+  --cream-tint: #fbe5dc;
+  --cream-blush: #fad3da;
+  --paper: #ffffff;
+  --line: #f0c4c4;
+  --line-soft: #f6dbd6;
+  --line-hot: #ea98ae;
+  --frost: #f58ab5;
+  --frost-hot: #ee6a9e;
+  --frost-text: #b3356d;
+  --frost-deep: #8f2456;
+  --frost-brand: #d9558f;
   --frost-ink: #3b0f24;
-  --plum: #3b1a2c;
-  --plum-body: #5c3447;
-  --plum-muted: #8c5b70;
-  --plum-faint: #b996a6;
-  --night: #2a1420;
-  --night-line: #45283a;
-  --night-edge: #6b4559;
-  --night-text: #fbeef3;
-  --night-muted: #e9d3de;
-  --glow: 194 61 116;
-  --checker-a: #fbe1ea;
-  --checker-b: #fff7f9;
-  /* glass: translucent surface, a bright 1px rim, and an inner top highlight. Light skins use frosted white. */
-  --glass: rgb(255 255 255 / .5);
-  --glass-strong: rgb(255 255 255 / .72);
-  --glass-line: rgb(255 255 255 / .7);
-  --glass-hi: rgb(255 255 255 / .85);
-  --glass-shadow: 0 14px 34px -18px rgb(var(--glow) / .35);
-  --aurora-1: var(--glow);
-  --aurora-2: 148 121 232;
-  --aurora-3: 79 191 156;
-  --aurora-o: .3;
+  --plum: #3d1f2b;
+  --plum-body: #5b3844;
+  --plum-muted: #7a5060;
+  --plum-faint: #86606e;
+  --night: #2c1420;
+  --night-line: #46283a;
+  --night-edge: #6d465a;
+  --night-text: #fff1f5;
+  --night-muted: #ead6de;
+  --glow: 201 66 122;
+  --sponge: #f7d79c;
+  --sponge-2: #f2c986;
+  --crust: #d69a52;
+  --filling: #fff7ea;
+  --filling-2: #ffc4d8;
+  --ganache: #ee7aa6;
+  --ganache-2: #d85f8d;
+  --ganache-ink: #2f0a1a;
+  --liner: #ffd4e4;
+  --liner-2: #f6a6c4;
+  --liner-ink: #3b0f24;
+  --plate: #fffdfb;
+  --plate-rim: #f0c3cf;
+  --cherry: #d9173f;
+  --fr-base: #ffc3d8;
+  --fr-shade: #e77fa6;
+  --fr-icing: #7d1a46;
+  --glass: rgb(255 250 245 / .78);
+  --glass-strong: rgb(255 250 245 / .94);
+  --glass-line: rgb(234 152 174 / .45);
+  --glass-hi: rgb(255 255 255 / .9);
+  --glass-shadow: 0 18px 36px -24px rgb(120 30 70 / .4);
   --dock-h: 0px;
   color-scheme: light;
 }
-@media (max-width: 1023px) { :root { --dock-h: 74px; } }
+@media (max-width: 1023px) { :root { --dock-h: 82px; } }
 
 [data-skin="midnight"] {
-  /* the default: black and pink */
-  --cream: #09080a;
-  --cream-card: #121014;
-  --cream-tint: #1a161b;
-  --cream-blush: #2b1422;
-  --paper: #17131a;
-  --line: #2a2229;
-  --line-soft: #1f1a20;
-  --line-hot: #7e3a5c;
-  --frost: #ffa6d2;
-  --frost-hot: #ff8fc4;
-  --frost-text: #ffb3da;
-  --frost-deep: #ffcce4;
-  --frost-brand: #ffabd4;
-  --frost-ink: #2a0a18;
-  --plum: #f7eef3;
-  --plum-body: #ddc9d4;
-  --plum-muted: #a88d9b;
-  /* was #6e5965: 2.9:1 on this skin's dark ground, below the 4.5:1 that small text needs (the search hint, captions, empty states) */
-  --plum-faint: #94808d;
-  --night: #000000;
-  --night-line: #231a21;
-  --night-edge: #4a2a3d;
-  --night-text: #fbeef3;
-  --night-muted: #e2cfd9;
-  --glow: 255 150 200;
-  --checker-a: #151116;
-  --checker-b: #0f0c10;
-  --glass: rgb(26 20 30 / .46);
-  --glass-strong: rgb(18 14 22 / .7);
-  --glass-line: rgb(255 255 255 / .11);
-  --glass-hi: rgb(255 255 255 / .17);
-  --glass-shadow: 0 18px 40px -20px rgb(0 0 0 / .8);
-  --aurora-o: .42;
+  /* cherry cocoa: chocolate sponge, raspberry glaze, strawberry icing */
+  --cream: #190f14;
+  --cream-card: #25161d;
+  --cream-tint: #301d26;
+  --cream-blush: #442434;
+  --paper: #2b1a22;
+  --line: #4b2c3a;
+  --line-soft: #39222d;
+  --line-hot: #9a466c;
+  --frost: #ff9cc6;
+  --frost-hot: #ff7ab0;
+  --frost-text: #ffb5d3;
+  --frost-deep: #ffd7e8;
+  --frost-brand: #ffa9cc;
+  --frost-ink: #3b0b20;
+  --plum: #fff1f5;
+  --plum-body: #efd6df;
+  --plum-muted: #c7a3b1;
+  --plum-faint: #a68391;
+  --night: #120a0e;
+  --night-line: #33202a;
+  --night-edge: #5f374a;
+  --night-text: #fff1f5;
+  --night-muted: #e8d1da;
+  --glow: 255 140 190;
+  --sponge: #3a2019;
+  --sponge-2: #2f1a18;
+  --crust: #6b3c2e;
+  --filling: #ffd3e3;
+  --filling-2: #ff8fbd;
+  --ganache: #bd3565;
+  --ganache-2: #932650;
+  --ganache-ink: #fff4f8;
+  --liner: #ffc4dc;
+  --liner-2: #ef93b8;
+  --liner-ink: #3b0b20;
+  --plate: #311f28;
+  --plate-rim: #73485d;
+  --cherry: #ff2e5b;
+  --fr-base: #b7335f;
+  --fr-shade: #6e1638;
+  --fr-icing: #fff3e8;
+  --glass: rgb(39 23 31 / .82);
+  --glass-strong: rgb(37 22 29 / .95);
+  --glass-line: rgb(255 181 211 / .16);
+  --glass-hi: rgb(255 255 255 / .1);
+  --glass-shadow: 0 20px 40px -24px rgb(0 0 0 / .85);
   color-scheme: dark;
 }
 
 [data-skin="matcha"] {
-  --cream: #eef6ef;
-  --cream-card: #fbfefb;
-  --cream-tint: #e6f3e8;
-  --cream-blush: #d9efdd;
+  --cream: #eef4e4;
+  --cream-card: #fcfdf6;
+  --cream-tint: #e4efd6;
+  --cream-blush: #d5ebbf;
   --paper: #ffffff;
-  --line: #c4e2ca;
-  --line-soft: #dcefe0;
-  --line-hot: #9fd3ab;
-  --frost: #7ccf95;
-  --frost-hot: #3fae66;
-  --frost-text: #23834a;
-  --frost-deep: #17613a;
-  --frost-brand: #2c9a57;
-  --frost-ink: #0b2e18;
-  --plum: #183225;
-  --plum-body: #2f4d3c;
-  --plum-muted: #5d7b69;
-  --plum-faint: #97b2a1;
-  --night: #12241a;
-  --night-line: #233d2d;
-  --night-edge: #3d6049;
-  --night-text: #eefaf1;
-  --night-muted: #cfe6d6;
-  --glow: 35 131 74;
-  --checker-a: #dcefe0;
-  --checker-b: #f4fbf5;
+  --line: #c3dba9;
+  --line-soft: #dcebca;
+  --line-hot: #94bd74;
+  --frost: #8fc978;
+  --frost-hot: #6fb059;
+  --frost-text: #356c31;
+  --frost-deep: #25521f;
+  --frost-brand: #4b8247;
+  --frost-ink: #0f2a0b;
+  --plum: #213019;
+  --plum-body: #3a4a30;
+  --plum-muted: #56694a;
+  --plum-faint: #637657;
+  --night: #16210f;
+  --night-line: #2a3b20;
+  --night-edge: #45593a;
+  --night-text: #f3faec;
+  --night-muted: #d6e6c9;
+  --glow: 75 130 71;
+  --sponge: #d5e3a1;
+  --sponge-2: #c8d98c;
+  --crust: #9bb35a;
+  --filling: #fbfaef;
+  --filling-2: #c4e4b0;
+  --ganache: #447a41;
+  --ganache-2: #35622f;
+  --ganache-ink: #fffdf3;
+  --liner: #d9efc6;
+  --liner-2: #afd394;
+  --liner-ink: #1c3314;
+  --plate: #fdfef8;
+  --plate-rim: #cbe0b4;
+  --cherry: #c8303f;
+  --fr-base: #cde6ab;
+  --fr-shade: #86ab63;
+  --fr-icing: #24481d;
+  --glass: rgb(252 253 246 / .8);
+  --glass-strong: rgb(252 253 246 / .95);
+  --glass-line: rgb(148 189 116 / .45);
+  --glass-shadow: 0 18px 36px -24px rgb(40 80 30 / .4);
 }
 
 [data-skin="lilac"] {
-  --cream: #f3f0fc;
+  /* blueberry */
+  --cream: #f2effc;
   --cream-card: #fdfcff;
-  --cream-tint: #efeafd;
-  --cream-blush: #e6defc;
+  --cream-tint: #ebe6fc;
+  --cream-blush: #e2d8fb;
   --paper: #ffffff;
-  --line: #d9cff5;
-  --line-soft: #e7e0fa;
-  --line-hot: #c2b1f2;
-  --frost: #a990f0;
+  --line: #d5c9f4;
+  --line-soft: #e6dffa;
+  --line-hot: #b59ef0;
+  --frost: #a98ef0;
   --frost-hot: #8b6be6;
-  --frost-text: #6a47cf;
-  --frost-deep: #4f30a8;
+  --frost-text: #5b39bf;
+  --frost-deep: #442598;
   --frost-brand: #7552dd;
   --frost-ink: #1f1046;
-  --plum: #241a3b;
-  --plum-body: #3e3460;
-  --plum-muted: #6e6491;
-  --plum-faint: #a49cc2;
-  --night: #1a1430;
-  --night-line: #2e2652;
-  --night-edge: #4d4380;
+  --plum: #261a40;
+  --plum-body: #403363;
+  --plum-muted: #625688;
+  --plum-faint: #6f6494;
+  --night: #18122e;
+  --night-line: #2c2452;
+  --night-edge: #4a3e80;
   --night-text: #f3f0ff;
-  --night-muted: #d8d2f2;
-  --glow: 106 71 207;
-  --checker-a: #e9e2fb;
-  --checker-b: #f9f7ff;
+  --night-muted: #d9d2f3;
+  --glow: 112 80 214;
+  --sponge: #cfbdf0;
+  --sponge-2: #c0abe9;
+  --crust: #9678d0;
+  --filling: #faf7ff;
+  --filling-2: #d3c4fb;
+  --ganache: #7450cf;
+  --ganache-2: #5c3bb0;
+  --ganache-ink: #fbf9ff;
+  --liner: #e2d6ff;
+  --liner-2: #c0a9f6;
+  --liner-ink: #241257;
+  --plate: #fefdff;
+  --plate-rim: #d8ccf6;
+  --cherry: #c22a62;
+  --fr-base: #d5c6ff;
+  --fr-shade: #9478d6;
+  --fr-icing: #3c2086;
+  --glass: rgb(253 252 255 / .8);
+  --glass-strong: rgb(253 252 255 / .95);
+  --glass-line: rgb(181 158 240 / .45);
+  --glass-shadow: 0 18px 36px -24px rgb(60 30 140 / .4);
 }
 
 @theme inline {
@@ -166,26 +230,41 @@
   --color-night-edge: var(--night-edge);
   --color-night-text: var(--night-text);
   --color-night-muted: var(--night-muted);
-  --color-sprinkle-pink: #e8679a;
-  --color-sprinkle-mint: #4fbf9c;
-  --color-sprinkle-lilac: #9479e8;
-  --color-sprinkle-butter: #e0a93a;
-  --color-sprinkle-sky: #4aa6dd;
-  --color-sprinkle-peach: #ef8a5c;
-  --color-sprinkle-star: #d99a2b;
+  --color-sponge: var(--sponge);
+  --color-sponge-2: var(--sponge-2);
+  --color-crust: var(--crust);
+  --color-filling: var(--filling);
+  --color-filling-2: var(--filling-2);
+  --color-ganache: var(--ganache);
+  --color-ganache-2: var(--ganache-2);
+  --color-ganache-ink: var(--ganache-ink);
+  --color-liner: var(--liner);
+  --color-liner-2: var(--liner-2);
+  --color-liner-ink: var(--liner-ink);
+  --color-plate: var(--plate);
+  --color-plate-rim: var(--plate-rim);
+  --color-cherry: var(--cherry);
+  --color-sprinkle-pink: #ff7fae;
+  --color-sprinkle-mint: #4fc7a2;
+  --color-sprinkle-lilac: #9d83f0;
+  --color-sprinkle-butter: #f2b93b;
+  --color-sprinkle-sky: #52b4ec;
+  --color-sprinkle-peach: #ff9466;
+  --color-sprinkle-star: #f2b33b;
 
-  --font-sans: var(--font-sans-src), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-src), ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bagel), var(--font-sans-src), ui-rounded, system-ui, sans-serif;
+  --font-hand: var(--font-gochi), var(--font-sans-src), ui-rounded, cursive;
   --font-mono: var(--font-plex), ui-monospace, monospace;
 
-  --radius-box: 1.75rem;
-  --radius-shell: 1.875rem;
+  --radius-box: 2rem;
+  --radius-shell: 2.25rem;
 
-  /* Neutral depth, not coloured glows — flat cards read cleaner (Netflix-ish). */
-  --shadow-shell: 0 16px 36px -24px rgb(10 8 14 / 0.5);
-  --shadow-poster: 0 12px 24px -14px rgb(10 8 14 / 0.45);
+  --shadow-shell: 0 18px 36px -26px rgb(40 8 22 / 0.55);
+  --shadow-poster: 0 14px 24px -16px rgb(30 6 18 / 0.6);
   --shadow-halo: 0 0 0 4px var(--cream-blush);
-  --shadow-press: inset 0 -3px 0 var(--frost-hot);
-  --shadow-lift: 0 20px 38px -28px rgb(10 8 14 / 0.42);
+  --shadow-press: inset 0 -3px 0 rgb(0 0 0 / .18), inset 0 2px 0 rgb(255 255 255 / .35);
+  --shadow-lift: 0 22px 38px -28px rgb(40 8 22 / 0.55);
 
   --animate-fill: fill var(--dur, 8s) linear forwards;
   --animate-marquee: marquee var(--marquee-dur, 60s) linear infinite;
@@ -195,6 +274,10 @@
   --animate-pulse-dot: pulse-dot 2s ease-out infinite;
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-spin-slow: spin 14s linear infinite;
+  --animate-wobble: wobble 3.6s ease-in-out infinite;
+  --animate-flicker: flicker 1.4s ease-in-out infinite;
+  --animate-jelly: jelly .6s cubic-bezier(.3,.7,.3,1);
+  --animate-burn: burn var(--dur, 9s) linear forwards;
 }
 
 @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -202,33 +285,32 @@
 @keyframes float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes pulse-dot {
-  0% { box-shadow: 0 0 0 0 rgb(79 191 156 / 0.6); }
-  70% { box-shadow: 0 0 0 7px rgb(79 191 156 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(79 191 156 / 0); }
+  0% { box-shadow: 0 0 0 0 rgb(79 199 162 / 0.6); }
+  70% { box-shadow: 0 0 0 7px rgb(79 199 162 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(79 199 162 / 0); }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes wobble { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes burn { from { height: 30px; } to { height: 6px; } }
+@keyframes flicker { 0%, 100% { transform: scale(1, 1) rotate(-2deg); } 30% { transform: scale(.88, 1.12) rotate(3deg); } 60% { transform: scale(1.08, .92) rotate(-1deg); } }
+@keyframes jelly { 0% { transform: scale(1, 1); } 30% { transform: scale(1.08, .9); } 50% { transform: scale(.95, 1.06); } 70% { transform: scale(1.02, .98); } 100% { transform: scale(1, 1); } }
 
 @utility border-1.5 { border-width: 1.5px; }
 @utility border-y-1.5 { border-block-width: 1.5px; }
 @utility border-b-1.5 { border-bottom-width: 1.5px; }
 @utility border-t-1.5 { border-top-width: 1.5px; }
+/* a small warm label over or under a heading (never a shouting uppercase chip) */
 @utility eyebrow {
-  font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--plum-muted);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--frost-text);
 }
-@utility bg-checker {
-  background-image: repeating-conic-gradient(var(--checker-a) 0 25%, var(--checker-b) 0 50%);
-  background-size: 18px 18px;
-}
+@utility font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.004em; }
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
-/* A faint neutral highlight that follows the pointer (components/spotlight.tsx
- * sets --x/--y). Kept subtle and colourless — no coloured glow. */
+/* A faint highlight that follows the pointer (components/spotlight.tsx sets --x/--y). */
 @utility spotlight {
   position: relative;
   isolation: isolate;
@@ -240,23 +322,57 @@
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.3s;
-    background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / 0.05), transparent 70%);
+    background: radial-gradient(240px circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / 0.07), transparent 70%);
     z-index: -1;
   }
   &:hover::before { opacity: 1; }
-}
-@utility shine-border {
-  background:
-    linear-gradient(var(--cream-card), var(--cream-card)) padding-box,
-    linear-gradient(120deg, var(--line), var(--frost-hot), var(--sprinkle-lilac, #9479e8), var(--line)) border-box;
-  background-size: 100% 100%, 300% 100%;
-  border: 1.5px solid transparent;
-  animation: shimmer 6s linear infinite;
 }
 @utility skeleton {
   background: linear-gradient(90deg, var(--cream-tint) 0%, var(--cream-blush) 50%, var(--cream-tint) 100%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
+}
+/* glazed ceramic: the floating surfaces (header menu, music player, dialogs) */
+@utility glass {
+  background: linear-gradient(170deg, var(--glass-hi), transparent 40%), var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+}
+@utility glass-strong {
+  background: linear-gradient(170deg, var(--glass-hi), transparent 36%), var(--glass-strong);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1.5px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-strong { background: var(--cream-card); }
+}
+/* pleated paper, as round a cupcake liner */
+@utility liner {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .38), transparent 34%),
+    repeating-linear-gradient(90deg, var(--liner) 0 8px, var(--liner-2) 8px 10.5px, var(--liner) 10.5px 13px, color-mix(in srgb, var(--liner) 70%, white) 13px 16px);
+  color: var(--liner-ink);
+}
+/* a row of half-circles along the top edge (give the element some padding-top) */
+@utility scallop-top {
+  -webkit-mask: radial-gradient(circle at 50% 100%, #000 69%, #0000 71%) 0 0 / 18px 9px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+  mask: radial-gradient(circle at 50% 100%, #000 69%, #0000 71%) 0 0 / 18px 9px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+}
+@utility scallop-bottom {
+  -webkit-mask: radial-gradient(circle at 50% 0, #000 69%, #0000 71%) 0 100% / 18px 9px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 9px) no-repeat;
+  mask: radial-gradient(circle at 50% 0, #000 69%, #0000 71%) 0 100% / 18px 9px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 9px) no-repeat;
+}
+/* the crumb of a sponge: tiny holes and specks */
+@utility crumb {
+  background-image:
+    radial-gradient(ellipse 2.4px 1.6px at 30% 40%, rgb(0 0 0 / .11) 98%, transparent),
+    radial-gradient(ellipse 1.8px 1.4px at 70% 80%, rgb(0 0 0 / .09) 98%, transparent),
+    radial-gradient(circle 1.1px at 60% 20%, rgb(255 255 255 / .12) 98%, transparent);
+  background-size: 29px 23px, 37px 31px, 19px 27px;
 }
 
 @layer base {
@@ -266,9 +382,20 @@
     background: transparent;
     color: var(--plum);
     font-family: var(--font-sans);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
+  }
+  /* sprinkles spilled over the counter, very faint */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    pointer-events: none;
+    opacity: .2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke-width='5' stroke-linecap='round'%3E%3Cpath stroke='%23ff7fae' d='M24 38l9 4M188 212l4-9M230 70l-9-3'/%3E%3Cpath stroke='%234fc7a2' d='M128 22l-3 9M52 170l9-2M214 148l5 8'/%3E%3Cpath stroke='%239d83f0' d='M90 96l8-6M160 128l9 3M20 236l7-7'/%3E%3Cpath stroke='%23f2b93b' d='M196 36l6 7M70 232l-2-9M118 190l9 1'/%3E%3Cpath stroke='%2352b4ec' d='M240 232l-8 5M38 104l-7 6M146 68l2-9'/%3E%3C/svg%3E");
+    background-size: 260px 260px;
   }
   :focus-visible { outline: 2.5px solid var(--frost-hot); outline-offset: 2px; }
   ::placeholder { color: var(--plum-faint); }
@@ -297,114 +424,171 @@
 html[data-theater] .watch-grid { grid-template-columns: minmax(0, 1fr); }
 html[data-theater] .watch-grid > .watch-side { max-height: 520px; }
 
-/* Loading splash: a sticker wordmark that boings and glitches cupcake <-> kuro
-   (ported from nuzzle). It fades in only after a beat, so a quick load never
-   flashes it. */
-.boot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: min(66vh, 560px); text-align: center; opacity: 0; animation: boot-in .3s ease .12s forwards; }
-.boot.bye { animation: boot-out .2s ease forwards; }
-.boot-word { display: grid; place-items: center; font-size: clamp(52px, 12vw, 104px); font-weight: 800; line-height: 1; letter-spacing: -.03em; user-select: none; }
-.boot-word .w { grid-area: 1 / 1; white-space: nowrap; }
-.boot-word .nz { color: var(--frost-deep); text-shadow: 0 3px 0 var(--frost), 0 6px 0 var(--line-hot), 0 14px 26px rgb(var(--glow) / .22); animation: boot-nz 4.8s linear infinite; }
-.boot-word .nz i { display: inline-block; font-style: normal; animation: boot-boing 1.6s cubic-bezier(.3,.7,.4,1) infinite; animation-delay: calc(var(--i) * .09s); }
-.boot-word .kr { color: #ff8fcf; text-shadow: 0 3px 0 #7a4a6e, 0 6px 0 rgba(122,74,110,.35), 0 14px 26px rgba(122,74,110,.24); opacity: 0; animation: boot-kr 4.8s linear infinite; }
-.boot-say { margin: 0; font-size: 16px; font-weight: 600; color: var(--plum-muted); }
-.boot-say b { font-weight: 800; animation: boot-dot 1.2s ease-in-out infinite; }
-.boot-say b:nth-child(2) { animation-delay: .15s; } .boot-say b:nth-child(3) { animation-delay: .3s; }
-.boot-slow { margin: -8px 0 0; font-size: 13.5px; font-weight: 600; color: var(--plum-faint); opacity: 0; animation: boot-in .4s ease 7s forwards; }
+/* a line piped under a heading: a little wave of icing */
+.piped-rule {
+  height: 10px;
+  background: var(--frost);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='10'%3E%3Cpath d='M0 5c5-4.5 10-4.5 15 0s10 4.5 15 0' stroke='black' stroke-width='3.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 30px 10px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='10'%3E%3Cpath d='M0 5c5-4.5 10-4.5 15 0s10 4.5 15 0' stroke='black' stroke-width='3.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 30px 10px;
+}
+/* wire cooling rack under a row of bakes */
+.rack {
+  height: 14px;
+  background:
+    linear-gradient(var(--line-hot), var(--line-hot)) top / 100% 3px no-repeat,
+    linear-gradient(var(--line), var(--line)) bottom / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--line) 0 3px, transparent 3px 22px);
+  border-radius: 8px;
+  opacity: .8;
+}
+
+/* --- a frosted cake card: the basic panel of the site --------------------------------------------------------------- */
+.cake-card {
+  position: relative;
+  border-radius: var(--radius-box);
+  background: var(--cream-card);
+  border: 1.5px solid var(--line);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / .05), 0 18px 34px -30px rgb(20 4 12 / .7);
+}
+
+/* --- the bite-sized card: frosting on top, pleated liner underneath (components/bake/card.tsx) ---------------------- */
+.bake { position: relative; display: block; transform-origin: 50% 100%; rotate: var(--tilt, 0deg); transition: transform .45s cubic-bezier(.3,1.7,.4,1), rotate .45s cubic-bezier(.3,1.7,.4,1); }
+.bake:hover, .group:hover > .bake { rotate: 0deg; }
+.bake-art { position: relative; aspect-ratio: 2 / 3; border-radius: 22px 22px 6px 6px; }
+.bake-sponge, .bake-poster { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.bake-sponge { background: var(--crust); }
+.bake-drip { position: absolute; left: -1px; right: -1px; top: -3px; pointer-events: none; transform-origin: 50% 0; transition: transform .5s cubic-bezier(.3,1.6,.4,1); }
+.bake-liner { position: relative; margin-top: -12px; padding: 17px 12px 10px; clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%); -webkit-mask: radial-gradient(5.6px at 50% 6px, #000 97%, #0000) 50% 0 / 11.2px 6px repeat-x, linear-gradient(#000, #000) 0 6px / 100% 100% no-repeat; mask: radial-gradient(5.6px at 50% 6px, #000 97%, #0000) 50% 0 / 11.2px 6px repeat-x, linear-gradient(#000, #000) 0 6px / 100% 100% no-repeat; }
+a.bake:hover, .group:hover > .bake, .group:hover .bake-hover { transform: scale(1.025, .975) translateY(-4px); }
+a.bake:hover .bake-drip, .group:hover .bake-drip { transform: scaleY(1.28); }
+a.bake:active { transform: scale(1.04, .95); }
+
+/* --- paper things: order tags, washi tape, rubber stamps. Paper stays paper in every flavour, with its own ink ------ */
+.paper {
+  --ink: #3a1b27; --ink-2: #6f4a58;
+  color: var(--ink);
+  background:
+    radial-gradient(rgb(120 70 50 / .07) 1px, transparent 1.4px) 0 0 / 7px 7px,
+    radial-gradient(rgb(120 70 50 / .05) 1px, transparent 1.4px) 3px 4px / 11px 11px,
+    #fff6ea;
+}
+.paper-pink { background-color: #ffc7da; }
+/* a zigzag, torn off the roll, along the bottom */
+.paper-torn { -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; }
+.tape { position: absolute; height: 24px; width: 96px; background: repeating-linear-gradient(45deg, rgb(255 143 186 / .82) 0 7px, rgb(255 201 222 / .82) 7px 14px); box-shadow: 0 2px 5px rgb(0 0 0 / .16); -webkit-mask: linear-gradient(90deg, #0000, #000 3px calc(100% - 3px), #0000); mask: linear-gradient(90deg, #0000, #000 3px calc(100% - 3px), #0000); }
+.stamp { display: grid; place-items: center; border-radius: 999px; color: #b51d45; border: 3px solid currentColor; box-shadow: inset 0 0 0 2px #fff6ea, inset 0 0 0 3.5px currentColor; transform: rotate(-13deg); opacity: .92; mix-blend-mode: multiply; }
+.perforation { border: 0; border-top: 2px dashed rgb(58 27 39 / .22); }
+/* a hand-drawn note pointing at something */
+.doodle { font-family: var(--font-hand); pointer-events: none; }
+.doodle path { stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the box page's box: striped paper lining inside a thick rim */
+.bakery-box { border: 3px solid var(--line); background: repeating-linear-gradient(135deg, transparent 0 22px, rgb(255 255 255 / .025) 22px 24px), var(--cream-card); box-shadow: inset 0 10px 24px -14px rgb(0 0 0 / .6), var(--shadow-lift); }
+
+/* the seasonal sign: chalkboard in a wooden frame, with the season drifting past */
+.chalkboard { background: radial-gradient(120% 140% at 20% 0%, rgb(255 255 255 / .07), transparent 55%), radial-gradient(90% 120% at 100% 100%, rgb(255 255 255 / .05), transparent 60%), #2b1b22; border: 10px solid #8a5a3c; box-shadow: inset 0 0 0 3px #5d3a25, inset 0 0 40px rgb(0 0 0 / .45), var(--shadow-shell); }
+.season-bit { animation: season-fall linear infinite; }
+@keyframes season-fall { from { transform: translate(0, -30px) rotate(0deg); } 50% { transform: translate(22px, 160px) rotate(160deg); } to { transform: translate(-6px, 360px) rotate(330deg); } }
+@media (prefers-reduced-motion: reduce) { .season-bit { display: none; } }
+
+/* --- the picture house: a marquee with chasing bulbs, curtains that draw back ------------------------------------- */
+.marquee { background: linear-gradient(#7c1839, #5b0f2a); color: #ffe9c2; border: 3px solid #b9844c; box-shadow: inset 0 0 0 2px #3c0a1c, 0 14px 24px -14px rgb(0 0 0 / .7); text-shadow: 0 3px 0 rgb(0 0 0 / .35); }
+.bulbs-off, .bulbs-on { fill: none; stroke-width: 7; stroke-linecap: round; }
+.bulbs-off { stroke: #8d4a3a; stroke-dasharray: .1 17.9; }
+.bulbs-on { stroke: #ffe3a3; stroke-dasharray: .1 35.9; filter: drop-shadow(0 0 3px #ffcf66); animation: chase 1s steps(2, end) infinite; }
+@keyframes chase { to { stroke-dashoffset: -36; } }
+.screen { background: #14090e; border: 6px solid #2c1119; box-shadow: 0 0 0 2px #b9844c, var(--shadow-shell); }
+.curtain { position: absolute; top: 0; bottom: 0; width: 52%; z-index: 1; background: repeating-linear-gradient(90deg, #6d0c2e 0 16px, #b92458 30px, #e0487b 36px, #8d153c 52px, #6d0c2e 62px); box-shadow: inset 0 -30px 40px -20px rgb(0 0 0 / .55), 0 0 24px rgb(0 0 0 / .5); animation: curtain 1.5s .35s cubic-bezier(.65,0,.25,1) both; transition: scale .5s cubic-bezier(.3,1.4,.4,1); }
+.curtain-l { left: 0; transform-origin: 0 50%; }
+.curtain-r { right: 0; transform-origin: 100% 50%; }
+.picture-house:hover .curtain { scale: .6 1; }
+@keyframes curtain { from { transform: scaleX(1); } to { transform: scaleX(.15); } }
+.valance { position: absolute; left: 0; right: 0; top: 0; z-index: 1; height: 38px; background: repeating-linear-gradient(90deg, #7a1036 0 14px, #b92458 24px, #7a1036 44px); -webkit-mask: radial-gradient(22px at 50% 16px, #000 97%, #0000) 0 100% / 44px 38px repeat-x, linear-gradient(#000, #000) top / 100% 17px no-repeat; mask: radial-gradient(22px at 50% 16px, #000 97%, #0000) 0 100% / 44px 38px repeat-x, linear-gradient(#000, #000) top / 100% 17px no-repeat; }
+@media (prefers-reduced-motion: reduce) { .bulbs-on, .curtain { animation: none; } .curtain { transform: scaleX(.15); transition: none; } }
+
+/* a film's details on a cinema ticket, with the stub torn along the dashes (notches bitten out either side) */
+.cine-ticket { --stub: 220px; --cut: 200px; -webkit-mask: radial-gradient(circle 13px at 0 var(--cut), #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% var(--cut), #0000 96%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 13px at 0 var(--cut), #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% var(--cut), #0000 96%, #000) right / 51% 100% no-repeat; }
+@media (min-width: 640px) { .cine-ticket { -webkit-mask: radial-gradient(circle 13px at calc(100% - var(--stub)) 0, #0000 96%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at calc(100% - var(--stub)) 100%, #0000 96%, #000) bottom / 100% 51% no-repeat; mask: radial-gradient(circle 13px at calc(100% - var(--stub)) 0, #0000 96%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at calc(100% - var(--stub)) 100%, #0000 96%, #000) bottom / 100% 51% no-repeat; } }
+.barcode { background: repeating-linear-gradient(90deg, #3a1b27 0 2px, transparent 2px 4px, #3a1b27 4px 5px, transparent 5px 8px, #3a1b27 8px 11px, transparent 11px 13px); }
+
+/* nothing to drag until the frosting is really there (no WebGL, or still loading) */
+.frost-stage:not([data-ready]) .drag-hint { display: none; }
+
+/* a manga as a book set down on the counter: spine shading, and the page edges showing down one side */
+.book-cover { filter: drop-shadow(0 18px 22px rgb(0 0 0 / .5)); }
+.book-cover::after { content: ""; position: absolute; top: 7px; bottom: 7px; right: -9px; width: 9px; border-radius: 0 5px 5px 0; background: repeating-linear-gradient(#fff6ea 0 2px, #cdb4a6 2px 3px); }
+.book-spine { position: absolute; top: 0; bottom: 0; left: 0; width: 16px; border-radius: 6px 0 0 6px; background: linear-gradient(90deg, rgb(0 0 0 / .45), rgb(255 255 255 / .22) 55%, rgb(0 0 0 / .12) 70%, transparent); }
+
+/* --- the schedule: oven dials, and order tickets clipped to a rail ------------------------------------------------- */
+.oven-dial { position: relative; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: var(--cream-card); border: 3px solid var(--line); box-shadow: 0 5px 0 rgb(0 0 0 / .25), inset 0 0 0 5px rgb(255 255 255 / .04); transition: background .2s ease, transform .2s ease; }
+.group:hover > .oven-dial { transform: translateY(-2px); }
+.oven-dial-on { background: var(--frost); border-color: var(--frost-hot); color: var(--frost-ink); }
+.oven-dial-mark { position: absolute; inset: 3px; transition: rotate .45s cubic-bezier(.3,1.6,.4,1); }
+.oven-dial-mark::after { content: ""; position: absolute; top: 0; left: 50%; width: 5px; height: 9px; margin-left: -2.5px; border-radius: 3px; background: var(--frost-hot); }
+.oven-dial-on .oven-dial-mark::after { background: var(--frost-ink); }
+.rail-hang { position: relative; }
+.rail-hang::before { content: ""; position: absolute; top: -7px; left: -9px; right: -9px; height: 7px; background: linear-gradient(#e8d7de, #9a848e 55%, #6e5a63); box-shadow: 0 4px 6px -2px rgb(0 0 0 / .5); }
+.rail-hang::after { content: ""; position: absolute; top: -13px; left: 50%; z-index: 2; width: 34px; height: 22px; margin-left: -17px; border-radius: 6px 6px 3px 3px; background: linear-gradient(#f3e6ec, #a8929c); box-shadow: 0 3px 5px -2px rgb(0 0 0 / .5); }
+.ticket { transform-origin: 50% 0; rotate: var(--tilt, 0deg); animation: swing 1.1s cubic-bezier(.3,1.2,.4,1) both; transition: rotate .35s ease; }
+.ticket:hover { rotate: 0deg; }
+@keyframes swing { 0% { transform: rotate(7deg); opacity: 0; } 35% { transform: rotate(-4deg); opacity: 1; } 65% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
+
+/* the watch page's screen sits on a plate piped round with icing (components/bake/piped-frame.tsx) */
+.player-plate { position: relative; padding: 10px; border-radius: 35px; background: var(--cream-card); box-shadow: var(--shadow-shell); }
+@media (max-width: 639px) { .player-plate { padding: 8px; border-radius: 33px; } }
+
+/* the seek bar is a rope of piped icing */
+.seek-played { background: radial-gradient(circle at 50% 30%, rgb(255 255 255 / .8) 0 9%, transparent 24%) 0 0 / 9px 100%, radial-gradient(circle at 50% 50%, var(--frost) 0 60%, transparent 68%) 0 0 / 9px 100%, linear-gradient(var(--frost-hot), var(--frost-hot)) 0 50% / 100% 50% no-repeat; }
+
+/* a slice set down on the plate (components/anime/episode-cake.tsx) */
+.slice-in { animation: slice-in .55s cubic-bezier(.3,1.6,.4,1) both; }
+@keyframes slice-in { from { opacity: 0; transform: translateY(-26px); } }
+
+/* --- layers of the cake on the home page ----------------------------------------------------------------------------- */
+.layer { position: relative; }
+.layer-body { position: relative; z-index: 1; }
+
+/* --- candles ---------------------------------------------------------------------------------------------------------- */
+.candle { width: 14px; border-radius: 4px 4px 3px 3px; background: repeating-linear-gradient(135deg, var(--c) 0 6px, #fff8 6px 10px, var(--c) 10px 16px); box-shadow: inset -3px 0 0 rgb(0 0 0 / .14); }
+.wick { width: 2px; height: 7px; margin: 0 auto; background: #5d4035; }
+.flame { width: 11px; height: 17px; margin: 0 auto -1px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 72%, #fff 0 18%, #ffe07a 38%, #ff8a3c 72%, transparent 76%); transform-origin: 50% 90%; box-shadow: 0 0 16px 3px rgb(255 160 60 / .35); }
+
+/* --- BlurFade: content eases in as it scrolls into view (components/fx/blur-fade.tsx adds .in) ----------------------- */
+.bf { opacity: 0; transform: translateY(24px) scale(.985); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,1.25,.4,1); transition-delay: var(--bf-d, 0ms); }
+.bf.in { opacity: 1; transform: none; }
+/* a number set big over a poster (the top lists) */
+.rank-num { font-family: var(--font-display); line-height: .8; color: var(--filling); -webkit-text-stroke: 6px var(--ganache); paint-order: stroke fill; text-shadow: 0 6px 0 rgb(0 0 0 / .25); }
+@media (prefers-reduced-motion: reduce) {
+  .bf { opacity: 1; transform: none; transition: none; }
+  a.bake:hover, .group:hover > .bake, .group:hover .bake-hover, a.bake:hover .bake-drip, .group:hover .bake-drip { transform: none; }
+}
 @keyframes boot-in { to { opacity: 1; } }
-@keyframes boot-out { to { opacity: 0; transform: scale(.97); filter: blur(4px); } }
-@keyframes boot-boing { 0%,62%,100% { transform: translateY(0) scale(1); } 14% { transform: translateY(-16px) rotate(-5deg); } 26% { transform: translateY(0) scale(1.1,.84); } 36% { transform: translateY(-5px) scale(.98,1.04); } 46% { transform: translateY(0); } }
-@keyframes boot-dot { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
-@keyframes boot-nz { 0%,52% { opacity: 1; filter: none; transform: none; clip-path: inset(-60% -20%); } 54% { opacity: 1; filter: blur(1px); transform: translateX(-5px) skewX(-10deg); clip-path: inset(12% 0 48% 0); text-shadow: -4px 0 #ff8fcf, 4px 0 #9fb8ff; } 55.5% { transform: translateX(4px) skewX(6deg); clip-path: inset(58% 0 6% 0); } 57% { opacity: .6; filter: blur(6px); transform: translateX(-2px) scale(1.04); clip-path: inset(-60% -20%); } 59%,81% { opacity: 0; filter: blur(10px); transform: scale(1.08); } 84% { opacity: .8; filter: blur(3px); transform: translateX(3px) skewX(8deg); clip-path: inset(40% 0 20% 0); text-shadow: 4px 0 #ff8fcf, -4px 0 #9fb8ff; } 86%,100% { opacity: 1; filter: none; transform: none; clip-path: inset(-60% -20%); } }
-@keyframes boot-kr { 0%,55% { opacity: 0; filter: blur(10px); transform: scale(.92); } 57% { opacity: .9; filter: blur(2px); transform: translateX(5px) skewX(10deg); clip-path: inset(30% 0 30% 0); } 59% { opacity: 1; filter: blur(0); transform: translateX(-3px); clip-path: inset(-60% -20%); } 61%,78% { opacity: 1; filter: none; transform: none; } 80% { opacity: 1; transform: translateX(-4px) skewX(-8deg); clip-path: inset(8% 0 58% 0); filter: blur(1px); } 82% { opacity: .5; filter: blur(6px); transform: scale(1.05); clip-path: inset(-60% -20%); } 84%,100% { opacity: 0; filter: blur(10px); } }
+
+/* --- loading: a rosette piped in front of you, then the cherry lands (app/(members)/loading.tsx) -------------------- */
+.pipe-load { display: grid; place-items: center; gap: 10px; min-height: min(70vh, 600px); text-align: center; opacity: 0; animation: boot-in .35s ease .12s forwards; }
+.pipe-load .swirl { stroke-dasharray: 620; stroke-dashoffset: 620; animation: pipe-draw 2.4s cubic-bezier(.45,0,.3,1) infinite; }
+.pipe-load .swirl-2 { animation-delay: .08s; }
+.pipe-load .cherry { transform-origin: 50% 100%; transform-box: fill-box; animation: cherry-drop 2.4s cubic-bezier(.3,1.5,.5,1) infinite; }
+.pipe-load .say { position: relative; height: 22px; width: min(80vw, 320px); }
+.pipe-load .say span { position: absolute; inset: 0; opacity: 0; animation: pipe-say 7.2s ease-in-out infinite; }
+.pipe-load .say span:nth-child(2) { animation-delay: 2.4s; } .pipe-load .say span:nth-child(3) { animation-delay: 4.8s; }
+.pipe-load .slow { opacity: 0; animation: boot-in .4s ease 7s forwards; }
+@keyframes pipe-draw { 0% { stroke-dashoffset: 620; opacity: 1; } 62%, 86% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes cherry-drop { 0%, 55% { opacity: 0; transform: translateY(-46px) scale(.9, 1.1); } 68% { opacity: 1; transform: translateY(0) scale(1.14, .84); } 78% { transform: translateY(-6px) scale(.95, 1.05); } 86% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(0); } }
+@keyframes pipe-say { 0% { opacity: 0; transform: translateY(6px); } 6%, 30% { opacity: 1; transform: none; } 36%, 100% { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) {
-  .boot, .boot-slow { animation: none; opacity: 1; }
-  .boot-word .nz, .boot-word .nz i, .boot-say b { animation: none; }
-  .boot-word .kr { display: none; }
+  .pipe-load, .pipe-load .slow { animation: none; opacity: 1; }
+  .pipe-load .swirl { animation: none; stroke-dashoffset: 0; }
+  .pipe-load .cherry, .pipe-load .say span { animation: none; }
+  .pipe-load .say span:first-child { opacity: 1; }
 }
 
+/* --- burst sprinkles (components/bake/sprinkles.tsx) ----------------------------------------------------------------- */
+.burst-bit { position: fixed; z-index: 120; width: 12px; height: 5px; border-radius: 9px; pointer-events: none; will-change: transform, opacity; }
 
-/* ------------------------------------------------------------------------------------------------------------------
-   Glass. A surface that lets the aurora behind it show through, with a bright rim and an inner highlight. Used for the
-   header, the dock, the hero panel and the popular board; not for every card (backdrop blur is not free on phones).
-   ------------------------------------------------------------------------------------------------------------------ */
-@utility glass {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-hi) 34%, transparent), transparent 52%), var(--glass);
-  -webkit-backdrop-filter: blur(18px) saturate(1.7);
-  backdrop-filter: blur(18px) saturate(1.7);
-  border: 1px solid var(--glass-line);
-  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
-}
-@utility glass-strong {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-hi) 30%, transparent), transparent 55%), var(--glass-strong);
-  -webkit-backdrop-filter: blur(26px) saturate(1.8);
-  backdrop-filter: blur(26px) saturate(1.8);
-  border: 1px solid var(--glass-line);
-  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .glass-strong { background: var(--cream-card); }
-}
-
-/* The ambient light behind everything: three slow, blurred colour fields. It is what the glass has to blur. */
-.aurora { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; }
-.aurora i { position: absolute; border-radius: 9999px; opacity: var(--aurora-o); filter: blur(64px); will-change: transform; animation: aurora-drift 28s ease-in-out infinite alternate; }
-.aurora i:nth-child(1) { width: 62vmax; height: 62vmax; left: -22vmax; top: -26vmax; background: radial-gradient(circle, rgb(var(--aurora-1) / .9), transparent 66%); }
-.aurora i:nth-child(2) { width: 54vmax; height: 54vmax; right: -20vmax; top: 8vmax; background: radial-gradient(circle, rgb(var(--aurora-2) / .85), transparent 66%); animation-duration: 34s; animation-delay: -9s; }
-.aurora i:nth-child(3) { width: 48vmax; height: 48vmax; left: 18vmax; bottom: -26vmax; background: radial-gradient(circle, rgb(var(--aurora-3) / .6), transparent 66%); animation-duration: 40s; animation-delay: -17s; }
-@keyframes aurora-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(5vmax, 4vmax, 0) scale(1.14); } }
-@media (max-width: 639px) { .aurora i { filter: blur(48px); } .aurora i:nth-child(3) { display: none; } }
-
-/* --- motion, in the spirit of the 21st.dev / Magic UI set: scroll reveal, travelling border light, text shimmer -------- */
-@property --beam-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-@keyframes beam-spin { to { --beam-angle: 360deg; } }
-/* a light that travels round the edge of a card (BorderBeam). Put it on a positioned, overflow-visible element. */
-.beam { position: relative; }
-.beam::after {
-  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from var(--beam-angle), transparent 0 70%, var(--frost) 84%, #fff 92%, transparent 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: beam-spin 7s linear infinite;
-}
-@keyframes text-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-.text-shimmer {
-  background: linear-gradient(100deg, var(--frost-deep) 30%, var(--frost) 45%, #fff 50%, var(--frost) 55%, var(--frost-deep) 70%) 0 0 / 250% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent; animation: text-shimmer 4.5s linear infinite;
-}
-/* BlurFade: content eases in, un-blurring, as it scrolls into view (components/fx/blur-fade.tsx adds .in) */
-.bf { opacity: 0; filter: blur(8px); transform: translateY(14px); transition: opacity .7s cubic-bezier(.2,.8,.2,1), filter .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: var(--bf-d, 0ms); }
-.bf.in { opacity: 1; filter: none; transform: none; }
-/* a number set big behind a poster (the Top 10 rows) */
-.rank-num { font-weight: 900; line-height: .8; letter-spacing: -.06em; color: rgb(0 0 0 / .32); -webkit-text-stroke: 2px var(--frost); paint-order: stroke fill; text-shadow: 0 4px 14px rgb(0 0 0 / .55); }
-@media (prefers-reduced-motion: reduce) {
-  .aurora i, .beam::after, .text-shimmer { animation: none !important; }
-  .bf { opacity: 1; filter: none; transform: none; transition: none; }
-}
-
-/* --- Loading screen: a glass card with the mascot and orbiting sprinkles. Fades in only after a beat, so a quick load never flashes it. --- */
-.boot2 { display: grid; place-items: center; gap: 14px; min-height: min(70vh, 600px); text-align: center; opacity: 0; animation: boot-in .35s ease .12s forwards; }
-.boot2-card { display: grid; justify-items: center; gap: 14px; width: min(88vw, 340px); padding: 30px 26px 24px; border-radius: 32px; }
-.boot2-orbit { position: relative; width: 140px; height: 140px; display: grid; place-items: center; }
-.boot2-orbit img { width: 82px; height: 82px; position: relative; z-index: 2; filter: drop-shadow(0 10px 22px rgb(var(--glow) / .5)); animation: boot2-bob 2.4s ease-in-out infinite; }
-.boot2-orbit .orb { position: absolute; inset: 0; border-radius: 9999px; border: 1.5px dashed color-mix(in srgb, var(--frost) 55%, transparent); animation: spin 18s linear infinite; }
-.boot2-orbit .orb.o2 { inset: 16px; border-style: solid; border-color: color-mix(in srgb, var(--frost) 22%, transparent); animation-duration: 11s; animation-direction: reverse; }
-.boot2-orbit .halo { position: absolute; inset: 22px; border-radius: 9999px; background: radial-gradient(circle, rgb(var(--glow) / .5), transparent 68%); filter: blur(10px); animation: boot2-pulse 2.4s ease-in-out infinite; }
-.boot2-orbit .dot { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 9999px; background: var(--c, var(--frost)); box-shadow: 0 0 12px var(--c, var(--frost)); animation: boot2-orbit 5.5s linear infinite; animation-delay: var(--d, 0s); }
-.boot2-word { font-size: 30px; font-weight: 900; letter-spacing: -.05em; line-height: 1; }
-.boot2-word span { -webkit-text-fill-color: var(--plum-faint); font-weight: 800; }
-.boot2-bar { width: 100%; height: 6px; border-radius: 9999px; overflow: hidden; background: color-mix(in srgb, var(--plum) 10%, transparent); }
-.boot2-bar b { display: block; height: 100%; width: 40%; border-radius: inherit; background: linear-gradient(90deg, transparent, var(--frost), #fff, var(--frost), transparent); animation: boot2-bar 1.5s cubic-bezier(.45,0,.25,1) infinite; }
-.boot2-say { position: relative; height: 20px; width: 100%; margin: 0; font-size: 13.5px; font-weight: 700; color: var(--plum-muted); }
-.boot2-say span { position: absolute; inset: 0; opacity: 0; animation: boot2-say 7.5s ease-in-out infinite; }
-.boot2-say span:nth-child(2) { animation-delay: 2.5s; } .boot2-say span:nth-child(3) { animation-delay: 5s; }
-@keyframes boot2-bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
-@keyframes boot2-pulse { 0%,100% { opacity: .55; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.1); } }
-@keyframes boot2-orbit { from { transform: rotate(0deg) translateX(66px) rotate(0deg); } to { transform: rotate(360deg) translateX(66px) rotate(-360deg); } }
-@keyframes boot2-bar { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
-@keyframes boot2-say { 0% { opacity: 0; transform: translateY(6px); } 6%, 30% { opacity: 1; transform: none; } 36%, 100% { opacity: 0; transform: translateY(-6px); } }
-@media (prefers-reduced-motion: reduce) {
-  .boot2 { animation: none; opacity: 1; }
-  .boot2-orbit img, .boot2-orbit .orb, .boot2-orbit .halo, .boot2-orbit .dot, .boot2-bar b { animation: none; }
-  .boot2-say span:first-child { opacity: 1; animation: none; }
-}
+/* --- the frosting stage (components/bake/frosting): the plain fallback paint until (or unless) the canvas draws ------ */
+.frost-stage { position: relative; -webkit-user-select: none; user-select: none; background: radial-gradient(120% 90% at 30% 10%, color-mix(in srgb, var(--fr-base) 80%, white), var(--fr-base) 45%, color-mix(in srgb, var(--fr-base) 65%, var(--fr-shade))); }
+.frost-stage input, .frost-stage textarea { -webkit-user-select: text; user-select: text; }
+.frost-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s ease; touch-action: pan-y; }
+.frost-stage[data-ready] > canvas { opacity: 1; }
+.frost-stage[data-ready] .piped-fallback { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

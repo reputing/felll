@@ -1,12 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Search, Star } from "lucide-react";
-import { Poster } from "@/components/poster";
+import { Search } from "lucide-react";
+import { Bake } from "@/components/bake/card";
+import { hashOf } from "@/components/bake/shapes";
 import { cn } from "@/lib/utils";
 import type { MovieCard } from "@/lib/tmdb";
 import { GENRES } from "@/lib/cinema";
 import { CATALOG } from "@/lib/catalog-size";
+
+const GRID = "grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-x-3.5 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(158px,1fr))]";
 
 // Anime has its own section, so the movies page is films + series only.
 const TABS = [
@@ -55,7 +58,7 @@ export function MovieBrowse({ initialGenre = "", initialQuery = "" }: { initialG
       <div className="flex flex-wrap items-center gap-2">
         {TABS.map((t) => (
           <button key={t.v} type="button" aria-pressed={type === t.v} onClick={() => setType(t.v)}
-            className={cn("h-[42px] rounded-full border-1.5 border-line bg-cream-card px-5 text-[13.5px] font-bold hover:border-frost-hot", type === t.v && "border-frost-hot bg-frost text-frost-ink")}>
+            className={cn("h-11 rounded-full border-1.5 border-line bg-cream-card px-5 text-[13.5px] font-extrabold hover:border-frost-hot", type === t.v && "border-frost-hot bg-frost text-frost-ink")}>
             {t.label}<span className="ml-1.5 font-mono text-[11.5px] opacity-75">{CATALOG[t.v]}</span>
           </button>
         ))}
@@ -64,12 +67,12 @@ export function MovieBrowse({ initialGenre = "", initialQuery = "" }: { initialG
             <span aria-hidden className="mx-1 hidden h-6 w-px bg-line sm:block" />
             {SORTS.map((t) => (
               <button key={t.v} type="button" aria-pressed={sort === t.v} onClick={() => setSort(t.v)}
-                className={cn("h-[42px] rounded-full border-1.5 border-line bg-cream-card px-4 text-[13px] font-bold hover:border-frost-hot", sort === t.v && "border-frost-hot bg-frost text-frost-ink")}>
+                className={cn("h-11 rounded-full border-1.5 border-line bg-cream-card px-4 text-[13.5px] font-extrabold hover:border-frost-hot", sort === t.v && "border-frost-hot bg-frost text-frost-ink")}>
                 {t.label}
               </button>
             ))}
             <select value={sort === "recent" ? "" : genre} disabled={sort === "recent"} onChange={(e) => setGenre(e.target.value)} aria-label="Genre"
-              className="h-[42px] rounded-full border-1.5 border-line bg-cream-card px-4 text-[13px] font-bold outline-none hover:border-frost-hot disabled:opacity-50">
+              className="h-11 rounded-full border-1.5 border-line bg-cream-card px-4 text-[13.5px] font-extrabold outline-none hover:border-frost-hot disabled:opacity-50">
               <option value="">All genres</option>
               {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
             </select>
@@ -77,48 +80,40 @@ export function MovieBrowse({ initialGenre = "", initialQuery = "" }: { initialG
         )}
         <div className="relative ml-auto">
           <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-[17px] -translate-y-1/2 text-plum-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${CATALOG.all} films & series…`} aria-label="Search"
-            className="h-[42px] w-[220px] max-w-full rounded-full border-1.5 border-line bg-cream-card pl-10 pr-4 text-[13.5px] font-semibold outline-none focus:border-frost-hot" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search films &amp; series…" aria-label="Search"
+            className="h-11 w-[240px] max-w-full rounded-full border-1.5 border-line bg-cream-card pl-10 pr-4 text-[13.5px] font-semibold outline-none focus:border-frost-hot" />
         </div>
       </div>
 
       {items === null ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3.5">
-          {Array.from({ length: 12 }).map((_, i) => <div key={i} className="aspect-[2/3] rounded-2xl skeleton" />)}
+        <div className={GRID}>
+          {Array.from({ length: 12 }).map((_, i) => <div key={i} className="aspect-[2/3] rounded-[22px] skeleton" />)}
         </div>
       ) : items.length === 0 ? (
         down ? (
-          <div className="flex flex-col items-center gap-3 rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center">
-            <p className="font-semibold text-plum-muted">The catalog isn’t answering right now. It usually comes back within a minute.</p>
-            <button type="button" onClick={() => setTries((n) => n + 1)} className="h-10 rounded-full bg-frost px-6 text-[13px] font-extrabold text-frost-ink">Try again</button>
+          <div className="flex flex-col items-center gap-3 rounded-box border-2 border-dashed border-line bg-cream-card p-10 text-center">
+            <p className="font-hand text-[22px] leading-tight text-plum-muted">the catalog isn&apos;t answering right now. it usually comes back within a minute.</p>
+            <button type="button" onClick={() => setTries((n) => n + 1)} className="h-11 rounded-full bg-frost px-6 text-[13.5px] font-extrabold text-frost-ink">Try again</button>
           </div>
         ) : (
-          <p className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center font-semibold text-plum-muted">
-            {q.trim() ? `Nothing matches “${q.trim()}”.` : "No titles here yet."}
+          <p className="rounded-box border-2 border-dashed border-line bg-cream-card p-10 text-center font-hand text-[22px] text-plum-muted">
+            {q.trim() ? `nothing matches “${q.trim()}”.` : "no titles here yet."}
           </p>
         )
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3.5">
+        <div className={GRID}>
           {items.map((m) => (
-            <Link key={m.slug} href={`/movies/${m.slug}`} className="group flex flex-col gap-2">
-              <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border-1.5 border-line transition group-hover:-translate-y-1 group-hover:border-frost-hot">
-                <Poster src={m.poster} className="size-full" />
-                {m.rating && <span className="absolute right-1.5 top-1.5 flex items-center gap-0.5 rounded-lg bg-black/70 px-1.5 py-0.5 font-mono text-[11px] font-bold text-white backdrop-blur"><Star className="size-3 text-sprinkle-star" fill="currentColor" />{m.rating}</span>}
-              </div>
-              <div className="min-w-0">
-                <div className="truncate text-[13.5px] font-extrabold leading-tight">{m.title}</div>
-                <div className="text-[11.5px] font-semibold uppercase tracking-[.04em] text-plum-muted">{m.media === "tv" ? "Series" : "Movie"}{m.year ? ` · ${m.year}` : ""}</div>
-              </div>
-            </Link>
+            <Bake key={m.slug} href={`/movies/${m.slug}`} title={m.title} image={m.poster} seed={hashOf(m.slug)}
+              meta={`${m.media === "tv" ? "Series" : "Film"}${m.year ? ` · ${m.year}` : ""}`} tag={m.rating ? <>★ {m.rating}</> : null} />
           ))}
         </div>
       )}
 
       {totalPages > 1 && items && items.length > 0 && (
         <div className="flex items-center justify-center gap-3 pt-2">
-          <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="h-10 rounded-full border-1.5 border-line bg-cream-card px-5 text-[13px] font-bold disabled:opacity-40 hover:border-frost-hot">Prev</button>
+          <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="h-11 rounded-full border-1.5 border-line bg-cream-card px-5 text-[13.5px] font-extrabold disabled:opacity-40 hover:border-frost-hot">Prev</button>
           <span className="font-mono text-[13px] text-plum-muted">{page} / {totalPages}</span>
-          <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="h-10 rounded-full border-1.5 border-line bg-cream-card px-5 text-[13px] font-bold disabled:opacity-40 hover:border-frost-hot">Next</button>
+          <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="h-11 rounded-full border-1.5 border-line bg-cream-card px-5 text-[13.5px] font-extrabold disabled:opacity-40 hover:border-frost-hot">Next</button>
         </div>
       )}
     </div>

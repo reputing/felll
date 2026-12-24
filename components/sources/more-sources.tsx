@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { ShelfHead } from "@/components/shelf";
 import { SOURCES } from "@/lib/manga-sources";
 
 // The extra catalogues that live in their own sections (their own search/grid),
@@ -15,7 +16,7 @@ const EXTRAS = [
 export function MoreSources() {
   return (
     <section className="flex flex-col gap-3">
-      <div className="eyebrow px-1">More sources</div>
+      <ShelfHead title="more to read" />
       <div className="grid gap-3 sm:grid-cols-2">
         {EXTRAS.map((s) => (
           <Link key={s.href} href={s.href}
@@ -23,7 +24,7 @@ export function MoreSources() {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <span className="text-[15px] font-extrabold">{s.name}</span>
-                {s.adult && <span className="rounded-full bg-cream-blush px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[.08em] text-frost-text">18+</span>}
+                {s.adult && <span className="rounded-full bg-cream-blush px-2 py-0.5 text-[12px] font-extrabold text-frost-text">18+</span>}
               </div>
               <div className="truncate text-[12.5px] font-semibold text-plum-muted">{s.blurb}</div>
             </div>

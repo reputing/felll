@@ -8,6 +8,7 @@ import { Poster } from "@/components/poster";
 import { Confirm } from "@/components/ui/confirm";
 import { deleteCollection, getCollection, itemHref, removeFromCollection, renameCollection, setCollectionVisibility, type CollectionFull, type CollectionItem } from "@/lib/collections";
 import { toast } from "@/lib/store";
+import { EmptyPlate } from "@/components/bake/empty";
 
 type State = { collection: CollectionFull; items: CollectionItem[]; mine: boolean } | "loading" | "gone";
 
@@ -19,7 +20,7 @@ export function CollectionDetail({ id }: { id: string }) {
   useEffect(() => { getCollection(id).then((d) => { setData(d); setName(d.collection.name); }).catch(() => setData("gone")); }, [id]);
 
   if (data === "loading") return <div className="h-64 animate-pulse rounded-shell bg-cream-card" />;
-  if (data === "gone") return <p className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center font-semibold text-plum-muted">This list is private or gone.</p>;
+  if (data === "gone") return <EmptyPlate title="this list is private or gone" />;
   const { collection: c, items, mine } = data;
 
   const saveName = async () => {
@@ -72,7 +73,7 @@ export function CollectionDetail({ id }: { id: string }) {
       </section>
 
       {items.length === 0 ? (
-        <p className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center font-semibold text-plum-muted">Nothing here yet. Add anime, manga, films or series from their pages with “Add to list”.</p>
+        <EmptyPlate title="nothing on this list yet">Add anime, manga, films or series from their pages with “Add to list”.</EmptyPlate>
       ) : (
         <div className="grid grid-cols-3 gap-3.5 sm:grid-cols-4 lg:grid-cols-6">
           {items.map((it) => (

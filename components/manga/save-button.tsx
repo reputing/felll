@@ -57,7 +57,7 @@ export function MangaSaveButton({ manga }: { manga: MangaFull }) {
   return (
     <>
       <Menu.Root>
-        <Menu.Trigger className={cn("flex h-11 items-center gap-2 rounded-xl border-1.5 px-4 text-[13.5px] font-extrabold backdrop-blur transition", status ? "border-frost bg-frost/15 text-night-text" : "border-night-edge bg-night/40 text-night-text hover:border-frost")}>
+        <Menu.Trigger className={cn("flex h-12 items-center gap-2 rounded-full border-1.5 px-5 text-[14px] font-extrabold transition", status ? "border-frost-hot bg-cream-blush text-frost-deep" : "border-line bg-cream-card hover:border-frost-hot")}>
           {status ? <span className="size-2.5 rounded-full" style={{ background: DOT[status] }} /> : <SaveIcon on={false} className="size-4" />}
           {status ? LABEL[status] : "Add to my shelf"}
           <ChevronDown className="size-3.5 opacity-60" strokeWidth={2.6} />
@@ -82,7 +82,7 @@ export function MangaSaveButton({ manga }: { manga: MangaFull }) {
       </Menu.Root>
 
       <button type="button" aria-pressed={fav} aria-label={fav ? "Unfavourite" : "Favourite"} onClick={toggleFav}
-        className={cn("grid size-11 place-items-center rounded-xl border-1.5 backdrop-blur transition", fav ? "border-frost bg-frost text-frost-ink" : "border-night-edge bg-night/40 text-night-text hover:border-frost")}>
+        className={cn("grid size-12 place-items-center rounded-full border-1.5 transition", fav ? "border-frost-hot bg-frost text-frost-ink" : "border-line bg-cream-card hover:border-frost-hot hover:text-frost-text")}>
         <Heart className="size-[18px]" fill={fav ? "currentColor" : "none"} strokeWidth={2.2} />
       </button>
     </>

@@ -41,16 +41,18 @@ export function EpisodeRail({ id, current, total, streamableCount, episodes, air
     );
   }, [episodes, query]);
 
-  // jump the current episode into view when the list first mounts
+  // Bring the current episode into view within the list when it first mounts. (scrollIntoView moved the whole page too, so
+  // the watch page jumped down past the player on load.)
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: "center" });
+    const row = activeRef.current, list = row?.parentElement;
+    if (row && list) list.scrollTop = row.offsetTop - (list.clientHeight - row.clientHeight) / 2;
   }, []);
 
   return (
-    <aside className="watch-side flex max-h-[calc(100svh-120px)] flex-col overflow-hidden rounded-box border-1.5 border-line bg-cream-card/80 backdrop-blur-xl lg:sticky lg:top-[100px]">
-      <div className="flex items-center justify-between border-b-1.5 border-line-soft px-4 py-3.5">
-        <h2 className="font-extrabold">Episodes</h2>
-        <span className="rounded-full bg-cream-tint px-2.5 py-0.5 font-mono text-[12px] text-plum-muted">{streamableCount}/{total}</span>
+    <aside className="watch-side flex max-h-[calc(100svh-120px)] flex-col overflow-hidden rounded-box border-1.5 border-line bg-cream-card lg:sticky lg:top-[100px]">
+      <div className="flex items-end justify-between gap-2 border-b-2 border-dashed border-line-soft px-4 pb-3 pt-3.5">
+        <h2 className="font-display text-[24px] leading-none">the slices</h2>
+        <span className="font-hand text-[18px] leading-none text-plum-muted">{streamableCount} of {total} ready</span>
       </div>
       <div className="border-b-1.5 border-line-soft p-2.5">
         <div className="relative">
@@ -70,7 +72,7 @@ export function EpisodeRail({ id, current, total, streamableCount, episodes, air
           )}
         </div>
       </div>
-      <ol className="scrollbar-none flex-1 overflow-y-auto p-2">
+      <ol className="scrollbar-none relative flex-1 overflow-y-auto p-2">
         {filtered.length === 0 && (
           <li className="px-3 py-8 text-center text-[13px] font-semibold text-plum-muted">No episode matches “{q}”.</li>
         )}
@@ -85,33 +87,33 @@ export function EpisodeRail({ id, current, total, streamableCount, episodes, air
           const thumb = e.image ? (
             <span className="relative aspect-video w-[92px] flex-none overflow-hidden rounded-xl bg-night">
               <Poster src={e.image} className={cn("size-full transition", (!e.streamable || !aired) && "opacity-60 saturate-50")} />
-              <span className="absolute left-1 top-1 grid min-w-5 place-items-center rounded-md bg-black/70 px-1 font-mono text-[10.5px] font-bold text-white">
-                {on ? <Play className="size-3" fill="currentColor" /> : !aired ? <Clock className="size-3" /> : num}
+              <span className="absolute left-1 top-1 grid min-w-5 place-items-center rounded-md bg-black/70 px-1 font-mono text-[12px] font-bold text-white">
+                {!aired ? <Clock className="size-3" /> : on ? <Play className="size-3" fill="currentColor" /> : num}
               </span>
-              {isNext && <span className="absolute inset-x-0 bottom-0 bg-frost/90 py-0.5 text-center text-[9.5px] font-extrabold uppercase tracking-wide text-frost-ink">Airing next</span>}
+              {isNext && <span className="absolute inset-x-0 bottom-0 bg-frost py-0.5 text-center font-hand text-[14px] leading-none text-frost-ink">next out!</span>}
             </span>
           ) : (
             <span className={cn("grid size-10 flex-none place-items-center rounded-xl font-mono text-[13px]", on ? "bg-frost text-frost-ink" : !aired ? "bg-cream-tint text-plum-faint" : e.streamable ? "bg-paper text-frost-text" : "bg-cream-tint text-plum-faint")}>
-              {on ? <Play className="size-4" fill="currentColor" /> : !aired ? <Clock className="size-4" /> : num}
+              {!aired ? <Clock className="size-4" /> : on ? <Play className="size-4" fill="currentColor" /> : num}
             </span>
           );
           const body = (
             <span className="min-w-0 flex-1 py-0.5">
               <span className={cn("block truncate font-bold", !aired && "text-plum-muted")}>{aired ? e.title : `Episode ${e.n}`}</span>
-              {aired && e.overview && <span className="mt-0.5 line-clamp-2 text-[11px] font-medium leading-snug text-plum-muted">{e.overview}</span>}
+              {aired && e.overview && <span className="mt-0.5 line-clamp-2 text-[12.5px] font-medium leading-snug text-plum-muted">{e.overview}</span>}
               {!aired ? (
                 isNext && airAt ? (
-                  <span className="mt-0.5 flex items-center gap-1 text-[11px] font-bold text-frost-text">
+                  <span className="mt-0.5 flex items-center gap-1 text-[12.5px] font-bold text-frost-text">
                     <Clock className="size-3" />Airs in <Countdown at={airAt} compact />
                   </span>
                 ) : airAt ? (
-                  <span className="mt-0.5 block text-[11px] font-semibold text-plum-muted">Airs <LocalTime at={airAt} opts={{ month: "short", day: "numeric" }} /></span>
+                  <span className="mt-0.5 block text-[12.5px] font-semibold text-plum-muted">Airs <LocalTime at={airAt} opts={{ month: "short", day: "numeric" }} /></span>
                 ) : (
-                  <span className="mt-0.5 block text-[11px] font-semibold text-plum-muted">Not aired yet{broadcast?.day ? ` · ${broadcast.day}` : ""}</span>
+                  <span className="mt-0.5 block text-[12.5px] font-semibold text-plum-muted">Not aired yet{broadcast?.day ? ` · ${broadcast.day}` : ""}</span>
                 )
               ) : (
-                <span className="mt-0.5 block text-[11px] font-semibold text-plum-muted">
-                  {e.audio ? e.audio.replace(",", " · ").toUpperCase() : e.streamable ? "Stream" : "Not uploaded"}{e.fillerKind === "mixed" ? " · mixed" : e.fillerKind === "anime" ? " · anime canon" : e.filler ? " · filler" : ""}
+                <span className="mt-0.5 block text-[12.5px] font-semibold text-plum-muted">
+                  {e.audio ? e.audio.replace(",", " · ").toUpperCase() : e.streamable ? "Stream" : "no video yet"}{e.fillerKind === "mixed" ? " · mixed" : e.fillerKind === "anime" ? " · anime canon" : e.filler ? " · filler" : ""}
                 </span>
               )}
             </span>

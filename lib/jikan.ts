@@ -307,7 +307,7 @@ export function normAnime(m: Raw): Anime {
     themes: (m.themes ?? []).map((g: Raw) => g.name),
     demographic: m.demographics?.[0]?.name ?? null,
     studio: m.studios?.[0]?.name ?? "",
-    studios: (m.studios ?? []).map((s: Raw) => s.name),
+    studios: [...new Set<string>((m.studios ?? []).map((s: Raw) => s.name))],
     source: m.source ?? "",
     rating: m.rating ?? "",
     duration: m.duration ?? "",

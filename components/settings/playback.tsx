@@ -34,9 +34,8 @@ export function PlaybackSettings() {
   });
 
   return (
-    <section className="rounded-box border-1.5 border-line bg-cream-card/80 p-5 backdrop-blur-xl sm:p-7">
-      <div className="eyebrow">Playback</div>
-      <h2 className="mb-1 mt-1 text-xl font-extrabold tracking-[-.6px]">How episodes play</h2>
+    <section className="rounded-box border-1.5 border-line bg-cream-card p-5 sm:p-7">
+      <h2 className="mb-1.5 font-display text-[25px] leading-none">how episodes play</h2>
       <p className="mb-4 text-[13.5px] font-semibold text-plum-muted">Saved on this device. You can also flip these from the player’s settings menu.</p>
       <div className="grid gap-2.5 sm:grid-cols-2">
         {PREFS.map((p) => {

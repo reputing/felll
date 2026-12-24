@@ -15,6 +15,7 @@ import { FreshSchedule, type Slot } from "@/components/home/fresh-schedule";
 import { PopularTabs } from "@/components/home/popular-tabs";
 import { popularBoards } from "@/lib/popular";
 import { Shelf, ShelfSkeleton, type ShelfItem } from "@/components/shelf";
+import { EmptyPlate } from "@/components/bake/empty";
 
 export const metadata = { title: "Explore" };
 
@@ -26,9 +27,10 @@ export default async function Home() {
     getHome(),
     getCatalogTop(300),
     all<Resume>(
-      `select mal_id, episode, position, duration, title, image, updated_at from watch_progress w
-       where user_id = ? and updated_at = (select max(updated_at) from watch_progress where user_id = w.user_id and mal_id = w.mal_id)
-       order by updated_at desc limit 8`,
+      `select w.mal_id, w.episode, w.position, w.duration, w.title, w.image, w.updated_at, c.kind from watch_progress w
+       left join catalog c on c.mal_id = w.mal_id
+       where w.user_id = ? and w.updated_at = (select max(updated_at) from watch_progress where user_id = w.user_id and mal_id = w.mal_id)
+       order by w.updated_at desc limit 8`,
       me.id,
     ),
   ]);
@@ -89,10 +91,9 @@ export default async function Home() {
   return (
     <>
       {empty ? (
-        <div className="mx-auto mt-10 max-w-[560px] rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center">
-          <p className="text-2xl font-extrabold tracking-tight text-frost-deep">The listings are napping.</p>
-          <p className="mt-2 text-plum-muted">The catalog is empty right now. If you run cupcake, fill it with <code className="rounded bg-cream-tint px-1.5 font-mono text-[12.5px] text-frost-text">npm run sync</code> (see the README), then refresh.</p>
-        </div>
+        <EmptyPlate title="the listings are napping" className="mt-10">
+          The catalog is empty right now. If you run cupcake, fill it with <code className="rounded bg-[#f3e3ea] px-1.5 font-mono text-[12.5px]">npm run sync</code> (see the README), then refresh.
+        </EmptyPlate>
       ) : (
         // One column, one rhythm: a full-width hero, then nothing but rows —
         // hero and rows share the same container so every left edge lines up.

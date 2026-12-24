@@ -14,13 +14,13 @@ export async function Franchise({ id, title }: { id: number; title: string }) {
     <section id="story" className={cn(card, "flex scroll-mt-28 flex-col gap-5")} aria-label="Seasons and story map">
       {f.seasons.length > 1 && (
         <div>
-          <div className="eyebrow">Seasons</div>
+          <h2 className="font-display text-[25px] leading-none">seasons</h2>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {f.seasons.map((s, i) => (
               <Link key={s.malId} href={`/anime/${s.malId}`} title={s.title} aria-current={s.current ? "page" : undefined}
                 className={cn("flex min-w-[64px] flex-col rounded-2xl border-1.5 px-3.5 py-2 transition", s.current ? "border-frost-hot bg-frost text-frost-ink" : "border-line hover:border-frost-hot")}>
-                <span className="text-[15px] font-extrabold">S{i + 1}</span>
-                <span className={cn("text-[11px] font-semibold", s.current ? "text-frost-ink/80" : "text-plum-muted")}>{[s.year, s.episodes ? `${s.episodes} ep` : null].filter(Boolean).join(" · ") || "TBA"}</span>
+                <span className="font-display text-[18px] leading-none">S{i + 1}</span>
+                <span className={cn("text-[12.5px] font-semibold", s.current ? "text-frost-ink/80" : "text-plum-muted")}>{[s.year, s.episodes ? `${s.episodes} ep` : null].filter(Boolean).join(" · ") || "TBA"}</span>
               </Link>
             ))}
           </div>

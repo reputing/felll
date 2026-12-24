@@ -1,20 +1,23 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronRight, X } from "lucide-react";
-import { Poster } from "@/components/poster";
+import { X } from "lucide-react";
+import { Bake } from "@/components/bake/card";
+import { hashOf } from "@/components/bake/shapes";
+import { ShelfHead } from "@/components/shelf";
 import { popularManga, type MangaCard } from "@/lib/manga";
 
 interface Reading { manga_id: string; chapter_id: string; chapter_num: string; page: number; title: string; cover: string | null }
 
-function Row({ eyebrow, title, children, href }: { eyebrow: string; title: string; children: React.ReactNode; href: string }) {
+const CARD = "w-[132px] flex-none snap-start sm:w-[148px]";
+
+function Row({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-end justify-between px-1">
-        <div><div className="eyebrow">{eyebrow}</div><h2 className="mt-1 text-xl font-extrabold tracking-[-.6px]">{title}</h2></div>
-        <Link href={href} className="flex items-center gap-1 text-[12.5px] font-bold text-frost-text hover:text-frost-deep">All manga<ChevronRight className="size-3.5" strokeWidth={2.6} /></Link>
+      <ShelfHead title={title} eyebrow={eyebrow} href="/manga" more="All manga" />
+      <div className="relative">
+        <div className="scrollbar-none -mx-1 flex snap-x scroll-pl-1 gap-4 overflow-x-auto px-1.5 pb-2 pt-3">{children}</div>
+        <div aria-hidden className="rack -mt-1" />
       </div>
-      <div className="scrollbar-none -mt-2 flex gap-3 overflow-x-auto pb-1 pt-2">{children}</div>
     </section>
   );
 }
@@ -35,30 +38,18 @@ export function MangaKeepReading() {
     fetch(`/api/manga-progress?mangaId=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
   };
   return (
-    <Row eyebrow="On your shelf" title="Keep reading" href="/manga">
+    <Row eyebrow="bookmarked for you" title="Keep reading">
       {reading.map((r) => (
-        <div key={r.manga_id} className="group relative w-[128px] flex-none">
-          <Link href={`/manga/${r.manga_id}/${r.chapter_id}`} className="block">
-            <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border-1.5 border-line transition group-hover:-translate-y-1">
-              <Poster src={r.cover} className="size-full" />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2 py-1.5 text-[11px] font-extrabold text-white">Ch. {r.chapter_num || "?"} · p{r.page + 1}</span>
-            </div>
-            <div className="mt-1 line-clamp-1 text-[12px] font-bold">{r.title}</div>
-          </Link>
-          <button type="button" onClick={() => remove(r.manga_id)} aria-label={`Remove ${r.title}`} title="remove from keep reading"
-            className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-black/65 text-white opacity-0 backdrop-blur transition hover:bg-black/85 focus-visible:opacity-100 group-hover:opacity-100 max-sm:opacity-100">
-            <X className="size-3.5" />
-          </button>
-        </div>
+        <Bake key={r.manga_id} href={`/manga/${r.manga_id}/${r.chapter_id}`} title={r.title} image={r.cover} seed={hashOf(r.manga_id)} tag={`ch. ${r.chapter_num || "?"} · p${r.page + 1}`} className={CARD}
+          overlay={
+            <button type="button" onClick={() => remove(r.manga_id)} aria-label={`Remove ${r.title}`} title="remove from keep reading"
+              className="absolute right-1.5 top-7 z-10 grid size-9 place-items-center rounded-full bg-black/70 text-white opacity-0 transition hover:bg-black focus-visible:opacity-100 group-hover:opacity-100 max-sm:opacity-100">
+              <X className="size-4" />
+            </button>
+          } />
       ))}
       {extra.map((t) => (
-        <Link key={`al${t.anilist_id}`} href={`/api/manga/resolve?title=${encodeURIComponent(t.title)}&ch=${t.progress}`} prefetch={false} className="group w-[128px] flex-none">
-          <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border-1.5 border-line transition group-hover:-translate-y-1">
-            <Poster src={t.cover} className="size-full" />
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2 py-1.5 text-[11px] font-extrabold text-white">Ch. {t.progress} · AniList</span>
-          </div>
-          <div className="mt-1 line-clamp-1 text-[12px] font-bold">{t.title}</div>
-        </Link>
+        <Bake key={`al${t.anilist_id}`} href={`/api/manga/resolve?title=${encodeURIComponent(t.title)}&ch=${t.progress}`} prefetch={false} title={t.title} image={t.cover} seed={t.anilist_id} tag={`ch. ${t.progress} · AniList`} className={CARD} />
       ))}
     </Row>
   );
@@ -69,19 +60,10 @@ export function MangaPopular() {
   useEffect(() => { popularManga(14).then(setPop).catch(() => setPop([])); }, []);
   if (pop !== null && pop.length === 0) return null;
   return (
-    <Row eyebrow="Cupcake / read" title="Popular manga" href="/manga">
-      {(pop ?? Array.from({ length: 8 }).map(() => null)).map((m, i) =>
-        m ? (
-          <Link key={m.id} href={`/manga/${m.id}`} className="group w-[128px] flex-none">
-            <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border-1.5 border-line shadow-poster transition group-hover:-translate-y-1 group-hover:border-frost-hot">
-              <Poster src={m.cover} className="size-full" />
-            </div>
-            <div className="mt-1 line-clamp-2 text-[12px] font-bold leading-tight">{m.title}</div>
-          </Link>
-        ) : (
-          <div key={i} className="aspect-[2/3] w-[128px] flex-none animate-pulse rounded-2xl bg-cream-card" />
-        ),
-      )}
+    <Row eyebrow="something to read with that" title="Popular manga">
+      {pop
+        ? pop.map((m) => <Bake key={m.id} href={`/manga/${m.id}`} title={m.title} image={m.cover} seed={hashOf(m.id)} meta={[m.year, m.status].filter(Boolean).join(" · ")} className={CARD} />)
+        : Array.from({ length: 8 }, (_, i) => <div key={i} className={`aspect-[2/3] rounded-[22px] skeleton ${CARD}`} />)}
     </Row>
   );
 }

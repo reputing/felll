@@ -35,9 +35,8 @@ export function SyncPanel() {
 
   const field = "h-10 w-full rounded-full border-1.5 border-line bg-cream-card px-4 text-[14px] font-semibold outline-none focus:border-frost-hot";
   return (
-    <section className="rounded-box border-1.5 border-line bg-cream-card/80 p-5 backdrop-blur-xl sm:p-7">
-      <div className="eyebrow">Sync</div>
-      <h2 className="mb-1 mt-1 text-xl font-extrabold tracking-[-.6px]">AniList</h2>
+    <section className="rounded-box border-1.5 border-line bg-cream-card p-5 sm:p-7">
+      <h2 className="mb-1.5 font-display text-[25px] leading-none">AniList sync</h2>
       <p className="mb-4 text-[13.5px] font-semibold text-plum-muted">
         Bring your anime and manga lists in, and pick up where you stopped. Add an access token and what you watch here is written back to AniList too.
       </p>

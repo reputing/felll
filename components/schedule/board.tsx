@@ -42,55 +42,67 @@ export function ScheduleBoard({ items }: { items: Airing[] }) {
   const nextUp = today.findIndex((s) => s.at * 1000 > now);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label="day" className="scrollbar-none flex gap-1.5 overflow-x-auto">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-3">
+        {/* the oven's dials, one per day */}
+        <div role="tablist" aria-label="day" className="scrollbar-none -mx-1 flex max-w-full gap-1 overflow-x-auto px-1 py-1">
           {days.map((d, i) => {
             const n = slots.filter((s) => s.at >= d.getTime() / 1000 && s.at < d.getTime() / 1000 + 86400).length;
+            const on = i === day;
             return (
-              <button key={i} type="button" role="tab" aria-selected={i === day} onClick={() => setDay(i)}
-                className={cn("flex h-[68px] w-[74px] flex-none flex-col items-center justify-center rounded-2xl border-1.5 border-line bg-cream-card hover:border-frost-hot", i === day && "border-frost-hot bg-frost text-frost-ink")}>
-                <span className="text-[10.5px] font-bold uppercase tracking-[.08em]">{i === 0 ? "Today" : d.toLocaleDateString(undefined, { weekday: "short" })}</span>
-                <span className="text-[20px] font-extrabold leading-tight">{d.getDate()}</span>
-                <span className="text-[10px] font-bold opacity-70">{n} shows</span>
+              <button key={i} type="button" role="tab" aria-selected={on} onClick={() => setDay(i)} className="group flex w-[76px] flex-none flex-col items-center gap-1 rounded-2xl py-1">
+                <span className={cn("oven-dial", on && "oven-dial-on")}>
+                  <span aria-hidden className="oven-dial-mark" style={{ rotate: on ? "0deg" : `${(i - day) * 38}deg` }} />
+                  <span className="relative font-display text-[22px] leading-none">{d.getDate()}</span>
+                </span>
+                <span className={cn("font-hand text-[18px] leading-none", on ? "text-frost-text" : "text-plum-muted")}>{i === 0 ? "today" : d.toLocaleDateString(undefined, { weekday: "short" }).toLowerCase()}</span>
+                <span className="text-[11.5px] font-bold text-plum-faint">{n} {n === 1 ? "show" : "shows"}</span>
               </button>
             );
           })}
         </div>
         <span className="flex-1" />
         <button type="button" aria-pressed={mine} onClick={() => setMine(!mine)}
-          className={cn("flex h-10 items-center gap-2 rounded-full border-1.5 border-line bg-cream-card px-4 text-[13px] font-bold hover:border-frost-hot", mine && "border-frost-hot bg-cream-blush text-frost-deep")}>
+          className={cn("flex h-11 items-center gap-2 rounded-full border-1.5 border-line bg-cream-card px-4 text-[13.5px] font-extrabold hover:border-frost-hot", mine && "border-frost-hot bg-cream-blush text-frost-deep")}>
           <SaveIcon on={mine} className="size-4" /> Only my box
         </button>
       </div>
 
       {today.length === 0 ? (
-        <p className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center font-semibold text-plum-muted">Nothing airing this day{mine ? " from your box" : ""}.</p>
+        <p className="rounded-box border-2 border-dashed border-line bg-cream-card p-10 text-center font-hand text-[22px] text-plum-muted">nothing in the oven this day{mine ? " from your box" : ""}.</p>
       ) : (
-        <ol className="relative flex flex-col gap-2 before:absolute before:bottom-4 before:left-[79px] before:top-4 before:w-[1.5px] before:bg-line">
+        // every show of the day is an order ticket clipped to the rail, in the order it comes out
+        <ol key={day} className="grid grid-cols-1 gap-x-4 gap-y-7 pt-2 min-[440px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {today.map((s, i) => {
             const aired = s.at * 1000 <= now;
             const isNext = i === nextUp;
+            const tilt = ((s.id % 5) - 2) * 0.7;
             return (
-              <li key={`${s.id}-${s.at}`} className="relative grid grid-cols-[68px_24px_1fr] items-center gap-0">
-                <span className={cn("whitespace-nowrap text-right font-mono text-[12.5px]", aired ? "text-plum-faint" : "text-plum")}>
-                  {new Date(s.at * 1000).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
-                </span>
-                <span className={cn("relative z-10 mx-auto size-3 rounded-full border-2 border-cream", aired ? "bg-plum-faint" : isNext ? "bg-frost-hot animate-pulse-dot" : "bg-line-hot")} />
-                <Link href={`/anime/${s.id}`} className={cn("grid grid-cols-[46px_1fr_auto] items-center gap-3 rounded-2xl border-1.5 bg-cream-card p-2 pr-4 transition hover:border-frost-hot", isNext ? "border-frost-hot shadow-halo" : "border-line", aired && "opacity-70")}>
-                  <Poster src={s.poster} color={s.color} className="h-[62px] w-[46px] rounded-xl" />
-                  <span className="min-w-0">
-                    <span className="block truncate text-[14.5px] font-extrabold">{s.title}</span>
-                    <span className="text-[12px] font-semibold text-plum-muted">{s.ep ? `Episode ${s.ep}${s.episodes ? ` of ${s.episodes}` : ""}` : "New episode"} · {s.studio} · ★ {s.score}</span>
+              <li key={`${s.id}-${s.at}`} className="rail-hang">
+                <Link href={`/anime/${s.id}`} className="ticket paper paper-torn block rounded-t-xl px-3.5 pb-6 pt-5 shadow-lift" style={{ ["--tilt" as string]: `${tilt}deg`, animationDelay: `${i * 60}ms` }}>
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="font-mono text-[19px] font-medium tabular-nums">{new Date(s.at * 1000).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</span>
+                    {isNext && <span className="font-hand text-[19px] leading-none text-[#c4173f]">next out!</span>}
                   </span>
-                  {aired ? (
-                    <span className="rounded-full bg-frost-hot px-3 py-1 text-[11.5px] font-extrabold text-white">Out now</span>
-                  ) : (
-                    <span className="flex flex-col items-end">
-                      <span className="text-[10px] font-bold uppercase tracking-[.1em] text-plum-muted">{isNext ? "Up next" : "Drops in"}</span>
-                      <Countdown at={s.at} compact={!isNext} className={cn("text-[14px]", isNext ? "text-frost-text" : "text-plum-body")} />
+                  <span className="perforation my-2.5 block" />
+                  <span className="flex gap-3">
+                    <Poster src={s.poster} color={s.color} className="h-[92px] w-[64px] flex-none rounded-lg shadow-[0_6px_10px_-6px_rgb(30_0_14/.7)]" />
+                    <span className="min-w-0">
+                      <span className="line-clamp-2 text-[14.5px] font-extrabold leading-snug">{s.title}</span>
+                      <span className="mt-1 block text-[12.5px] font-bold text-[var(--ink-2)]">{s.ep ? `Episode ${s.ep}${s.episodes ? ` of ${s.episodes}` : ""}` : "New episode"}</span>
+                      <span className="block truncate text-[12.5px] font-bold text-[var(--ink-2)]">{[s.studio, s.score !== "–" ? `★ ${s.score}` : null].filter(Boolean).join(" · ")}</span>
                     </span>
-                  )}
+                  </span>
+                  <span className="mt-3 flex items-center justify-between gap-2">
+                    {aired ? (
+                      <span className="stamp px-3 py-0.5 font-hand text-[19px] leading-tight">out now!</span>
+                    ) : (
+                      <>
+                        <span className="font-hand text-[18px] leading-none text-[var(--ink-2)]">ding in</span>
+                        <Countdown at={s.at} compact={!isNext} className={cn("text-[15px] font-medium tabular-nums", isNext && "text-[#c4173f]")} />
+                      </>
+                    )}
+                  </span>
                 </Link>
               </li>
             );

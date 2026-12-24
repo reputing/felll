@@ -1,25 +1,23 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BookOpen, Search, SlidersHorizontal, X } from "lucide-react";
-import { Poster } from "@/components/poster";
+import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Bake } from "@/components/bake/card";
+import { hashOf } from "@/components/bake/shapes";
+import { ShelfHead } from "@/components/shelf";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { adultMangaCount, browseManga, getMangaTags, type BrowseParams, type MangaCard, type MangaTag } from "@/lib/manga";
+import { adultMangaCount, browseManga, getMangaTags, mangaStatusLabel, type BrowseParams, type MangaCard, type MangaTag } from "@/lib/manga";
 import { cn } from "@/lib/utils";
+import { EmptyPlate } from "@/components/bake/empty";
 
 interface Reading { manga_id: string; chapter_id: string; chapter_num: string; page: number; title: string; cover: string | null }
 const LIMIT = 36;
 const YEARS = Array.from({ length: new Date().getUTCFullYear() - 1969 }, (_, i) => new Date().getUTCFullYear() - i);
 
+const GRID = "grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-x-3.5 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]";
+
 function Card({ m }: { m: MangaCard }) {
-  return (
-    <Link href={`/manga/${m.id}`} className="group flex flex-col gap-1.5">
-      <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border-1.5 border-line shadow-poster transition group-hover:-translate-y-1 group-hover:border-frost-hot">
-        <Poster src={m.cover} className="size-full" />
-      </div>
-      <div className="line-clamp-2 text-[13px] font-extrabold leading-tight">{m.title}</div>
-    </Link>
-  );
+  return <Bake href={`/manga/${m.id}`} title={m.title} image={m.cover} seed={hashOf(m.id)} meta={[m.year, mangaStatusLabel(m.status).toLowerCase()].filter(Boolean).join(" · ")} />;
 }
 
 export function MangaBrowse({ adult = false }: { adult?: boolean }) {
@@ -108,46 +106,36 @@ export function MangaBrowse({ adult = false }: { adult?: boolean }) {
 
       {!q && active === 0 && reading.length > 0 && (
         <section className="flex flex-col gap-3">
-          <div className="eyebrow flex items-center gap-1.5"><BookOpen className="size-3.5" />Continue reading</div>
-          <div className="scrollbar-none flex gap-3 overflow-x-auto pb-1">
+          <ShelfHead title="continue reading" eyebrow="where you left your bookmark" />
+          <div className="scrollbar-none -mx-1 flex gap-4 overflow-x-auto px-1.5 pb-2 pt-3">
             {reading.map((r) => (
-              <Link key={r.manga_id} href={`/manga/${r.manga_id}/${r.chapter_id}`} className="group w-[128px] flex-none">
-                <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border-1.5 border-line transition group-hover:-translate-y-1">
-                  <Poster src={r.cover} className="size-full" />
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2 py-1.5 text-[11px] font-extrabold text-white">Ch. {r.chapter_num || "?"} · p{r.page + 1}</span>
-                </div>
-                <div className="mt-1 line-clamp-1 text-[12px] font-bold">{r.title}</div>
-              </Link>
+              <Bake key={r.manga_id} href={`/manga/${r.manga_id}/${r.chapter_id}`} title={r.title} image={r.cover} seed={hashOf(r.manga_id)}
+                meta={`ch. ${r.chapter_num || "?"} · page ${r.page + 1}`} className="w-[136px] flex-none sm:w-[162px]" />
             ))}
           </div>
         </section>
       )}
 
-      <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            <div className="eyebrow">{q.trim() || active ? "Results" : "Popular now"}</div>
-            {adult && adultCount != null && <span className="rounded-full bg-frost-hot/15 px-2 py-0.5 font-mono text-[11px] text-frost-text">{adultCount.toLocaleString()} 18+</span>}
-          </div>
-          {items && <div className="text-[12.5px] font-semibold text-plum-muted">{items.length.toLocaleString()} of {total.toLocaleString()}</div>}
-        </div>
+      <section className="flex flex-col gap-4">
+        <ShelfHead title={q.trim() || active ? "results" : "popular now"}
+          eyebrow={[items ? `${items.length.toLocaleString()} of ${total.toLocaleString()}` : "fetching them", adult && adultCount != null ? `${adultCount.toLocaleString()} 18+` : null].filter(Boolean).join(" · ")} />
         {items === null ? (
-          <div className="grid grid-cols-3 gap-3.5 sm:grid-cols-4 lg:grid-cols-6">
-            {Array.from({ length: 12 }).map((_, i) => <div key={i} className="aspect-[2/3] animate-pulse rounded-2xl bg-cream-card" />)}
+          <div className={GRID}>
+            {Array.from({ length: 12 }).map((_, i) => <div key={i} className="aspect-[2/3] animate-pulse rounded-[22px] bg-cream-card" />)}
           </div>
         ) : items.length ? (
           <>
-            <div className="grid grid-cols-3 gap-3.5 sm:grid-cols-4 lg:grid-cols-6">{items.map((m) => <Card key={m.id} m={m} />)}</div>
+            <div className={GRID}>{items.map((m) => <Card key={m.id} m={m} />)}</div>
             {items.length < total && (
               <button type="button" disabled={more}
                 onClick={async () => { setMore(true); await load({ q, ...f, adult }, true); setMore(false); }}
-                className="mx-auto mt-2 flex items-center gap-2 rounded-full border-1.5 border-line bg-cream-card px-6 py-3 text-[14px] font-bold text-frost-text hover:border-frost-hot disabled:opacity-60">
+                className="mx-auto mt-3 flex h-12 items-center gap-2 rounded-full border-1.5 border-line bg-cream-card px-6 text-[14px] font-extrabold text-frost-text hover:border-frost-hot disabled:opacity-60">
                 {more ? "Loading…" : `Load more · ${(total - items.length).toLocaleString()} left`}
               </button>
             )}
           </>
         ) : (
-          <p className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center font-semibold text-plum-muted">Nothing matches that. Loosen a filter?</p>
+          <EmptyPlate title="nothing matches that">Loosen a filter?</EmptyPlate>
         )}
       </section>
     </div>

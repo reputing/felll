@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, Crown, Medal, MessageSquare, Star, Tv } from "lucide-react";
+import { Crown } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { all } from "@/lib/db";
 import { ago, cn } from "@/lib/utils";
@@ -7,6 +7,8 @@ import { Avatar } from "@/components/avatar";
 import { PageHead } from "@/components/page-head";
 import { Poster } from "@/components/poster";
 import { describe } from "@/components/home/friends-now";
+import { EmptyPlate } from "@/components/bake/empty";
+import { PanelHead } from "@/components/bake/head";
 
 export const metadata = { title: "Community" };
 
@@ -19,10 +21,12 @@ export default async function Community({ searchParams }: { searchParams: Promis
   const tab = (sp.tab && sp.tab in TABS ? sp.tab : "feed") as keyof typeof TABS;
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-3 pb-12 pt-4 sm:px-5">
-      <PageHead eyebrow="kuro members on cupcake" title="Community" sub="See what everyone’s watching, find your people, climb the board." />
-      <nav className="flex gap-1.5">
-        {Object.entries(TABS).map(([k, l]) => (
-          <Link key={k} href={`/community?tab=${k}`} className={cn("flex h-10 items-center rounded-full border-1.5 border-line bg-cream-card px-4 text-[13px] font-bold hover:border-frost-hot", tab === k && "border-frost-hot bg-frost text-frost-ink")}>{l}</Link>
+      <PageHead eyebrow="kuro members on cupcake" title="community" sub="See what everyone’s watching, find your people, climb the board." />
+      <nav aria-label="community" className="flex flex-wrap gap-2">
+        {Object.entries(TABS).map(([k, l], i) => (
+          <Link key={k} href={`/community?tab=${k}`} aria-current={tab === k ? "page" : undefined}
+            className={cn("paper flex min-h-11 items-center rounded-md px-5 text-[14px] font-extrabold shadow-[0_6px_10px_-6px_rgb(0_0_0/.8)] transition hover:-translate-y-0.5", tab === k && "paper-pink")}
+            style={{ rotate: `${[-1.6, 1.1, -0.8][i % 3]}deg` }}>{tab === k ? "★ " : ""}{l}</Link>
         ))}
       </nav>
       {tab === "feed" && <Feed meId={me.id} everyone={sp.scope === "all"} />}
@@ -44,10 +48,15 @@ async function Feed({ meId, everyone }: { meId: string; everyone: boolean }) {
     <div className="flex flex-col gap-3">
       <div className="flex gap-1.5">
         {[["following", "People you follow"], ["all", "Everyone"]].map(([k, l]) => (
-          <Link key={k} href={`/community?tab=feed${k === "all" ? "&scope=all" : ""}`} className={cn("rounded-full px-3.5 py-1.5 text-[12.5px] font-bold", (k === "all") === everyone ? "bg-cream-blush text-frost-deep" : "text-plum-muted hover:text-plum")}>{l}</Link>
+          <Link key={k} href={`/community?tab=feed${k === "all" ? "&scope=all" : ""}`} className={cn("flex min-h-10 items-center rounded-full px-4 text-[13px] font-extrabold", (k === "all") === everyone ? "bg-cream-blush text-frost-deep" : "text-plum-muted hover:text-plum")}>{l}</Link>
         ))}
       </div>
-      {rows.length === 0 && <p className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center font-semibold text-plum-muted">{everyone ? "Nothing yet. Go rate something!" : "Follow a few members and their activity lands here."} <Link href="/community?tab=members" className="text-frost-text">Find people →</Link></p>}
+      {rows.length === 0 && (
+        <EmptyPlate title={everyone ? "nothing's happened yet" : "it's quiet at your table"}>
+          {everyone ? "Go rate something!" : "Follow a few members and what they watch lands here."}{" "}
+          <Link href="/community?tab=members" className="font-extrabold text-[#a81f53] underline decoration-wavy underline-offset-4">find people</Link>
+        </EmptyPlate>
+      )}
       <ol className="flex flex-col gap-2">
         {rows.map((r, i) => (
           <li key={i} className="grid grid-cols-[44px_1fr_44px] items-center gap-3 rounded-3xl border-1.5 border-line bg-cream-card p-2.5 pr-3">
@@ -103,9 +112,14 @@ async function Members({ q }: { q?: string }) {
           </Link>
         ))}
       </div>
-      {rows.length === 0 && <p className="text-center font-semibold text-plum-muted">No one by that name.</p>}
+      {rows.length === 0 && <EmptyPlate title="no one by that name">Check the spelling, or try part of their handle.</EmptyPlate>}
     </div>
   );
+}
+
+/** 1st, 2nd and 3rd are painted in butter, mint and peach; the rest are plain */
+function Place({ i }: { i: number }) {
+  return <span className={cn("text-center font-display leading-none", i < 3 ? cn("text-[22px]", ["text-sprinkle-butter", "text-sprinkle-mint", "text-sprinkle-peach"][i]) : "text-[15px] text-plum-faint")}>{i + 1}</span>;
 }
 
 // seconds → a compact "3d 5h" / "12h 30m" / "45m" duration.
@@ -132,23 +146,23 @@ async function Board() {
   ).catch(() => []);
   const [eps, cms, rates, mins] = await Promise.all([q("finished_episode"), q("comment"), q("rated"), time]);
   const boards = [
-    { title: "Most episodes", unit: "eps", Icon: Tv, rows: eps },
-    { title: "Chattiest", unit: "comments", Icon: MessageSquare, rows: cms },
-    { title: "Top critics", unit: "ratings", Icon: Star, rows: rates },
+    { title: "most episodes", unit: "eps", rows: eps },
+    { title: "chattiest", unit: "comments", rows: cms },
+    { title: "top critics", unit: "ratings", rows: rates },
   ];
   return (
     <div className="flex flex-col gap-3">
-      <p className="px-1 text-[13px] font-semibold text-plum-muted">The last 30 days.</p>
+      <p className="px-1 font-hand text-[20px] leading-none text-plum-muted">the last 30 days</p>
       <section className="rounded-box border-1.5 border-line bg-cream-card p-4 sm:p-5">
-        <h2 className="mb-3 flex items-center gap-2 px-1 text-[18px] font-extrabold"><Clock className="size-5 text-frost-hot" />Time on cupcake</h2>
+        <PanelHead title="longest at the counter" note="time spent on cupcake" className="px-1" />
         {mins.length === 0 ? (
-          <p className="px-1 py-4 text-[13px] text-plum-muted">Up for grabs — hang around and climb.</p>
+          <p className="px-1 py-4 text-[13px] text-plum-muted">Up for grabs. Hang around and climb.</p>
         ) : (
           <ol className="grid gap-1 sm:grid-cols-2">
             {mins.map((r, i) => (
               <li key={r.handle}>
                 <Link href={`/u/${r.handle}`} className="grid grid-cols-[28px_40px_1fr_auto] items-center gap-2.5 rounded-2xl p-1.5 hover:bg-cream-tint">
-                  <span className="grid place-items-center">{i < 3 ? <Medal className={cn("size-5", ["text-sprinkle-star", "text-plum-faint", "text-sprinkle-peach"][i])} /> : <span className="font-mono text-[13px] text-plum-faint">{i + 1}</span>}</span>
+                  <Place i={i} />
                   <Avatar src={r.avatar_url} name={r.handle} size={40} ring={r.accent} />
                   <span className="truncate text-[14px] font-extrabold">{r.display_name}</span>
                   <span className="font-mono text-[13.5px] text-frost-text">{fmtDur(Number(r.n))}</span>
@@ -159,15 +173,15 @@ async function Board() {
         )}
       </section>
       <div className="grid gap-4 lg:grid-cols-3">
-        {boards.map(({ title, unit, Icon, rows }) => (
+        {boards.map(({ title, unit, rows }) => (
           <section key={title} className="rounded-box border-1.5 border-line bg-cream-card p-4">
-            <h2 className="mb-3 flex items-center gap-2 px-1 text-[17px] font-extrabold"><Icon className="size-4 text-frost-hot" />{title}</h2>
+            <PanelHead title={title} className="px-1" />
             {rows.length === 0 && <p className="px-1 py-4 text-[13px] text-plum-muted">Up for grabs.</p>}
             <ol className="flex flex-col gap-1">
               {rows.map((r, i) => (
                 <li key={r.handle}>
                   <Link href={`/u/${r.handle}`} className="grid grid-cols-[28px_36px_1fr_auto] items-center gap-2.5 rounded-2xl p-1.5 hover:bg-cream-tint">
-                    <span className="grid place-items-center">{i < 3 ? <Medal className={cn("size-5", ["text-sprinkle-star", "text-plum-faint", "text-sprinkle-peach"][i])} /> : <span className="font-mono text-[13px] text-plum-faint">{i + 1}</span>}</span>
+                    <Place i={i} />
                     <Avatar src={r.avatar_url} name={r.handle} size={36} ring={r.accent} />
                     <span className="truncate text-[13.5px] font-extrabold">{r.display_name}</span>
                     <span className="font-mono text-[13px] text-frost-text">{r.n} <span className="text-[10.5px] text-plum-muted">{unit}</span></span>

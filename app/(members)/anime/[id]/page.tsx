@@ -4,7 +4,7 @@ import { durationMinutes } from "@/lib/utils";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Dice5, Eye, Music2, Play, Radio, Star, Users } from "lucide-react";
+import { Dice5, Play } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatLabel, getAnime, nextAiring, episodeAt, episodesLabel } from "@/lib/jikan";
@@ -12,7 +12,9 @@ import { refOf } from "@/lib/anime-ref";
 import { compact } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Banner } from "@/components/banner";
+import { FrostStage } from "@/components/bake/frosting/stage";
+import { Candle } from "@/components/bake/candles";
+import { PanelHead } from "@/components/bake/head";
 import { Poster } from "@/components/poster";
 import { Countdown } from "@/components/countdown";
 import { TrailerButton } from "@/components/trailer";
@@ -88,74 +90,80 @@ export default async function AnimePage({ params, searchParams }: Props) {
         </div>
       )}
 
-      <section className="relative overflow-hidden rounded-shell border-1.5 border-night-line bg-night text-night-text">
-        <div aria-hidden className="absolute inset-0 opacity-70" style={{ background: a.color }}>
-          <Banner src={a.banner} fallback={a.poster} eager />
-        </div>
-        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,var(--night)_0%,color-mix(in_srgb,var(--night)_88%,transparent)_45%,color-mix(in_srgb,var(--night)_30%,transparent)_100%),linear-gradient(0deg,var(--night)_0%,transparent_60%)]" />
-        <div className="relative grid gap-6 p-5 sm:p-8 md:grid-cols-[220px_1fr]">
-          <Poster src={a.poster} color={a.color} eager className="mx-auto aspect-[2/3] w-[180px] rounded-[22px] border-1.5 border-night-edge shadow-[0_30px_50px_-20px_rgba(0,0,0,.8)] md:w-[220px]" />
-          <div className="flex min-w-0 flex-col justify-end gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-bold uppercase tracking-[.14em] text-frost">
-              <span>{formatLabel(a)}{a.year ? ` · ${a.year}` : ""}</span>
-              {a.airing && <span className="flex items-center gap-1 rounded-full bg-frost px-2 py-0.5 text-frost-ink"><Radio className="size-3" />Airing</span>}
-              {live > 0 && <span className="flex items-center gap-1 rounded-full border border-night-edge px-2 py-0.5 text-night-text"><span className="size-1.5 rounded-full bg-sprinkle-mint animate-pulse-dot" />{live} watching now</span>}
+      {/* the show's own cake: its name piped on top, its poster printed on sugar, its numbers as candles */}
+      <FrostStage text={a.title} box={[0.3, 0.06, 0.66, 0.36]} seed={(a.id % 89) + 1} className="rounded-shell shadow-shell">
+        <div className="relative grid gap-x-10 gap-y-4 px-4 pb-8 pt-9 sm:px-9 md:grid-cols-[minmax(180px,262px)_minmax(0,1fr)]">
+          <div data-nosmear className="relative mx-auto w-[186px] self-start md:w-full">
+            <div className="relative -rotate-[1.6deg]">
+              <Poster src={a.poster} color={a.color} eager className="aspect-[2/3] rounded-[22px] shadow-[0_28px_44px_-18px_rgb(30_0_14/.8)]" />
+              <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
+                <rect width="100%" height="100%" rx="22" fill="none" stroke="var(--fr-icing)" strokeWidth="11" strokeLinecap="round" strokeDasharray="0.1 16" />
+              </svg>
+              {(a.airing || a.status === "Not yet aired" || live > 0) && (
+                <span className="paper absolute -right-4 -top-5 grid size-[82px] rotate-12 place-items-center rounded-full text-center shadow-lift">
+                  <span aria-hidden className="absolute inset-[5px] rounded-full border-2 border-dashed border-[#e58aa8]" />
+                  <span className="font-hand text-[21px] leading-[.9] text-[#a81f53]">{a.airing ? <>on the<br />air!</> : a.status === "Not yet aired" ? <>coming<br />soon</> : <>{live} here<br />now</>}</span>
+                </span>
+              )}
             </div>
-            <h1 className="text-balance text-[clamp(30px,4vw,52px)] font-extrabold leading-[1] tracking-[-1.8px]">{a.title}</h1>
-            <p className="text-[13.5px] font-medium text-night-muted">{[a.romaji !== a.title ? a.romaji : null, a.native].filter(Boolean).join(" · ")}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {[...a.genres, ...a.themes, a.demographic].filter(Boolean).slice(0, 7).map((g) => (
-                <Link key={g} href={`/browse?genre=${encodeURIComponent(g!)}`}><Badge variant="night" className="hover:border-frost">{g}</Badge></Link>
+          </div>
+          <div className="min-w-0">
+            <div data-frost-box className="flex h-[140px] items-center justify-center [--frost-align:center] sm:h-[180px] md:justify-start md:[--frost-align:left] lg:h-[212px]">
+              <h1 className="piped-fallback text-balance font-display text-[clamp(32px,4.4vw,56px)] leading-[1.04] text-[var(--fr-icing)]">{a.title}</h1>
+            </div>
+            <p data-frost-clear className="text-center font-hand text-[21px] leading-tight text-[var(--fr-icing)] md:text-left">
+              {[formatLabel(a), a.year, a.romaji !== a.title ? a.romaji : null, a.native].filter(Boolean).map((x, i) => <span key={i}>{i > 0 && " · "}<span className="inline-block">{x}</span></span>)}
+            </p>
+            <div data-frost-clear className="mt-2.5 flex flex-wrap justify-center gap-2 md:justify-start">
+              {[...a.genres, ...a.themes, a.demographic].filter(Boolean).slice(0, 7).map((g, i) => (
+                <Link key={g} href={`/browse?genre=${encodeURIComponent(g!)}`} className="paper flex min-h-9 items-center rounded-md px-3 text-[13px] font-extrabold shadow-[0_4px_8px_-4px_rgb(30_0_14/.7)] transition hover:-translate-y-0.5 hover:rotate-0" style={{ rotate: `${((i % 3) - 1) * 1.6}deg` }}>{g}</Link>
               ))}
             </div>
-            <dl className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {[
-                { k: "MAL score", v: a.score, s: a.scoredBy ? `${compact(a.scoredBy)} votes` : "", Icon: Star },
-                { k: "cupcake", v: c.avg ? c.avg.toFixed(1) : "–", s: `${c.n} rating${c.n === 1 ? "" : "s"}`, Icon: Star },
-                { k: "Ranked", v: a.rank ? `#${a.rank}` : "–", s: a.popularity ? `#${a.popularity} popular` : "", Icon: Eye },
-                { k: "Members", v: compact(a.members), s: `${c.saves} here`, Icon: Users },
-              ].map(({ k, v, s, Icon }) => (
-                <div key={k} className="rounded-2xl border border-night-line bg-night/60 px-3.5 py-2.5 backdrop-blur">
-                  <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[.12em] text-night-muted"><Icon className="size-3" />{k}</dt>
-                  <dd className="font-mono text-[20px] leading-tight">{v}</dd>
-                  <dd className="text-[11px] font-semibold text-night-muted/80">{s}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-2 flex flex-wrap items-center gap-2.5">
-              <Button size="lg" asChild className="pl-[18px] font-extrabold">
-                <Link href={`/watch/${a.id}/${Math.min(continueEp, a.episodes ?? continueEp)}`}><Play className="size-4" fill="currentColor" />{finishedAll ? "Rewatch from EP 1" : continueEp > 1 ? `Continue · EP ${continueEp}` : a.group === "film" ? "Watch the film" : "Watch episode 1"}</Link>
+            <div data-frost-clear className="mt-5 grid grid-cols-4 items-end justify-items-center gap-x-1.5 gap-y-3 md:flex md:flex-wrap md:justify-start md:gap-x-4">
+              <Candle value={a.score} label={a.scoredBy ? `${compact(a.scoredBy)} on MAL` : "MAL score"} color="#ff7ab0" tall={50} tilt={-2} />
+              <Candle value={c.avg ? c.avg.toFixed(1) : "–"} label={`cupcake (${c.n})`} color="#4fc7a2" tall={40} tilt={1.5} />
+              <Candle value={a.rank ? `#${a.rank}` : "–"} label={a.popularity ? `#${a.popularity} popular` : "ranked"} color="#9d83f0" tall={46} tilt={-1} />
+              <Candle value={compact(a.members)} label={`fans · ${c.saves} here`} color="#f2b93b" tall={36} tilt={2.4} />
+            </div>
+          </div>
+          <div data-nosmear className="md:col-span-2">
+            <div className="mx-auto grid w-full grid-cols-2 gap-2.5 rounded-[30px] bg-cream-card p-3 shadow-[0_20px_34px_-22px_rgb(30_0_14/.85)] sm:flex sm:flex-wrap sm:items-center sm:justify-center md:mx-0 md:w-fit md:justify-start">
+              <Button size="lg" asChild className="col-span-2 rounded-full pl-[18px] font-extrabold">
+                <Link href={`/watch/${a.id}/${Math.min(continueEp, a.episodes ?? continueEp)}`}><Play className="size-4" fill="currentColor" />{a.status === "Not yet aired" ? "See when it drops" : finishedAll ? (a.group === "film" ? "Watch it again" : "Rewatch from EP 1") : continueEp > 1 ? `Continue · EP ${continueEp}` : a.group === "film" ? "Watch the film" : "Watch episode 1"}</Link>
               </Button>
               {a.trailer && (
                 <TrailerButton id={a.trailer} title={a.title}>
-                  <Button size="lg" variant="night"><Play className="size-4" />Trailer</Button>
+                  <Button size="lg" variant="outline" className="rounded-full"><Play className="size-4" />Trailer</Button>
                 </TrailerButton>
               )}
               {a.airing && <FollowShow malId={a.id} initial={following} />}
               <QueueButton item={{ id: a.id, title: a.title, image: a.poster }} />
-              <AddToCollection kind="anime" refId={String(a.id)} title={a.title} cover={a.poster} className="h-11 rounded-xl border-night-edge bg-night/40 text-[13.5px] text-night-text backdrop-blur hover:border-frost" />
-              <ShareButton path={`/anime/${a.id}`} title={a.title} />
+              <AddToCollection kind="anime" refId={String(a.id)} title={a.title} cover={a.poster} className="h-12 justify-center rounded-full border-line bg-paper text-[14px] hover:border-frost-hot" />
+              <ShareButton path={`/anime/${a.id}`} title={a.title} variant="outline" />
             </div>
           </div>
         </div>
-      </section>
+      </FrostStage>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
         <div className="flex min-w-0 flex-col gap-6">
           <section className={card}>
+            <PanelHead title="your slice" note="where you're up to, and what you thought" />
             <div className="flex flex-col gap-4">
               {rewatching && <span className="w-fit rounded-full bg-sprinkle-lilac/20 px-3 py-1 text-[12px] font-extrabold text-sprinkle-lilac">Rewatching</span>}
               <LibraryControls anime={ref} />
               <RatingPicker anime={ref} />
             </div>
           </section>
-          <section className={card}>
-            <div className="eyebrow">Synopsis</div>
-            <p className="mt-2 whitespace-pre-line text-pretty text-[14.5px] leading-relaxed text-plum-body">{a.description || "No synopsis yet."}</p>
-            {a.background && <p className="mt-3 whitespace-pre-line text-[13px] leading-relaxed text-plum-muted">{a.background}</p>}
+          {/* the synopsis, on a card from the recipe box */}
+          <section className="paper relative mt-2 rounded-[18px] px-5 pb-6 pt-7 shadow-lift sm:px-7">
+            <span aria-hidden className="tape -top-3 left-9 -rotate-3" />
+            <h2 className="font-display text-[25px] leading-none">what it&apos;s about</h2>
+            <p className="mt-3 max-w-[72ch] whitespace-pre-line text-pretty text-[15.5px] font-semibold leading-[1.75]">{a.description || "No synopsis yet."}</p>
+            {a.background && <p className="mt-3 max-w-[72ch] whitespace-pre-line text-[13.5px] leading-relaxed text-[var(--ink-2)]">{a.background}</p>}
           </section>
           <Suspense fallback={null}><Franchise id={a.id} title={a.title} /></Suspense>
-          <Suspense fallback={<SectionSkeleton h={320} />}><Episodes a={a} progress={progress} /></Suspense>
+          <Suspense fallback={<SectionSkeleton h={320} />}><Episodes a={a} progress={progress} current={continueEp} /></Suspense>
           <Suspense fallback={<SectionSkeleton h={260} />}><Characters id={a.id} /></Suspense>
           <Suspense fallback={<ShelfSkeleton />}><Recommendations id={a.id} /></Suspense>
           <Comments malId={a.id} title={a.title} image={a.posterSm} />
@@ -163,18 +171,21 @@ export default async function AnimePage({ params, searchParams }: Props) {
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-[100px]">
           {next && (
-            <section className="rounded-box border-1.5 border-frost-hot bg-cream-blush p-5">
-              <div className="eyebrow text-frost-deep">Next episode{episodeAt(a, next) ? ` · EP ${episodeAt(a, next)}` : ""}</div>
-              <Countdown at={next} className="mt-2 block text-[28px] font-medium tracking-tight text-frost-deep" />
-              <p className="mt-1 text-[12px] font-semibold text-plum-muted">{a.broadcast.day} at {a.broadcast.time} JST</p>
+            <section className="rounded-box border-[3px] border-frost-hot bg-cream-blush p-5 text-center">
+              <h2 className="font-display text-[24px] leading-none text-frost-deep">in the oven</h2>
+              <p className="mt-1 font-hand text-[19px] leading-tight text-plum-muted">{episodeAt(a, next) ? `episode ${episodeAt(a, next)}` : "the next one"} comes out in</p>
+              <Countdown at={next} className="mt-2 block font-mono text-[28px] font-medium tracking-tight text-frost-deep" />
+              <p className="mt-1 text-[12.5px] font-bold text-plum-muted">{a.broadcast.day} at {a.broadcast.time} JST</p>
             </section>
           )}
           <section className={card}>
-            <div className="eyebrow mb-3">Details</div>
-            <dl className="flex flex-col gap-2.5">
+            <PanelHead title="the details" />
+            <dl className="flex flex-col gap-2">
               {info.map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[92px_1fr] gap-2 text-[13px]">
-                  <dt className="font-bold text-plum-muted">{k}</dt><dd className="font-semibold">{v}</dd>
+                <div key={k} className="flex items-baseline gap-2 text-[13.5px]">
+                  <dt className="flex-none font-hand text-[19px] leading-none text-plum-muted">{k.toLowerCase()}</dt>
+                  <span aria-hidden className="min-w-3 flex-1 -translate-y-[3px] border-b-2 border-dotted border-line" />
+                  <dd className="max-w-[62%] text-right font-bold">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -184,12 +195,12 @@ export default async function AnimePage({ params, searchParams }: Props) {
           )}
           {a.relations.length > 0 && (
             <section className={card}>
-              <div className="eyebrow mb-3">Related</div>
+              <PanelHead title="related" />
               <ul className="flex flex-col gap-2">
                 {a.relations.flatMap((rel) => rel.entries.filter((e) => e.type === "anime").map((e) => (
                   <li key={rel.relation + e.id}>
                     <Link href={`/anime/${e.id}`} className="block rounded-xl px-2 py-1.5 hover:bg-cream-tint">
-                      <span className="block text-[10.5px] font-bold uppercase tracking-[.1em] text-plum-muted">{rel.relation}</span>
+                      <span className="block font-hand text-[17px] leading-none text-plum-muted">{rel.relation.toLowerCase()}</span>
                       <span className="text-[13px] font-extrabold">{e.name}</span>
                     </Link>
                   </li>
@@ -199,7 +210,7 @@ export default async function AnimePage({ params, searchParams }: Props) {
           )}
           {(a.openings.length > 0 || a.endings.length > 0) && (
             <section className={card}>
-              <div className="eyebrow mb-3 flex items-center gap-1.5"><Music2 className="size-3" />Theme songs</div>
+              <PanelHead title="theme songs" note="what it sounds like" />
               <ul className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-plum-body">
                 {a.openings.slice(0, 3).map((s) => <li key={s}><span className="font-bold text-frost-text">OP</span> {s}</li>)}
                 {a.endings.slice(0, 3).map((s) => <li key={s}><span className="font-bold text-sprinkle-lilac">ED</span> {s}</li>)}
@@ -209,7 +220,7 @@ export default async function AnimePage({ params, searchParams }: Props) {
           <Suspense fallback={<SectionSkeleton h={240} />}><ScoreSpread id={a.id} /></Suspense>
           {a.streaming.length > 0 && (
             <section className={card}>
-              <div className="eyebrow mb-3">Also streaming on</div>
+              <PanelHead title="also served at" note="official places to watch" />
               <div className="flex flex-wrap gap-1.5">{a.streaming.map((s) => <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer"><Badge variant="outline" className="hover:border-frost-hot">{s.name}</Badge></a>)}</div>
             </section>
           )}

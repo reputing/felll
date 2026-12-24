@@ -66,8 +66,7 @@ export function DevicesPanel() {
     <section aria-label="signed-in devices" className="flex flex-col gap-4 rounded-box border-1.5 border-line bg-cream-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="eyebrow">Security</div>
-          <h2 className="mt-1 text-lg font-extrabold tracking-[-.4px]">Signed-in devices</h2>
+          <h2 className="font-display text-[25px] leading-none">signed-in devices</h2>
           <p className="mt-1 max-w-prose text-[13px] font-medium text-plum-muted">Everywhere your account is signed in right now. Sign out anything you don’t recognise, or anything you left logged in somewhere else.</p>
         </div>
         {many && (

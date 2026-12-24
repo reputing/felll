@@ -4,7 +4,7 @@ import { Bell, BellRing } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 // Follow an airing show → a notification when its next episode drops.
-export function FollowShow({ malId, initial }: { malId: number; initial: boolean }) {
+export function FollowShow({ malId, initial, label = ["Follow", "Following"] }: { malId: number; initial: boolean; label?: [string, string] }) {
   const [on, setOn] = useState(initial);
   const [busy, setBusy] = useState(false);
 
@@ -25,9 +25,9 @@ export function FollowShow({ malId, initial }: { malId: number; initial: boolean
   };
 
   return (
-    <Button size="lg" variant={on ? "soft" : "night"} onClick={toggle} disabled={busy} aria-pressed={on}>
+    <Button size="lg" variant={on ? "soft" : "outline"} onClick={toggle} disabled={busy} aria-pressed={on}>
       {on ? <BellRing className="size-4" /> : <Bell className="size-4" />}
-      {on ? "Following" : "Follow"}
+      {on ? label[1] : label[0]}
     </Button>
   );
 }

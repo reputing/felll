@@ -8,7 +8,7 @@ export default async function CollectionsPage() {
   await requireMember("/collections");
   return (
     <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-3 pb-12 pt-4 sm:px-5">
-      <PageHead eyebrow="Cupcake / lists" title="Collections" sub="Your lists — mix anime and manga, keep them private or share." />
+      <PageHead eyebrow="your lists" title="collections" sub="Mix anime, manga and films. Keep a list to yourself or share it." />
       <CollectionsManager />
     </div>
   );

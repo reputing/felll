@@ -2,16 +2,16 @@
 import Link from "next/link";
 import { useState } from "react";
 import { X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { ShelfHead } from "@/components/shelf";
 import { Poster } from "@/components/poster";
-import { clock } from "@/lib/utils";
+import { biteMask } from "@/components/bake/shapes";
+import { cn, clock } from "@/lib/utils";
 
 import type { KWItem } from "@/lib/keep-watching";
 
-/** "Keep watching": the cards of whatever you were in the middle of. The home page feeds it anime and films and series
- *  together; the movies hub feeds it films and series only. */
-export function KeepWatching({ items, title = "Keep watching", historyHref = "/box/history", eyebrow }: { items: KWItem[]; title?: string; historyHref?: string; eyebrow?: string }) {
+/** "Keep watching": what you were in the middle of, each with as big a bite out of it as you've watched. The home page feeds
+ *  it anime and films and series together; the movies hub feeds it films and series only. */
+export function KeepWatching({ items, title = "Keep watching", historyHref = "/box/history", eyebrow = "half eaten, still good" }: { items: KWItem[]; title?: string; historyHref?: string; eyebrow?: string }) {
   const [gone, setGone] = useState<Set<string>>(new Set());
   const shown = items.filter((r) => !gone.has(r.key));
   if (!shown.length) return null;
@@ -21,35 +21,43 @@ export function KeepWatching({ items, title = "Keep watching", historyHref = "/b
     fetch(r.removeUrl, { method: "DELETE" }).catch(() => setGone((g) => { const n = new Set(g); n.delete(r.key); return n; }));
   };
   return (
-    <section aria-labelledby="kw">
-      <div className="mb-3 flex items-baseline justify-between px-1">
-        <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h2 id="kw" className="text-xl font-extrabold tracking-[-.6px]">{title}</h2></div>
-        <Link href={historyHref} className="text-[13px] font-bold text-frost-text hover:text-frost-deep">History</Link>
-      </div>
-      <div className="scrollbar-none -mt-2 flex gap-3.5 overflow-x-auto pb-1 pt-2">
-        {shown.map((r) => {
-          const pct = r.duration ? Math.min(100, (r.position / r.duration) * 100) : 0;
-          return (
-            <div key={r.key} className="group/kw relative flex-none">
-              <Link href={r.href} className="spotlight group flex w-[248px] flex-col gap-2 rounded-[22px] border-1.5 border-line bg-cream-card px-[7px] pb-3 pt-[7px] transition hover:-translate-y-0.5 hover:border-frost-hot hover:shadow-lift">
-                <span className="relative aspect-video overflow-hidden rounded-2xl">
-                  <Poster src={r.image} className="absolute inset-0 [&>img]:object-[center_25%] [&>img]:transition-transform [&>img]:duration-500 group-hover:[&>img]:scale-105" />
-                  <Badge variant="paper" size="sm" className="absolute left-2 top-2 rounded-full bg-cream-card/90 font-extrabold">{r.badge}</Badge>
-                  {r.duration > 0 && <span className="absolute bottom-3 right-2 flex h-[22px] items-center rounded-[7px] bg-night/85 px-[7px] font-mono text-[11px] text-night-text">{clock(r.position)} / {clock(r.duration)}</span>}
-                  {pct > 0 && <Progress value={pct} className="absolute inset-x-2 bottom-[5px] w-auto" aria-label={`${Math.round(pct)}% watched`} />}
-                </span>
-                <span className="min-w-0 px-[5px]">
-                  <span className="block truncate font-extrabold leading-tight">{r.title}</span>
-                  {r.sub && <span className="block truncate text-[12px] font-semibold text-plum-muted">{r.sub}</span>}
-                </span>
-              </Link>
-              <button type="button" onClick={() => remove(r)} aria-label={`Remove ${r.title} from keep watching`} title="remove from keep watching"
-                className="absolute right-3 top-3 grid size-7 place-items-center rounded-full bg-black/65 text-white opacity-0 backdrop-blur transition hover:bg-black/85 focus-visible:opacity-100 group-hover/kw:opacity-100 max-sm:opacity-100">
-                <X className="size-3.5" />
-              </button>
-            </div>
-          );
-        })}
+    <section aria-label={title} className="flex flex-col gap-3">
+      <ShelfHead title={title} eyebrow={eyebrow} href={historyHref} more="History" />
+      <div className="relative">
+        <div className="scrollbar-none -mx-1 flex snap-x scroll-pl-1 gap-4 overflow-x-auto px-1.5 pb-3 pt-3">
+          {shown.map((r, i) => {
+            const pct = r.duration ? Math.min(100, (r.position / r.duration) * 100) : 0;
+            const bitten = pct > 6;
+            const mask = (inset: number) => bitten ? { WebkitMaskImage: biteMask(pct / 100, inset, 160, 90), maskImage: biteMask(pct / 100, inset, 160, 90), WebkitMaskSize: "100% 100%", maskSize: "100% 100%" } : undefined;
+            return (
+              <div key={r.key} className={cn("group/kw relative w-[256px] flex-none snap-start transition-transform duration-300 hover:rotate-0", i % 2 ? "rotate-[.7deg]" : "-rotate-[.7deg]")}>
+                <Link href={r.href} className="block rounded-[22px]">
+                  <span className="relative block aspect-video">
+                    {bitten && <span aria-hidden className="crumb absolute inset-0 rounded-[20px] bg-crust" style={mask(3.4)} />}
+                    <span className="absolute inset-0 overflow-hidden rounded-[20px]" style={mask(0)}>
+                      <Poster src={r.image} className="absolute inset-0 [&>img]:object-[center_25%] [&>img]:transition-transform [&>img]:duration-500 group-hover/kw:[&>img]:scale-105" />
+                    </span>
+                    <span className="paper absolute -bottom-2 left-2 rotate-[-3deg] rounded-md px-2 py-0.5 font-hand text-[18px] leading-tight shadow-[0_4px_8px_-3px_rgb(0_0_0/.55)]">{r.badge}</span>
+                    {r.duration > 0 && <span className="absolute bottom-2 right-2 rounded-lg bg-black/75 px-2 py-0.5 font-mono text-[11.5px] text-white">{clock(r.position)} / {clock(r.duration)}</span>}
+                  </span>
+                  <span aria-hidden={!pct} role={pct ? "progressbar" : undefined} aria-label={pct ? `${Math.round(pct)}% watched` : undefined} aria-valuenow={pct ? Math.round(pct) : undefined} aria-valuemin={pct ? 0 : undefined} aria-valuemax={pct ? 100 : undefined}
+                    className={cn("mx-2 mt-3.5 block h-[7px] overflow-hidden rounded-full bg-cream-tint", !pct && "invisible")}>
+                    <span className="block h-full rounded-full bg-frost shadow-press" style={{ width: `${pct}%` }} />
+                  </span>
+                  <span className="mt-1.5 block px-1.5">
+                    <span className="block truncate text-[14.5px] font-extrabold leading-tight">{r.title}</span>
+                    {r.sub && <span className="block truncate text-[12.5px] font-bold text-plum-muted">{r.sub}</span>}
+                  </span>
+                </Link>
+                <button type="button" onClick={() => remove(r)} aria-label={`Remove ${r.title} from keep watching`} title="remove from keep watching"
+                  className="absolute left-2 top-2 grid size-9 place-items-center rounded-full bg-black/70 text-white opacity-0 transition hover:bg-black focus-visible:opacity-100 group-hover/kw:opacity-100 max-sm:opacity-100">
+                  <X className="size-4" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <div aria-hidden className="rack -mt-1" />
       </div>
     </section>
   );

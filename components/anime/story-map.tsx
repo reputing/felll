@@ -40,7 +40,7 @@ export function StoryMap({ timeline: first, malId, partial }: { timeline: Timeli
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div><div className="eyebrow">Story map</div><h2 className="mt-1 text-lg font-extrabold tracking-[-.4px]">{timeline.length} entries, in release order{more ? " · finding the rest…" : ""}</h2></div>
+        <div><h2 className="font-display text-[25px] leading-none">the story map</h2><p className="mt-1 font-hand text-[18px] leading-tight text-plum-muted">{timeline.length} entries, in release order{more ? ", finding the rest…" : ""}</p></div>
         <div className="flex flex-wrap gap-1.5">
           <button type="button" aria-pressed={only === "all"} onClick={() => setOnly("all")} className={cn("h-8 rounded-full border-1.5 px-3 text-[12px] font-bold", only === "all" ? "border-frost-hot bg-frost text-frost-ink" : "border-line hover:border-frost-hot")}>All {timeline.length}</button>
           {GROUPS.filter((g) => counts[g.key] > 0).map((g) => (

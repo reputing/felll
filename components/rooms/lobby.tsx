@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Pause, Play, Users } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { Poster } from "@/components/poster";
+import { EmptyPlate } from "@/components/bake/empty";
 
 interface Room { code: string; malId: number; ep: number; title: string; image: string | null; host: string; paused: boolean }
 
@@ -20,11 +21,9 @@ export function RoomsLobby() {
   if (rooms === null) return <div className="h-40 animate-pulse rounded-box bg-cream-card" />;
   if (!rooms.length) {
     return (
-      <div className="rounded-box border-1.5 border-dashed border-line bg-cream-card p-10 text-center">
-        <Users className="mx-auto size-8 text-frost-hot" />
-        <p className="mt-2 text-lg font-extrabold">No public rooms right now.</p>
-        <p className="mx-auto mt-1 max-w-[46ch] text-plum-muted">Start one from any episode with <b>Watch together</b> on the player, then switch on <b>List in public rooms</b>. It shows up here while you&apos;re playing.</p>
-      </div>
+      <EmptyPlate title="nobody's hosting right now">
+        Start one from any episode with <b>Watch together</b> on the player, then switch on <b>List in public rooms</b>. It shows up here while you&apos;re playing.
+      </EmptyPlate>
     );
   }
   return (

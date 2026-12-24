@@ -1,27 +1,22 @@
+import { Bake } from "@/components/bake/card";
 import type { Anime } from "@/lib/jikan";
 
-// Three slow rows of posters drifting behind the portal card.
-export function PosterWall({ items }: { items: Anime[] }) {
-  const pool = items.filter((a) => a.posterSm);
+// The display case along the front of the shop: what's airing now, baked and drifting past behind the glass.
+export function DisplayCase({ items }: { items: Anime[] }) {
+  const pool = items.filter((a) => a.posterSm).slice(0, 14);
   if (pool.length < 6) return null;
-  const rows = [0, 1, 2].map((r) => {
-    const row = pool.filter((_, i) => i % 3 === r);
-    return [...row, ...row];
-  });
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:radial-gradient(ellipse_at_center,transparent_18%,black_72%)]">
-      <div className="absolute -inset-x-40 top-1/2 flex -translate-y-1/2 -rotate-[8deg] flex-col gap-5 opacity-60">
-        {rows.map((row, r) => (
-          <div key={r} className={r % 2 ? "flex w-max gap-5 animate-marquee-rev" : "flex w-max gap-5 animate-marquee"} style={{ ["--marquee-dur" as string]: `${90 + r * 25}s` }}>
-            {row.map((a, i) => (
-              <span key={i} className="relative h-[230px] w-[160px] flex-none overflow-hidden rounded-[22px] border-1.5 border-line bg-cream-blush shadow-poster">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={a.posterSm!} alt="" loading={i < 8 ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" className="size-full object-cover" />
-              </span>
-            ))}
-          </div>
+    <div aria-hidden className="pointer-events-none relative mt-2 overflow-hidden pb-5" data-nosmear>
+      <div className="flex w-max gap-5 px-3 pt-3 animate-marquee" style={{ ["--marquee-dur" as string]: "96s" }}>
+        {[...pool, ...pool].map((a, i) => (
+          <span key={i} className="block w-[124px] flex-none sm:w-[140px]" inert>
+            <Bake title={a.title} image={a.posterSm} seed={a.id} eager={i < 8} />
+          </span>
         ))}
       </div>
+      {/* the shelf, and the glint on the glass */}
+      <div className="mx-4 h-4 rounded-full bg-plate shadow-[0_14px_22px_-10px_rgb(30_0_14/.8),inset_0_-4px_0_var(--plate-rim)]" />
+      <span className="absolute inset-0 bg-[linear-gradient(104deg,transparent_22%,rgb(255_255_255/.10)_27%,transparent_33%,transparent_66%,rgb(255_255_255/.07)_69%,transparent_73%)]" />
     </div>
   );
 }

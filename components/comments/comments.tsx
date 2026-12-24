@@ -64,10 +64,11 @@ function Composer({ onSend, placeholder, autoFocus, initial = "", onCancel, cta 
   );
 }
 
-export function Comments({ malId, episode, title, image, heading, api = "/api/comments", scope }: { malId?: number; episode?: number; title: string; image?: string | null; heading?: string; api?: string; scope?: Record<string, string | number | undefined> }) {
+export function Comments({ malId, episode, film, title, image, heading, api = "/api/comments", scope }: { malId?: number; episode?: number; film?: boolean; title: string; image?: string | null; heading?: string; api?: string; scope?: Record<string, string | number | undefined> }) {
   // The thread's identity. Anime pass malId/episode; manga pass a scope like
   // { mangaId }. The same API verbs (/PUT /PATCH /DELETE by id) serve both.
   const thread = scope ?? { malId, ep: episode };
+  const epNo = episode ?? (typeof scope?.episode === "number" ? scope.episode : undefined);
   const threadKey = JSON.stringify(thread);
   const [rows, setRows] = useState<C[] | null>(null);
   const [admin, setAdmin] = useState(false);
@@ -166,8 +167,8 @@ export function Comments({ malId, episode, title, image, heading, api = "/api/co
     <section ref={ref} id="comments" aria-labelledby="cm" className="scroll-mt-28 rounded-box border-1.5 border-line bg-cream-card p-5 sm:p-6">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="eyebrow">{episode ? `Episode ${episode} thread` : "Series thread"}</div>
-          <h2 id="cm" className="mt-1 text-xl font-extrabold tracking-[-.6px]">{heading ?? "Talk about it"} <span className="font-mono text-[15px] font-medium text-frost-text">{rows ? top.length : ""}</span></h2>
+          <h2 id="cm" className="font-display text-[25px] leading-none">{heading ?? "talk about it"} <span className="font-mono text-[15px] font-medium text-frost-text">{rows ? top.length : ""}</span></h2>
+          <p className="mt-1 font-hand text-[18px] leading-tight text-plum-muted">{film ? "everyone who watched it" : epNo ? `just about episode ${epNo}` : "about the whole thing"}</p>
         </div>
         <div className="flex rounded-full border-1.5 border-line bg-cream-tint p-[3px]">
           {(["top", "new"] as const).map((s) => (
@@ -175,7 +176,7 @@ export function Comments({ malId, episode, title, image, heading, api = "/api/co
           ))}
         </div>
       </div>
-      <Composer placeholder={episode ? `What did you think of episode ${episode}?` : `Say something about ${title}…`} onSend={(b, s) => post(b, s)} />
+      <Composer placeholder={film ? "What did you think of the film?" : epNo ? `What did you think of episode ${epNo}?` : `Say something about ${title}…`} onSend={(b, s) => post(b, s)} />
       <div className="mt-5 flex flex-col gap-5">
         {rows === null && [0, 1, 2].map((i) => <div key={i} className="h-16 rounded-2xl skeleton" />)}
         {rows?.length === 0 && <p className="py-6 text-center text-[13.5px] font-semibold text-plum-muted">No one’s said anything yet. Go first ✿</p>}

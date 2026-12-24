@@ -4,6 +4,7 @@ import { Check, Eye } from "lucide-react";
 import { useState } from "react";
 import { Poster } from "@/components/poster";
 import { toast } from "@/lib/store";
+import { PanelHead } from "@/components/bake/head";
 import { cn } from "@/lib/utils";
 
 export interface EpRow { se: number; ep: number; title: string; overview?: string; thumb?: string | null; aired?: string | null }
@@ -29,10 +30,7 @@ export function Episodes({ slug, base, rows, watched: initial, current, season, 
   const done = rows.filter((r) => seen.has(r.ep)).length;
   return (
     <section className="rounded-box border-1.5 border-line bg-cream-card p-5">
-      <div className="mb-3 flex items-end justify-between gap-3">
-        <h2 className="text-lg font-extrabold tracking-[-.4px]">Episodes · Season {season}</h2>
-        {ticks && <span className="font-mono text-[12.5px] text-plum-muted">{done}/{rows.length} watched</span>}
-      </div>
+      <PanelHead title={`season ${season} episodes`} note={ticks ? `${done} of ${rows.length} watched` : `${rows.length} episodes`} />
       <ol className="scrollbar-none grid max-h-[520px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
         {rows.map((r) => {
           const on = r.ep === current;

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ChevronRight, Clock, Play, Star } from "lucide-react";
+import { ChevronLeft, Play } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { all, first } from "@/lib/db";
 import { movieDetail, movieEmbeds, movieCatalog, movieStoryMap, moviesEnabled, tmdbNumbering, type MovieMedia } from "@/lib/tmdb";
@@ -10,6 +10,9 @@ import { TitleActions } from "@/components/movies/title-actions";
 import { Episodes } from "@/components/movies/episodes";
 import { Cast } from "@/components/movies/cast";
 import { Comments } from "@/components/comments/comments";
+import { NoReel } from "@/components/watch/no-video";
+import { PanelHead } from "@/components/bake/head";
+import { Rail } from "@/components/movies/rail";
 import { cinemaPing } from "@/lib/cinema";
 import { MISSING_THRESHOLD, missingReports } from "@/lib/movie-missing";
 import { clock, cn } from "@/lib/utils";
@@ -54,7 +57,7 @@ export default async function MovieWatchPage({ params, searchParams }: Props) {
     if (typeof ref.id === "string" && !(await cinemaPing().catch(() => ({ ok: false }))).ok) {
       return (
         <div className="mx-auto flex max-w-[560px] flex-col items-center gap-4 px-4 py-24 text-center">
-          <h1 className="text-[26px] font-extrabold tracking-[-.8px]">The catalog isn’t answering</h1>
+          <h1 className="font-display text-[32px] leading-none">the catalog isn&apos;t answering</h1>
           <p className="text-plum-muted">This title’s details come from a service that is having a moment. It usually comes back within a minute.</p>
           <div className="flex gap-2"><Link href={`/movies/${slug}`} className="flex h-11 items-center rounded-full bg-frost px-6 text-[14px] font-extrabold text-frost-ink">Try again</Link><Link href="/movies" className="flex h-11 items-center rounded-full border-1.5 border-line px-6 text-[14px] font-extrabold">Back to movies</Link></div>
         </div>
@@ -145,13 +148,20 @@ export default async function MovieWatchPage({ params, searchParams }: Props) {
   // when the resolver is not configured, and then the player is just the embed servers as before.
   const streamSrc: string | null = d.tmdbId && (await nativeEnabled()) ? `/api/movie/native?type=${d.media}&id=${d.tmdbId}${tv ? `&s=${asked.se}&e=${asked.ep}` : ""}` : null;
   const watchedEps = mine.filter((m) => m.watched && m.season === se).map((m) => m.episode);
+  const facts = ([
+    ["came out", d.year],
+    ["runs", d.runtime],
+    ["seasons", tv && d.seasons.length ? d.seasons.length : null],
+    ["rated on IMDb", d.rating ? `★ ${d.rating}` : null],
+  ] as const).filter((f) => f[1]) as [string, string | number][];
   const base = { imdb, title: d.title, poster: d.poster, year: d.year, episodes: totalAired };
 
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-3 pb-12 pt-4 sm:px-5">
-      <nav aria-label="breadcrumb" className="flex items-center gap-1.5 px-1 text-[12.5px] font-bold text-plum-muted">
-        <Link href="/movies" className="hover:text-frost-text">Movies &amp; Series</Link>
-        <ChevronRight className="size-3.5" /><span className="truncate text-frost-text">{d.title}</span>
+      <nav aria-label="breadcrumb" className="flex items-center gap-2 px-1">
+        <Link href="/movies" className="flex min-h-10 flex-none items-center gap-1 font-hand text-[20px] leading-none text-frost-text hover:underline"><ChevronLeft className="size-4" />the picture house</Link>
+        <span aria-hidden className="text-plum-faint">/</span>
+        <span className="truncate text-[13.5px] font-extrabold text-plum-muted">{d.title}</span>
       </nav>
 
       {streamSrc || embeds.length ? (
@@ -162,28 +172,23 @@ export default async function MovieWatchPage({ params, searchParams }: Props) {
           track={imdb && ready ? { tmdb: d.tmdbId || undefined, imdb, media: d.media, season: se, episode: ep, title: d.title, poster: d.poster, year: d.year, epTitle: curEp?.title ?? null, episodes: totalAired, resume } : undefined}
         />
       ) : (
-        <div className="grid aspect-video w-full place-items-center rounded-[26px] border-1.5 border-night-line bg-night p-6 text-center text-night-muted">
-          <div>
-            <p className="text-[17px] font-extrabold text-night-text">Not streamable right now</p>
-            <p className="mt-1 text-[13.5px]">No sources for this title yet{tv ? " for this episode" : ""}. Try another{tv ? " episode or " : " "}server.</p>
-          </div>
-        </div>
+        <NoReel title={d.title} trailer={d.trailer} what={tv ? `episode ${ep}` : "this film"} />
       )}
 
       {tv && curEp && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div className="min-w-0">
-            <div className="eyebrow">Season {se} · Episode {ep}</div>
-            <div className="truncate text-[15px] font-extrabold">{curEp.title}</div>
+            <div className="font-hand text-[19px] leading-none text-frost-text">season {se}, episode {ep}</div>
+            <div className="mt-1 truncate text-[17px] font-extrabold">{curEp.title}</div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {pick && (pick.se !== se || pick.ep !== ep) && (
-              <Link href={`/movies/${slug}?se=${pick.se}&ep=${pick.ep}`} scroll={false} className="flex h-10 items-center gap-2 rounded-full border-1.5 border-line bg-cream-card px-4 text-[13px] font-extrabold hover:border-frost-hot">
+              <Link href={`/movies/${slug}?se=${pick.se}&ep=${pick.ep}`} scroll={false} className="flex h-11 items-center gap-2 rounded-full border-1.5 border-line bg-cream-card px-4 text-[13.5px] font-extrabold hover:border-frost-hot">
                 Pick up at S{pick.se} E{pick.ep}{pick.at > 30 ? <span className="font-mono text-[12px] font-semibold text-plum-muted">{clock(pick.at)}</span> : null}
               </Link>
             )}
             {nextEp && (
-              <Link href={`/movies/${slug}?se=${nextEp.se}&ep=${nextEp.ep}`} scroll={false} className="flex h-10 items-center gap-2 rounded-full border-1.5 border-frost-hot bg-frost px-4 text-[13px] font-extrabold text-frost-ink">
+              <Link href={`/movies/${slug}?se=${nextEp.se}&ep=${nextEp.ep}`} scroll={false} className="flex h-11 items-center gap-2 rounded-full border-1.5 border-frost-hot bg-frost px-4 text-[13.5px] font-extrabold text-frost-ink shadow-press">
                 Next: {nextEp.se !== se ? `S${nextEp.se} ` : ""}E{nextEp.ep}<Play className="size-3.5" fill="currentColor" />
               </Link>
             )}
@@ -191,33 +196,52 @@ export default async function MovieWatchPage({ params, searchParams }: Props) {
         </div>
       )}
 
-      <div className="grid gap-5 rounded-box border-1.5 border-line bg-cream-card p-5 sm:grid-cols-[1fr_auto]">
-        <div className="min-w-0">
-          <div className="eyebrow">{tv ? "Series" : "Movie"}{d.year ? ` · ${d.year}` : ""}</div>
-          <h1 className="mt-1 text-balance text-[26px] font-extrabold leading-tight tracking-[-.8px]">{d.title}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-bold text-plum-body">
-            {d.rating && <span className="flex items-center gap-1"><Star className="size-3.5 text-sprinkle-star" fill="currentColor" />{d.rating} <span className="font-semibold text-plum-muted">IMDb</span></span>}
-            {d.runtime && <span className="flex items-center gap-1"><Clock className="size-3.5 text-plum-muted" />{d.runtime}</span>}
-            {tv && d.seasons.length > 0 && <span>{d.seasons.length} season{d.seasons.length === 1 ? "" : "s"}</span>}
-          </div>
-          {d.genres.length > 0 && <div className="mt-2.5 flex flex-wrap gap-1.5">{d.genres.slice(0, 6).map((g) => <Link key={g} href={`/movies?genre=${encodeURIComponent(g)}`} className="rounded-full border-1.5 border-line-soft bg-paper px-2.5 py-0.5 text-[11.5px] font-bold text-plum-muted hover:border-frost-hot">{g}</Link>)}</div>}
-          {d.overview && <p className="mt-3 max-w-prose text-[14px] leading-relaxed text-plum-body">{d.overview}</p>}
-          {d.trailer && <a href={`https://www.youtube.com/watch?v=${d.trailer}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex h-9 items-center gap-2 rounded-full border-1.5 border-line bg-paper px-3.5 text-[12.5px] font-extrabold hover:border-frost-hot"><Play className="size-3.5" fill="currentColor" />Trailer</a>}
-          {imdb && ready && (
-            <div className="mt-5">
-              <TitleActions t={{ imdb, media: d.media, title: d.title, poster: d.poster, year: d.year, episodes: totalAired }} cupcake={{ avg: avg?.a ?? null, n: avg?.n ?? 0 }} />
+      {/* the details, printed on the ticket */}
+      <section aria-label="About this title" className="paper cine-ticket grid rounded-[22px] sm:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="flex min-w-0 flex-col gap-3.5 p-5 sm:p-7">
+          <p className="font-hand text-[21px] leading-none text-[#a81f53]">{tv ? "now screening, a series" : "now screening"}</p>
+          <h1 className="text-balance font-display text-[clamp(30px,4vw,48px)] leading-[1.02]">{d.title}</h1>
+          <dl className="flex flex-wrap gap-x-7 gap-y-2">
+            {facts.map(([k, v]) => (
+              <div key={k}>
+                <dt className="font-hand text-[17px] leading-none text-[var(--ink-2)]">{k}</dt>
+                <dd className="mt-1 text-[15px] font-extrabold">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {d.genres.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {d.genres.slice(0, 6).map((g) => <Link key={g} href={`/movies?genre=${encodeURIComponent(g)}`} className="rounded-md border-1.5 border-[rgb(75_34_53/.3)] px-2.5 py-1 text-[12.5px] font-extrabold hover:border-[#c4173f] hover:text-[#a81f53]">{g}</Link>)}
             </div>
           )}
+          {d.overview && <p className="max-w-prose text-[14.5px] leading-relaxed text-[var(--ink-2)]">{d.overview}</p>}
+          {d.trailer && <a href={`https://www.youtube.com/watch?v=${d.trailer}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 w-fit items-center gap-2 rounded-full border-2 border-dashed border-[#c4173f]/60 px-5 text-[13.5px] font-extrabold text-[#a81f53] hover:border-solid hover:border-[#c4173f]"><Play className="size-4" fill="currentColor" />Watch the trailer</a>}
         </div>
-        <Poster src={d.poster} className="hidden aspect-[2/3] w-[150px] flex-none rounded-2xl border-1.5 border-line sm:block" />
-      </div>
+        <div className="order-first flex h-[200px] items-center justify-center gap-5 border-b-2 border-dashed border-[rgb(75_34_53/.3)] p-4 sm:order-none sm:h-auto sm:flex-col sm:gap-4 sm:border-b-0 sm:border-l-2">
+          <span className="block -rotate-2 rounded-xl bg-white p-1 shadow-[0_12px_18px_-10px_rgb(30_0_14/.8)]">
+            <Poster src={d.poster} label={d.title} className="aspect-[2/3] w-[104px] rounded-lg sm:w-[150px]" />
+          </span>
+          <div className="text-center">
+            <p className="font-display text-[24px] leading-none">admit one</p>
+            <span aria-hidden className="barcode mx-auto mt-2 block h-9 w-[124px]" />
+            {imdb && <p className="mt-1 font-mono text-[11.5px] text-[var(--ink-2)]">{imdb}</p>}
+          </div>
+        </div>
+      </section>
+
+      {imdb && ready && (
+        <section aria-label="Your stub" className="rounded-box border-2 border-dashed border-line bg-cream-card p-5">
+          <PanelHead title="your stub" note={`keep this ${tv ? "series" : "film"} on your list and rate it`} />
+          <div className="max-w-[540px]"><TitleActions t={{ imdb, media: d.media, title: d.title, poster: d.poster, year: d.year, episodes: totalAired }} cupcake={{ avg: avg?.a ?? null, n: avg?.n ?? 0 }} /></div>
+        </section>
+      )}
 
       {tv && d.seasons.length > 1 && (
         <div className="flex flex-wrap items-center gap-2 px-1">
-          <span className="text-[11px] font-extrabold uppercase tracking-[.12em] text-plum-muted">Season</span>
+          <span className="font-hand text-[20px] leading-none text-plum-muted">season</span>
           {d.seasons.map((s) => (
-            <Link key={s.season} href={`/movies/${slug}?se=${s.season}&ep=1`} scroll={false}
-              className={cn("h-8 min-w-8 rounded-full border-1.5 border-line bg-cream-card px-3 text-center text-[12.5px] font-extrabold leading-[29px] hover:border-frost-hot", s.season === se && "border-frost-hot bg-frost text-frost-ink")}>
+            <Link key={s.season} href={`/movies/${slug}?se=${s.season}&ep=1`} scroll={false} aria-current={s.season === se ? "true" : undefined}
+              className={cn("grid h-11 min-w-11 place-items-center rounded-full border-1.5 border-line bg-cream-card px-3 text-[14px] font-extrabold hover:border-frost-hot", s.season === se && "border-frost-hot bg-frost text-frost-ink shadow-press")}>
               {s.season}
             </Link>
           ))}
@@ -230,8 +254,7 @@ export default async function MovieWatchPage({ params, searchParams }: Props) {
 
       {story && (
         <section className="rounded-box border-1.5 border-line bg-cream-card p-5" aria-label="Story map">
-          <div className="eyebrow">Story map</div>
-          <h2 className="mt-1 text-lg font-extrabold tracking-[-.4px]">{story.kind === "collection" ? `${story.name} · ${story.items.length} films, in release order` : `${story.items.filter((i) => i.season).length} seasons${story.items.some((i) => i.season === 0) ? " and specials" : ""}`}</h2>
+          <PanelHead title="the story map" note={story.kind === "collection" ? `${story.name} · ${story.items.length} films, in release order` : `${story.items.filter((i) => i.season).length} seasons${story.items.some((i) => i.season === 0) ? " and specials" : ""}`} />
           <ol className="scrollbar-none mt-3 flex gap-3 overflow-x-auto pb-1 pt-2">
             {story.items.map((it, i) => {
               const here = story.kind === "collection" ? it.id === d.id : it.season === se;
@@ -256,39 +279,14 @@ export default async function MovieWatchPage({ params, searchParams }: Props) {
         </section>
       )}
 
-      {also.length > 0 && (
-        <section className="flex flex-col gap-3" aria-label="Members also saved">
-          <h2 className="px-1 text-lg font-extrabold tracking-[-.4px]">Members who saved this also saved</h2>
-          <div className="scrollbar-none flex gap-3 overflow-x-auto pb-1">
-            {also.map((m) => (
-              <Link key={`${m.media}-${m.imdb_id}`} href={`/movies/${m.media}-${m.imdb_id}`} className="group w-[128px] flex-none">
-                <Poster src={m.poster ?? `https://images.metahub.space/poster/small/${m.imdb_id}/img`} label={m.title} className="aspect-[2/3] rounded-2xl border-1.5 border-line transition group-hover:-translate-y-1 group-hover:border-frost-hot" />
-                <div className="mt-1.5 line-clamp-2 px-0.5 text-[12.5px] font-extrabold leading-tight">{m.title}</div>
-                {m.n > 1 && <div className="px-0.5 text-[11.5px] font-semibold text-plum-muted">{m.n} members</div>}
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {similarShown.length > 0 && (
-        <section className="flex flex-col gap-3" aria-label="More like this">
-          <h2 className="px-1 text-lg font-extrabold tracking-[-.4px]">More {d.genres[0] ? d.genres[0].toLowerCase() : "like this"}</h2>
-          <div className="scrollbar-none flex gap-3 overflow-x-auto pb-1">
-            {similarShown.map((m) => (
-              <Link key={m.slug} href={`/movies/${m.slug}`} className="group w-[128px] flex-none">
-                <Poster src={m.poster} className="aspect-[2/3] rounded-2xl border-1.5 border-line transition group-hover:-translate-y-1 group-hover:border-frost-hot" />
-                <div className="mt-1.5 line-clamp-2 px-0.5 text-[12.5px] font-extrabold leading-tight">{m.title}</div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* what other members who saved this also saved, then more of the same kind */}
+      <Rail title="also in their boxes" eyebrow="members who saved this saved these too" items={also.map((m) => ({ id: m.imdb_id, media: m.media as MovieMedia, slug: `${m.media}-${m.imdb_id}`, title: m.title, poster: m.poster ?? `https://images.metahub.space/poster/small/${m.imdb_id}/img`, year: null, rating: null, note: m.n > 1 ? `${m.n} members` : undefined }))} />
+      <Rail title={`more ${d.genres[0] ? d.genres[0].toLowerCase() : "like this"}`} items={similarShown} />
 
       {imdb && ready && (
         <Comments
           key={`c-${slug}-${se ?? 0}-${ep ?? 0}`} api="/api/movie/comments" scope={tv ? { imdb, season: se, ep } : { imdb }}
-          title={d.title} image={d.poster} heading={tv ? `Season ${se} · Episode ${ep} talk` : `${d.title} talk`}
+          title={d.title} image={d.poster} film={!tv} heading={tv ? `season ${se}, episode ${ep} talk` : "film talk"}
         />
       )}
     </div>

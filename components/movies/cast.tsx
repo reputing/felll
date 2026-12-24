@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { User } from "lucide-react";
+import { PanelHead } from "@/components/bake/head";
 
 // A title's cast as faces. The names come with the page; the photos are fetched after it has painted (and cached for good
 // on the server), so a slow lookup never holds the watch page up. Each one opens that person's page.
@@ -19,8 +20,8 @@ export function Cast({ names, directors = [] }: { names: string[]; directors?: s
   const photo = (n: string) => people?.find((p) => p.name === n)?.photo ?? null;
   return (
     <section className="rounded-box border-1.5 border-line bg-cream-card p-5" aria-label="Cast">
-      <div className="eyebrow">Cast &amp; crew</div>
-      <ul className="scrollbar-none mt-3 flex gap-3.5 overflow-x-auto pb-1">
+      <PanelHead title="who&apos;s in it" note="cast and crew" />
+      <ul className="scrollbar-none flex gap-3.5 overflow-x-auto pb-1">
         {all.map((n) => {
           const src = photo(n);
           const role = directors.includes(n) ? "Director" : "";

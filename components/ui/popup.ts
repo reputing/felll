@@ -1,7 +1,7 @@
 // One look for everything that floats: menus, selects, dialogs, the palette,
 // tooltips. Change it here and every popup follows the active skin.
 export const POPUP =
-  "z-50 rounded-3xl border-1.5 border-line/80 bg-cream-card/80 p-2 text-plum shadow-shell backdrop-blur-2xl backdrop-saturate-150 outline-none " +
+  "z-50 rounded-3xl border-2 border-line-hot bg-cream-card p-2 text-plum shadow-[0_6px_0_rgb(0_0_0/.28),0_24px_48px_-18px_rgb(0_0_0/.7)] outline-none " +
   "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 " +
   "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95";
 

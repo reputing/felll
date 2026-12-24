@@ -64,7 +64,7 @@ export function AddToCollection({ kind, refId, title, cover, className }: { kind
             {rows === null ? (
               <div className="grid place-items-center py-8"><Loader2 className="size-6 animate-spin text-frost-hot" /></div>
             ) : rows.length === 0 ? (
-              <p className="py-6 text-center text-[13px] font-semibold text-plum-muted">No lists yet — make one above.</p>
+              <p className="py-6 text-center text-[13px] font-semibold text-plum-muted">No lists yet. Make one above.</p>
             ) : rows.map((c) => (
               <button key={c.id} type="button" onClick={() => toggle(c)} className="flex items-center gap-3 rounded-2xl p-2 text-left hover:bg-cream-tint">
                 <span className={cn("grid size-6 flex-none place-items-center rounded-lg border-1.5 transition", c.has ? "border-frost-hot bg-frost-hot text-white" : "border-line")}>{c.has ? <Check className="size-4" strokeWidth={3} /> : null}</span>

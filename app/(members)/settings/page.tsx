@@ -18,7 +18,7 @@ export default async function Settings() {
   try { showcase = JSON.parse(me.showcase); } catch {}
   return (
     <div className="mx-auto flex max-w-[1300px] flex-col gap-6 px-3 pb-12 pt-4 sm:px-5">
-      <PageHead eyebrow={`@${me.handle}`} title="Make it yours" sub="Your page, your colours, your top four." />
+      <PageHead eyebrow={`@${me.handle}`} title="make it yours" sub="Your page, your colours, your top four." />
       <ProfileEditor
         library={library}
         init={{

@@ -1,32 +1,24 @@
-import Link from "next/link";
-import { ChevronRight, Star } from "lucide-react";
-import { Poster } from "@/components/poster";
+import { Bake } from "@/components/bake/card";
+import { hashOf } from "@/components/bake/shapes";
+import { ShelfHead } from "@/components/shelf";
 import type { MovieCard } from "@/lib/tmdb";
 import type { ContinueItem } from "@/lib/movie-user";
 import { KeepWatching } from "@/components/home/keep-watching";
 import { movieKeep } from "@/lib/movie-resume";
 
-// A shelf of posters, the way the home page shelves anime.
-export function Rail({ eyebrow, title, items, href }: { eyebrow?: string; title: string; items: MovieCard[]; href?: string }) {
+// A shelf of films and series, the way the home page shelves anime.
+export function Rail({ eyebrow, title, items, href }: { eyebrow?: string; title: string; items: (MovieCard & { note?: string })[]; href?: string }) {
   if (!items.length) return null;
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-end justify-between px-1">
-        <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h2 className="mt-0.5 text-xl font-extrabold tracking-[-.6px]">{title}</h2></div>
-        {href && <Link href={href} className="flex items-center gap-1 text-[12.5px] font-bold text-frost-text hover:text-frost-deep">See all<ChevronRight className="size-3.5" strokeWidth={2.6} /></Link>}
-      </div>
-      <div className="scrollbar-none -mx-1 flex gap-3 overflow-x-auto px-1 pb-2">
-        {items.map((m) => (
-          <Link key={m.slug} href={`/movies/${m.slug}`} className="group w-[132px] flex-none sm:w-[148px]">
-            <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border-1.5 border-line shadow-poster transition group-hover:-translate-y-1 group-hover:border-frost-hot">
-              <Poster src={m.poster} label={m.title} className="size-full" />
-              {m.rating && <span className="absolute right-1.5 top-1.5 flex items-center gap-0.5 rounded-lg bg-black/70 px-1.5 py-0.5 font-mono text-[11px] font-bold text-white backdrop-blur"><Star className="size-3 text-sprinkle-star" fill="currentColor" />{m.rating}</span>}
-              <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-[.08em] text-white">{m.media === "tv" ? "series" : "film"}</span>
-            </div>
-            <div className="mt-1.5 line-clamp-2 px-0.5 text-[13px] font-extrabold leading-tight">{m.title}</div>
-            {m.year && <div className="px-0.5 text-[11.5px] font-semibold text-plum-muted">{m.year}</div>}
-          </Link>
-        ))}
+      <ShelfHead title={title} eyebrow={eyebrow} href={href} />
+      <div className="relative">
+        <div className="scrollbar-none -mx-1 flex snap-x scroll-pl-1 gap-4 overflow-x-auto px-1.5 pb-2 pt-3">
+          {items.map((m) => (
+            <Bake key={m.slug} href={`/movies/${m.slug}`} title={m.title} image={m.poster} seed={hashOf(m.slug)} meta={m.note ?? [m.year, m.rating ? `★ ${m.rating}` : null].filter(Boolean).join(" · ")} tag={m.media === "tv" ? "series" : "film"} className="w-[136px] flex-none snap-start sm:w-[156px]" />
+          ))}
+        </div>
+        <div aria-hidden className="rack -mt-1" />
       </div>
     </section>
   );

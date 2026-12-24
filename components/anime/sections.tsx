@@ -2,7 +2,9 @@ import { getFillers, type FillerKind } from "@/lib/fillers";
 import Link from "next/link";
 import { Play } from "lucide-react";
 import { all } from "@/lib/db";
-import { getCharacters, getEpisodeList, getRecommendations, getStatistics, nextAiring, episodeAt, type AnimeFull } from "@/lib/jikan";
+import { getCharacters, getEpisodeList, getRecommendations, getStatistics, nextAiring, episodeAt, premiereAt, type AnimeFull } from "@/lib/jikan";
+import { EpisodeCake, type CakeEpisode } from "@/components/anime/episode-cake";
+import { PanelHead } from "@/components/bake/head";
 import { malToAnilist } from "@/lib/anivexa";
 import { fetchAnizipEpisodes } from "@/lib/anizip";
 import { Countdown, LocalTime } from "@/components/countdown";
@@ -20,15 +22,15 @@ const FILLER_STYLE: Record<FillerKind, { label: string; text: string; dot: strin
 const FILLER_STYLE_BORDER = (k: FillerKind | null) => (k ? cn("border-l-[5px]", FILLER_STYLE[k].border) : "");
 function FillerLegend() {
   return (
-    <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] font-semibold text-plum-muted">
+    <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] font-semibold text-plum-muted">
       {(Object.keys(FILLER_STYLE) as FillerKind[]).map((k) => <span key={k} className="flex items-center gap-1.5"><span className={cn("size-2 rounded-full", FILLER_STYLE[k].dot)} />{FILLER_STYLE[k].label}</span>)}
       <span>· uncoloured = manga canon · from animefillerlist.com</span>
     </p>
   );
 }
 
-/** Episode list with air dates, filler/recap flags, what's in the vault, and the drop dates still to come. */
-export async function Episodes({ a, progress }: { a: AnimeFull; progress: number }) {
+/** The episodes (as a cake, or a list) with air dates, filler/recap flags, what's in the vault, and the drop dates still to come. */
+export async function Episodes({ a, progress, current }: { a: AnimeFull; progress: number; current: number }) {
   const anilistId = await malToAnilist(a.id);
   const [list, vault, anizip] = await Promise.all([
     getEpisodeList(a.id),
@@ -48,10 +50,12 @@ export async function Episodes({ a, progress }: { a: AnimeFull; progress: number
   // upcoming drops, from the weekly broadcast slot. Jikan's own air dates win
   // over the estimate: the next drop is the one after the last aired episode.
   const upcoming: { n: number; at: number }[] = [];
-  let at = nextAiring(a);
+  const unreleased = a.status === "Not yet aired";
+  const premiere = unreleased ? premiereAt(a) : null;
+  const lastAired = known.filter((k) => k.aired && Date.parse(k.aired) < Date.now()).reduce((m, k) => Math.max(m, k.number), 0);
+  let at = premiere && premiere * 1000 > Date.now() ? premiere : nextAiring(a);
   if (at) {
-    const lastAired = known.filter((k) => k.aired && Date.parse(k.aired) < Date.now()).reduce((m, k) => Math.max(m, k.number), 0);
-    let n = Math.max(episodeAt(a, at) ?? 1, lastAired + 1);
+    let n = unreleased ? 1 : Math.max(episodeAt(a, at) ?? 1, lastAired + 1);
     while (upcoming.length < 6 && (!a.episodes || n <= a.episodes)) {
       upcoming.push({ n, at });
       n++;
@@ -66,45 +70,34 @@ export async function Episodes({ a, progress }: { a: AnimeFull; progress: number
   const more = allNumbers.length - numbers.length;
   if (!numbers.length && !upcoming.length) return null;
   const film = a.group === "film";
+  // every episode that exists gets a slice (the list below stops at 120)
+  const slices = film ? 1 : Math.max(total, ...upcoming.map((u) => u.n), 1);
+  const airedThrough = unreleased ? 0 : upcoming.length ? upcoming[0].n - 1 : a.airing && lastAired ? lastAired : slices;
+  const date = (d: string) => new Date(d).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" });
+  const byNumber = new Map(known.map((k) => [k.number, k]));
+  const info: Record<number, CakeEpisode> = {};
+  for (let n = 1; n <= slices; n++) {
+    const k = byNumber.get(n), t = film ? a.title : anizip[n]?.title ?? k?.title, kind = kindOf(n, k?.filler), v = have.get(n);
+    if (t || k?.aired || kind || k?.recap || v) info[n] = { t: t ?? undefined, d: k?.aired ? date(k.aired) : null, k: kind, r: k?.recap || undefined, v: v ?? undefined };
+  }
 
-  return (
-    <section id="episodes" className={cn(card, "scroll-mt-28")}>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <div className="eyebrow">{film ? "The film" : `${total || "?"} episodes · ${have.size} in the vault`}</div>
-          <h2 className="mt-1 text-xl font-extrabold tracking-[-.6px]">Episodes &amp; drop dates</h2>
-          {fillers && <FillerLegend />}
-        </div>
-        {list.hasNext && <span className="text-[12px] font-semibold text-plum-muted">showing the first {known.length}</span>}
-      </div>
-
-      {upcoming.length > 0 && (
-        <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {upcoming.map((u, i) => (
-            <div key={u.n} className={cn("flex items-center justify-between gap-3 rounded-2xl border-1.5 px-4 py-3", i === 0 ? "border-frost-hot bg-cream-blush" : "border-line-soft bg-paper")}>
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-[.1em] text-plum-muted">{i === 0 ? "Next drop" : "Then"} · EP {u.n}</div>
-                <LocalTime at={u.at} opts={{ weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }} className="text-[13px] font-extrabold" />
-              </div>
-              <Countdown at={u.at} compact={i > 0} className={cn("text-[13px]", i === 0 ? "font-medium text-frost-text" : "text-plum-muted")} />
-            </div>
-          ))}
-        </div>
-      )}
-
+  const rows = (
+    <>
+      {fillers && <div className="mb-3"><FillerLegend /></div>}
       <ol className="scrollbar-none grid max-h-[560px] gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
         {numbers.map((n) => {
-          const info = known.find((k) => k.number === n);
+          const k = byNumber.get(n);
           const art = anizip[n];
           const audio = have.get(n);
           const watched = n <= progress;
+          const kind = kindOf(n, k?.filler);
           return (
             <li key={n}>
-              <Link href={`/watch/${a.id}/${n}`} className={cn("group grid items-center gap-3 rounded-2xl border-1.5 border-line-soft bg-paper p-2 pr-3 transition hover:border-frost-hot", art?.image ? "grid-cols-[72px_1fr_auto]" : "grid-cols-[44px_1fr_auto]", watched && "opacity-70", FILLER_STYLE_BORDER(kindOf(n, info?.filler)))}>
+              <Link href={`/watch/${a.id}/${n}`} className={cn("group grid items-center gap-3 rounded-2xl border-1.5 border-line-soft bg-paper p-2 pr-3 transition hover:border-frost-hot", art?.image ? "grid-cols-[72px_1fr_auto]" : "grid-cols-[44px_1fr_auto]", watched && "opacity-70", FILLER_STYLE_BORDER(kind))}>
                 {art?.image ? (
                   <span className="relative h-11 w-[72px] flex-none overflow-hidden rounded-lg bg-night">
                     <Poster src={art.image} className={cn("size-full transition group-hover:scale-105", watched && "saturate-[.6]")} />
-                    <span className="absolute inset-0 grid place-items-center bg-black/35 font-mono text-[11px] font-bold text-white">
+                    <span className="absolute inset-0 grid place-items-center bg-black/35 font-mono text-[12px] font-bold text-white">
                       {audio ? <Play className="size-3.5" fill="currentColor" /> : String(n).padStart(2, "0")}
                     </span>
                   </span>
@@ -114,22 +107,51 @@ export async function Episodes({ a, progress }: { a: AnimeFull; progress: number
                   </span>
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate text-[13.5px] font-extrabold">{film ? a.title : art?.title ?? info?.title ?? `Episode ${n}`}</span>
-                  <span className="flex flex-wrap gap-x-2 text-[11.5px] font-semibold text-plum-muted">
-                    <span>EP {n}</span>
-                    {info?.aired && <span>{new Date(info.aired).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })}</span>}
-                    {(() => { const k = kindOf(n, info?.filler); return k ? <span className={FILLER_STYLE[k].text}>{FILLER_STYLE[k].label}</span> : null; })()}
-                    {info?.recap && <span className="text-sprinkle-sky">recap</span>}
+                  <span className="line-clamp-2 block text-[13.5px] font-extrabold leading-snug">{film ? a.title : art?.title ?? k?.title ?? `Episode ${n}`}</span>
+                  <span className="flex flex-wrap gap-x-2 text-[12.5px] font-semibold text-plum-muted">
+                    <span>{film ? "Film" : `EP ${n}`}</span>
+                    {k?.aired && <span>{date(k.aired)}</span>}
+                    {kind && <span className={FILLER_STYLE[kind].text}>{FILLER_STYLE[kind].label}</span>}
+                    {k?.recap && <span className="text-sprinkle-sky">recap</span>}
                     {watched && <span className="text-sprinkle-mint">watched</span>}
                   </span>
                 </span>
-                <span className="text-[10.5px] font-extrabold uppercase tracking-[.08em] text-plum-faint">{audio ? audio.replace(",", " · ") : info?.score ? `★ ${info.score.toFixed(1)}` : ""}</span>
+                <span className="text-[12px] font-extrabold text-plum-faint">{audio ? audio.replace(",", " · ") : k?.score ? `★ ${k.score.toFixed(1)}` : ""}</span>
               </Link>
             </li>
           );
         })}
       </ol>
-      {more > 0 && <p className="mt-3 text-center text-[12.5px] font-semibold text-plum-muted">+{more} more episode{more === 1 ? "" : "s"}</p>}
+      {more > 0 && <p className="mt-3 text-center text-[12.5px] font-semibold text-plum-muted">+{more} more episode{more === 1 ? "" : "s"}, in the cake view</p>}
+    </>
+  );
+
+  const ovens = upcoming.length > 0 && (
+    <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      {upcoming.map((u, i) => (
+        <div key={u.n} className={cn("flex items-center justify-between gap-3 rounded-2xl border-1.5 px-4 py-3", i === 0 ? "border-frost-hot bg-cream-blush" : "border-line-soft bg-paper")}>
+          <div>
+            <div className="font-hand text-[18px] leading-tight text-plum-muted">{i === 0 ? "next out of the oven" : "then"} · ep {u.n}</div>
+            <LocalTime at={u.at} opts={{ weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }} className="text-[13px] font-extrabold" />
+          </div>
+          <Countdown at={u.at} compact={i > 0} className={cn("text-[13px]", i === 0 ? "font-medium text-frost-text" : "text-plum-muted")} />
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <section id="episodes" className={cn(card, "scroll-mt-28")}>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="font-display text-[30px] leading-none">{film ? "the film" : "the episode cake"}</h2>
+          <p className="mt-1 font-hand text-[19px] leading-tight text-plum-muted">
+            {film ? "one big slice" : `${total || "?"} episodes${have.size ? ` · ${have.size} uploaded here` : ""}${unreleased ? " · not out yet" : ""}`}
+          </p>
+        </div>
+      </div>
+      <EpisodeCake animeId={a.id} film={film} total={slices} progress={progress} current={current} airedThrough={airedThrough}
+        drops={Object.fromEntries(upcoming.map((u) => [u.n, u.at]))} info={info} list={<>{ovens}<div className="mt-3">{rows}</div></>} upcoming={ovens} />
     </section>
   );
 }
@@ -139,19 +161,18 @@ export async function Characters({ id }: { id: number }) {
   if (!chars.length) return null;
   return (
     <section className={card}>
-      <div className="eyebrow">Cast</div>
-      <h2 className="mb-4 mt-1 text-xl font-extrabold tracking-[-.6px]">Characters &amp; voices</h2>
+      <PanelHead title="who's in it" note="characters and their voices" />
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {chars.map((c) => (
           <div key={c.id} className="grid grid-cols-[48px_1fr_auto_48px] items-center gap-2.5 rounded-2xl border-1.5 border-line-soft bg-paper p-1.5">
             <Poster src={c.image} className="h-16 w-12 rounded-xl" />
             <span className="min-w-0">
               <span className="block truncate text-[13px] font-extrabold">{c.name}</span>
-              <span className="text-[11.5px] font-semibold text-plum-muted">{c.role}</span>
+              <span className="text-[12.5px] font-semibold text-plum-muted">{c.role}</span>
             </span>
             <span className="min-w-0 max-w-[110px] text-right">
               <span className="block truncate text-[12px] font-bold">{c.va?.name ?? ""}</span>
-              <span className="text-[11px] font-semibold text-plum-faint">{c.va ? "Japanese" : ""}</span>
+              <span className="text-[12px] font-semibold text-plum-faint">{c.va ? "Japanese" : ""}</span>
             </span>
             <Poster src={c.va?.image} className="h-16 w-12 rounded-xl" />
           </div>
@@ -163,7 +184,7 @@ export async function Characters({ id }: { id: number }) {
 
 export async function Recommendations({ id }: { id: number }) {
   const recs = await getRecommendations(id);
-  return <Shelf eyebrow="If you like this" title="More like it" items={recs.map((r) => ({ id: r.id, title: r.title, image: r.image, note: `${r.votes} votes` }))} />;
+  return <Shelf eyebrow="if you liked this one" title="More like it" items={recs.map((r) => ({ id: r.id, title: r.title, image: r.image, note: `${r.votes} votes` }))} />;
 }
 
 /** Score spread: cupcake members next to MyAnimeList. */
@@ -177,8 +198,7 @@ export async function ScoreSpread({ id }: { id: number }) {
   if (!malTotal && !hereTotal) return null;
   return (
     <section className={card}>
-      <div className="eyebrow">How people rate it</div>
-      <h2 className="mb-4 mt-1 text-xl font-extrabold tracking-[-.6px]">Score spread</h2>
+      <PanelHead title="how people rate it" />
       <div className="mb-3 flex gap-4 text-[12px] font-bold">
         <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-frost-hot" />cupcake ({hereTotal})</span>
         <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-line-hot" />Everyone ({compact(malTotal)})</span>
@@ -193,7 +213,7 @@ export async function ScoreSpread({ id }: { id: number }) {
                 <span className="w-1/2 rounded-t-md bg-frost-hot transition-all" style={{ height: `${Math.max(h * 100, h ? 4 : 0)}%` }} title={`${Math.round(h * 100)}% on cupcake`} />
                 <span className="w-1/2 rounded-t-md bg-line-hot" style={{ height: `${Math.max(m * 100, m ? 4 : 0)}%` }} title={`${Math.round(m * 100)}% everyone`} />
               </div>
-              <span className="font-mono text-[11px] text-plum-muted">{s}</span>
+              <span className="font-mono text-[12px] text-plum-muted">{s}</span>
             </div>
           );
         })}
@@ -201,7 +221,7 @@ export async function ScoreSpread({ id }: { id: number }) {
       {mal && (
         <dl className="mt-4 grid grid-cols-2 gap-2 border-t-1.5 border-line-soft pt-4 sm:grid-cols-4">
           {[["Watching", mal.watching], ["Completed", mal.completed], ["Plan to watch", mal.planning], ["Dropped", mal.dropped]].map(([k, v]) => (
-            <div key={k as string}><dt className="text-[10px] font-bold uppercase tracking-[.12em] text-plum-muted">{k}</dt><dd className="font-mono text-[15px]">{compact(v as number)}</dd></div>
+            <div key={k as string}><dt className="font-hand text-[16px] leading-none text-plum-muted">{(k as string).toLowerCase()}</dt><dd className="font-mono text-[15px]">{compact(v as number)}</dd></div>
           ))}
         </dl>
       )}
