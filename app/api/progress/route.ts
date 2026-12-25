@@ -1,10 +1,11 @@
 import { memberOr401 } from "@/lib/auth";
 import { db, first } from "@/lib/db";
+import { tellKuro } from "@/lib/kuro-now";
 import { pushToAnilist } from "@/lib/sync";
 
 interface Body {
   malId?: number; ep?: number; position?: number; duration?: number; start?: boolean;
-  title?: string; image?: string | null; episodes?: number | null; format?: string;
+  title?: string; image?: string | null; episodes?: number | null; format?: string; playing?: boolean;
 }
 
 // The player reports where you are every ~15s. Past 85% the episode counts as
@@ -71,6 +72,8 @@ export async function POST(req: Request) {
     }
   }
   await d.batch(stmts);
+  if (b.playing === true) await tellKuro(me.id, { title, image, episode: ep, malId, media: b.format === "Movie" ? "movie" : undefined });
+  else if (b.playing === false) await tellKuro(me.id, { stop: true });
   if (finished) pushToAnilist(me.id, malId, { status: totalEps && ep >= totalEps ? "completed" : "watching", progress: ep });
   return Response.json({ ok: true, finished });
 }

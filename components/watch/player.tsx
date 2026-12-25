@@ -423,7 +423,7 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
   useEffect(() => () => probeAc.current?.abort(), []);
 
 
-  const report = useCallback((force = false) => {
+  const report = useCallback((force = false, leaving = false) => {
     const v = video.current;
     if (!v || !v.duration) return;
     const now = Date.now();
@@ -435,7 +435,7 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
       method: "POST",
       headers: { "content-type": "application/json" },
       keepalive: true,
-      body: JSON.stringify({ ...meta, position: v.currentTime, duration: v.duration, start }),
+      body: JSON.stringify({ ...meta, position: v.currentTime, duration: v.duration, start, playing: !leaving && !v.paused && !v.ended }),
     })
       .then((r) => r.json())
       .then((j) => { if (j.finished) router.refresh(); })
@@ -445,7 +445,7 @@ export function Player({ sources, subtitles, intro, outroStart, nextHref, prevHr
   useEffect(() => {
     const onHide = () => document.visibilityState === "hidden" && report(true);
     document.addEventListener("visibilitychange", onHide);
-    return () => { report(true); document.removeEventListener("visibilitychange", onHide); };
+    return () => { report(true, true); document.removeEventListener("visibilitychange", onHide); };
   }, [report]);
 
   // auto-next countdown

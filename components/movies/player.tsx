@@ -141,7 +141,7 @@ export function MoviePlayer({ streamSrc, embeds = [], poster, subKey, track, nex
   const sent = useRef({ at: 0, pos: 0 });
   const trackRef = useRef(track);
   useEffect(() => { trackRef.current = track; }, [track]);
-  const report = (pos: number, dur: number, force = false) => {
+  const report = (pos: number, dur: number, force = false, playing?: boolean) => {
     const t = trackRef.current;
     if (!t) return;
     const now = Date.now();
@@ -149,7 +149,7 @@ export function MoviePlayer({ streamSrc, embeds = [], poster, subKey, track, nex
     sent.current = { at: now, pos };
     void fetch("/api/movie/progress", {
       method: "POST", keepalive: true, headers: { "content-type": "application/json" },
-      body: JSON.stringify({ imdb: t.imdb, media: t.media, season: t.season, episode: t.episode, position: pos, duration: dur, title: t.title, poster: t.poster, year: t.year, epTitle: t.epTitle, episodes: t.episodes }),
+      body: JSON.stringify({ imdb: t.imdb, media: t.media, season: t.season, episode: t.episode, position: pos, duration: dur, title: t.title, poster: t.poster, year: t.year, epTitle: t.epTitle, episodes: t.episodes, playing }),
     }).catch(() => {});
   };
   // opening a title puts it on the history straight away (at the spot you left, so this never rewinds you)
@@ -263,7 +263,7 @@ export function MoviePlayer({ streamSrc, embeds = [], poster, subKey, track, nex
       if (e.source !== frame.current?.contentWindow) return;
       const d = e.data;
       if (!d || typeof d !== "object") return;
-      let pos: number | undefined, dur: number | undefined, force = false;
+      let pos: number | undefined, dur: number | undefined, force = false, playing: boolean | undefined;
       if (typeof d.type === "string" && d.type.startsWith("cinesrc:")) {
         if (!track && d.type !== "cinesrc:ready" && d.type !== "cinesrc:loadedmetadata" && d.type !== "cinesrc:play" && d.type !== "cinesrc:ended") return;
         // Zeus: only believed from its own origin. timeupdate carries currentTime and duration; pause and ended save at once.
@@ -275,21 +275,22 @@ export function MoviePlayer({ streamSrc, embeds = [], poster, subKey, track, nex
         if ((d.type === "cinesrc:loadedmetadata" || d.type === "cinesrc:timeupdate") && Number(d.duration) > 0) { setAlive(true); setStuck(false); }
         if (d.type === "cinesrc:error") setStuck(true);
         if (d.type === "cinesrc:ended" && next && !nextDismissed.current && prefs.current.autoNext && !prefs.current.stopAfter) setNextIn(10);
-        if (d.type === "cinesrc:timeupdate") { pos = Number(d.currentTime); dur = Number(d.duration); }
-        else if (d.type === "cinesrc:pause" || d.type === "cinesrc:ended") { force = true; pos = Number(d.currentTime ?? 0) || sent.current.pos; dur = Number(d.duration ?? 0); }
+        if (d.type === "cinesrc:timeupdate") { pos = Number(d.currentTime); dur = Number(d.duration); playing = true; }
+        else if (d.type === "cinesrc:pause" || d.type === "cinesrc:ended") { force = true; playing = false; pos = Number(d.currentTime ?? 0) || sent.current.pos; dur = Number(d.duration ?? 0); }
         // its own next-episode button changes the episode inside the frame: follow it, so history and the page stay in step
         const s2 = Number(d.season), e2 = Number(d.episode);
         if (track && track.media === "tv" && s2 > 0 && e2 > 0 && (s2 !== track.season || e2 !== track.episode)) router.replace(`${pathname}?se=${s2}&ep=${e2}`, { scroll: false });
       } else if (d.type === "PLAYER_EVENT" && d.data) {
         pos = Number(d.data.currentTime ?? d.data.player_progress); dur = Number(d.data.duration ?? d.data.player_duration);
         force = d.data.event === "pause" || d.data.event === "ended";
+        playing = !force;
       } else if (d.type === "MEDIA_DATA" && d.data && typeof d.data === "object") {
         const x = Object.values(d.data)[0] as { progress?: { watched?: number; duration?: number }; show_progress?: Record<string, { progress?: { watched?: number; duration?: number } }> } | undefined;
         const ep = track?.media === "tv" ? x?.show_progress?.[`s${track.season}e${track.episode}`]?.progress : undefined;
         const p = ep ?? x?.progress;
         pos = Number(p?.watched); dur = Number(p?.duration);
       }
-      if (pos != null && Number.isFinite(pos) && (pos > 0 || force)) report(pos, Number.isFinite(dur) ? dur! : 0, force);
+      if (pos != null && Number.isFinite(pos) && (pos > 0 || force)) report(pos, Number.isFinite(dur) ? dur! : 0, force, playing);
     };
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
@@ -299,8 +300,8 @@ export function MoviePlayer({ streamSrc, embeds = [], poster, subKey, track, nex
   useEffect(() => {
     const v = video.current;
     if (!v || !cur || !track) return;
-    const tick = () => report(v.currentTime, v.duration || 0);
-    const stop = () => report(v.currentTime, v.duration || 0, true);
+    const tick = () => report(v.currentTime, v.duration || 0, false, !v.paused);
+    const stop = () => report(v.currentTime, v.duration || 0, true, false);
     const resume = () => { if (track.resume && track.resume > 30 && (!v.duration || track.resume < v.duration - 60) && v.currentTime < 1) v.currentTime = track.resume; };
     v.addEventListener("timeupdate", tick); v.addEventListener("pause", stop); v.addEventListener("ended", stop); v.addEventListener("loadedmetadata", resume);
     return () => { v.removeEventListener("timeupdate", tick); v.removeEventListener("pause", stop); v.removeEventListener("ended", stop); v.removeEventListener("loadedmetadata", resume); };

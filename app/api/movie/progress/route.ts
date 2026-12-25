@@ -1,5 +1,6 @@
 import { memberOr401 } from "@/lib/auth";
 import { all, db, first } from "@/lib/db";
+import { tellKuro } from "@/lib/kuro-now";
 
 // Where a member is in a film or an episode: the counterpart of /api/progress (anime).
 //   GET ?imdb=tt…      → { episodes: [{ season, episode, position, duration, watched }] }  one title's history
@@ -37,7 +38,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const me = await memberOr401();
   if (me instanceof Response) return me;
-  const b = (await req.json().catch(() => ({}))) as { imdb?: string; media?: string; season?: number; episode?: number; position?: number; duration?: number; watched?: boolean; unwatch?: boolean; title?: string; poster?: string | null; year?: number | null; epTitle?: string | null; episodes?: number | null };
+  const b = (await req.json().catch(() => ({}))) as { imdb?: string; media?: string; season?: number; episode?: number; position?: number; duration?: number; watched?: boolean; unwatch?: boolean; title?: string; poster?: string | null; year?: number | null; epTitle?: string | null; episodes?: number | null; playing?: boolean };
   const imdb = String(b.imdb || "");
   if (!IMDB.test(imdb) || (b.media !== "movie" && b.media !== "tv") || !b.title) return Response.json({ error: "which title?" }, { status: 400 });
   const tv = b.media === "tv";
@@ -77,6 +78,9 @@ export async function POST(req: Request) {
          finished_at = case when ?4 = 'completed' then coalesce(movie_library.finished_at, unixepoch()) else movie_library.finished_at end, updated_at = unixepoch()`,
     ).bind(me.id, imdb, b.media, status, watchedEps, title, poster, year, totalEps).run();
   }
+  // only the player says whether it's playing; ticking an episode as watched says nothing
+  if (b.playing === true) await tellKuro(me.id, { title, image: poster, imdb, media: b.media, ...(tv ? { season, episode } : {}) });
+  else if (b.playing === false) await tellKuro(me.id, { stop: true });
   return Response.json({ ok: true, watched: done, progress: watchedEps, completed });
 }
 
