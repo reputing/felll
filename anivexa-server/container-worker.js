@@ -7,9 +7,9 @@ export class AnivexaContainer extends Container {
     super(ctx, env);
     // The port server.js listens on inside the container.
     this.defaultPort = 4000;
-    // Stay warm for an hour after the last request so the in-memory cache
-    // survives between visits and there are no cold starts during active use.
-    this.sleepAfter = "1h";
+    // Every awake minute is billed (container and its Durable Object), so sleep soon after the last request.
+    // An hour here pushed the account past the free Durable Object time.
+    this.sleepAfter = "2m";
     // Pass caching config into the container. CACHE_ENABLED turns on the
     // in-memory cache; add the UPSTASH_* values (as wrangler secrets) for a
     // shared cache that survives restarts.

@@ -7,7 +7,7 @@ export class MovieResolverContainer extends Container {
   constructor(ctx, env) {
     super(ctx, env);
     this.defaultPort = 8000;
-    this.sleepAfter = "10m";
+    this.sleepAfter = "2m";
     this.envVars = { RELAY_SECRET: env.RELAY_SECRET || "" };
   }
 }
